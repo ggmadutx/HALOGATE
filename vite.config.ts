@@ -1,18 +1,45 @@
-import { defineConfig } from "vite";
+import { defineConfig, type PluginOption } from "vite";
 import react from "@vitejs/plugin-react";
 import path from "path";
-import runtimeErrorOverlay from "@replit/vite-plugin-runtime-error-modal";
+
+async function loadOptionalPlugin(
+  spec: string,
+  factoryName?: string,
+): Promise<PluginOption | null> {
+  try {
+    const mod: any = await import(spec);
+    const factory =
+      (factoryName && typeof mod?.[factoryName] === "function" && mod[factoryName]) ||
+      (typeof mod?.default === "function" && mod.default) ||
+      null;
+    return factory ? (factory() as PluginOption) : null;
+  } catch (err: any) {
+    console.warn(
+      `[vite.config] Optional plugin "${spec}" not loaded: ${err?.message ?? err}`,
+    );
+    return null;
+  }
+}
+
+const runtimeErrorPlugin = await loadOptionalPlugin(
+  "@replit/vite-plugin-runtime-error-modal",
+);
+
+const replitDevPlugins =
+  process.env.NODE_ENV !== "production" && process.env.REPL_ID !== undefined
+    ? (
+        await Promise.all([
+          loadOptionalPlugin("@replit/vite-plugin-cartographer", "cartographer"),
+          loadOptionalPlugin("@replit/vite-plugin-dev-banner", "devBanner"),
+        ])
+      ).filter((p): p is PluginOption => p !== null)
+    : [];
 
 export default defineConfig({
   plugins: [
     react(),
-    runtimeErrorOverlay(),
-    ...(process.env.NODE_ENV !== "production" && process.env.REPL_ID !== undefined
-      ? [
-          await import("@replit/vite-plugin-cartographer").then((m) => m.cartographer()),
-          await import("@replit/vite-plugin-dev-banner").then((m) => m.devBanner()),
-        ]
-      : []),
+    ...(runtimeErrorPlugin ? [runtimeErrorPlugin] : []),
+    ...replitDevPlugins,
   ],
   resolve: {
     alias: {

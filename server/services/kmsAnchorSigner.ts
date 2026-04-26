@@ -19,7 +19,7 @@
  */
 
 import { KMSClient, GetPublicKeyCommand, SignCommand } from "@aws-sdk/client-kms";
-import { secp256k1 } from "@noble/curves/secp256k1";
+import { secp256k1 } from "@noble/curves/secp256k1.js";
 import { logger } from "../logger";
 
 const UNCOMPRESSED_POINT_LEN = 65;

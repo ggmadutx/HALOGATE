@@ -13,9 +13,9 @@
  */
 
 import * as btc from "@scure/btc-signer";
-import { secp256k1 } from "@noble/curves/secp256k1";
-import { sha256 } from "@noble/hashes/sha256";
-import { ripemd160 } from "@noble/hashes/ripemd160";
+import { secp256k1 } from "@noble/curves/secp256k1.js";
+import { sha256 } from "@noble/hashes/sha2.js";
+import { ripemd160 } from "@noble/hashes/legacy.js";
 import { safeFetch } from "../middleware/ssrfProtection";
 import { logger } from "../logger";
 import { KmsAnchorSigner } from "./kmsAnchorSigner";

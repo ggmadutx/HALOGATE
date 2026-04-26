@@ -4,7 +4,7 @@ import { Brain, Globe, Scale, ShieldCheck } from "lucide-react";
 import { TransferImpactTab } from "./TransferImpactAssessment";
 import { LegitimateInterestTab } from "./LegitimateInterestAssessment";
 import { AIImpactAssessmentTab } from "./AIImpactAssessmentTab";
-import { PIADPIATab } from "./PIADPIATab";
+import PIADPIATab from "./PIADPIATab";
 import { useTabUrl } from "@/hooks/use-tab-url";
 
 const VALID_TABS = ["pia-dpia", "transfer-impact", "ai-impact", "legitimate-interest"] as const;
