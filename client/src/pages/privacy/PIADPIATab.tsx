@@ -747,7 +747,7 @@ function DPIACreateSheet({
 
 // ── Main Tab Component ─────────────────────────────────────────────────────────
 
-export default function PIADPIATab() {
+export function PIADPIATab() {
   const { toast } = useToast();
   const [view, setView] = useState<"pia" | "dpia">("pia");
   const [piaSheetOpen, setPiaSheetOpen] = useState(false);
