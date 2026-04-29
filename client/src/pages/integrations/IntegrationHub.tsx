@@ -41,12 +41,12 @@ import {
  AlertTriangle,
  Clock} from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
+import { FaAws } from "react-icons/fa";
 import {
  SiEthereum,
  SiPolygon,
  SiSolana,
  SiBitcoin,
- SiAmazon,
  SiGooglecloud,
  SiSlack,
  SiJira,
@@ -110,7 +110,7 @@ const logoIcons: Record<string, React.ReactNode> = {
  SiPolygon: <SiPolygon className="h-6 w-6" />,
  SiSolana: <SiSolana className="h-6 w-6" />,
  SiBitcoin: <SiBitcoin className="h-6 w-6" />,
- SiAmazon: <SiAmazon className="h-6 w-6" />,
+ SiAmazon: <FaAws className="h-6 w-6" />,
  SiGooglecloud: <SiGooglecloud className="h-6 w-6" />,
  SiMicrosoftazure: <Cloud className="h-6 w-6" />,
  SiSlack: <SiSlack className="h-6 w-6" />,

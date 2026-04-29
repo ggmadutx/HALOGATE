@@ -26,10 +26,10 @@ import {
  ArrowLeft,
  ArrowRight,
  CheckCircle2} from "lucide-react";
+import { FaAws } from "react-icons/fa";
 import {
  SiOkta,
  SiAuth0,
- SiAmazon,
  SiGooglecloud,
  SiDatadog,
  SiGithub,
@@ -86,7 +86,7 @@ const integrations: Integration[] = [
  { id: "ping_identity", name: "Ping Identity", category: "identity", categoryLabel: "Identity & Access", status: "available", description: "Intelligent authentication and authorization" },
  { id: "jumpcloud", name: "JumpCloud", category: "identity", categoryLabel: "Identity & Access", status: "available", description: "Open directory with unified identity management" },
 
- { id: "aws", name: "AWS", category: "cloud", categoryLabel: "Cloud Platforms", status: "available", description: "Amazon Web Services with Security Hub and CloudTrail", icon: <SiAmazon className="h-6 w-6" /> },
+ { id: "aws", name: "AWS", category: "cloud", categoryLabel: "Cloud Platforms", status: "available", description: "Amazon Web Services with Security Hub and CloudTrail", icon: <FaAws className="h-6 w-6" /> },
  { id: "gcp", name: "Google Cloud Platform", category: "cloud", categoryLabel: "Cloud Platforms", status: "available", description: "Google Cloud with Security Command Center", icon: <SiGooglecloud className="h-6 w-6" /> },
  { id: "azure", name: "Microsoft Azure", category: "cloud", categoryLabel: "Cloud Platforms", status: "available", description: "Azure with Defender for Cloud and Policy" },
 

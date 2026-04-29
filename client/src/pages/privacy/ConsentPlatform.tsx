@@ -228,7 +228,7 @@ function PoliciesTab() {
  <TableRow key={policy.id} data-testid={`row-policy-${policy.id}`}> <TableCell> <div> <p className="font-medium" data-testid={`text-policy-name-${policy.id}`}>{policy.name}</p> {policy.description && (
  <p className="text-sm text-muted-foreground line-clamp-1">{policy.description}</p> )}
  </div> </TableCell> <TableCell data-testid={`text-policy-version-${policy.id}`}>{policy.version || "1.0"}</TableCell> <TableCell> <StatusBadge isActive={policy.isActive ?? true} /> </TableCell> <TableCell> <Badge variant="secondary" data-testid={`badge-purposes-count-${policy.id}`}> {getPurposesCount(policy)} purposes
- </Badge> </TableCell> <TableCell className="text-right"> <Button size="icon" variant="ghost" aria-label="Edit" onClick={() => handleEdit(policy)} data-testid={`button-edit-policy-${policy.id}`} aria-label={`Edit policy ${policy.name}`}> <Pencil className="h-4 w-4" /> </Button> </TableCell> </TableRow> ))}
+ </Badge> </TableCell> <TableCell className="text-right"> <Button size="icon" variant="ghost" onClick={() => handleEdit(policy)} data-testid={`button-edit-policy-${policy.id}`} aria-label={`Edit policy ${policy.name}`}> <Pencil className="h-4 w-4" /> </Button> </TableCell> </TableRow> ))}
  </TableBody> </Table> )}
  </CardContent> <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}> <DialogContent className="max-w-lg"> <DialogHeader> <DialogTitle>{editingPolicy ? "Edit Policy" : "Create Policy"}</DialogTitle> <DialogDescription> {editingPolicy ? "Update consent policy details" : "Create a new consent policy"}
  </DialogDescription> </DialogHeader> <Form {...form}> <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4"> <FormField
@@ -364,7 +364,7 @@ function CategoriesTab() {
  </Badge> ) : (
  <Badge variant="secondary">Optional</Badge> )}
  </TableCell> <TableCell> <Badge variant="secondary" data-testid={`badge-cookies-count-${category.id}`}> {getCookiesCount(category)} cookies
- </Badge> </TableCell> <TableCell className="text-right"> <Button size="icon" variant="ghost" aria-label="Edit" onClick={() => handleEdit(category)} data-testid={`button-edit-category-${category.id}`} aria-label={`Edit category ${category.name}`}> <Pencil className="h-4 w-4" /> </Button> </TableCell> </TableRow> ))}
+ </Badge> </TableCell> <TableCell className="text-right"> <Button size="icon" variant="ghost" onClick={() => handleEdit(category)} data-testid={`button-edit-category-${category.id}`} aria-label={`Edit category ${category.name}`}> <Pencil className="h-4 w-4" /> </Button> </TableCell> </TableRow> ))}
  </TableBody> </Table> )}
  </CardContent> <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}> <DialogContent className="max-w-lg"> <DialogHeader> <DialogTitle>{editingCategory ? "Edit Category" : "Create Category"}</DialogTitle> <DialogDescription> {editingCategory ? "Update cookie category details" : "Create a new cookie category"}
  </DialogDescription> </DialogHeader> <Form {...form}> <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4"> <FormField
