@@ -1,5 +1,5 @@
 const { execSync } = require("child_process");
-const { rm, unlink, readdir, stat } = require("fs/promises");
+const { rm } = require("fs/promises");
 
 console.log("Ensuring all dependencies are installed...");
 try {
@@ -103,69 +103,6 @@ async function buildAll() {
   });
 
   console.log("Build completed successfully!");
-
-  const isDeployment = process.env.REPLIT_DEPLOYMENT === '1' || process.env.NIXPACKS_BUILD === '1' || process.argv.includes('--deploy');
-  if (isDeployment) {
-    console.log("Running post-build cleanup to reduce deployment image size...");
-
-    await rm("node_modules", { recursive: true, force: true }).catch(() => {});
-
-    const cleanupDirs = [
-      "client",
-      "server",
-      "shared",
-      "scripts",
-      "references",
-      "drizzle",
-      "tests",
-      "__tests__",
-      "attached_assets",
-      ".local",
-      ".canvas",
-      ".agents",
-      ".cache",
-      ".husky",
-      ".config",
-      ".upm",
-      ".pythonlibs",
-      "coverage",
-      "images",
-    ];
-    for (const dir of cleanupDirs) {
-      await rm(dir, { recursive: true, force: true }).catch(() => {});
-    }
-
-    const cleanupFiles = [
-      "tsconfig.json",
-      "vite.config.ts",
-      "tailwind.config.ts",
-      "postcss.config.js",
-      "components.json",
-      "theme.json",
-      "drizzle.config.ts",
-      "generated-icon.png",
-      ".eslintrc.json",
-      ".prettierrc.json",
-      ".prettierignore",
-      "replit.nix",
-    ];
-    for (const file of cleanupFiles) {
-      await unlink(file).catch(() => {});
-    }
-
-    try {
-      const entries = await readdir(".");
-      for (const entry of entries) {
-        if (entry.endsWith(".tgz") || entry.endsWith(".tar.gz")) {
-          await unlink(entry).catch(() => {});
-        }
-      }
-    } catch (e) {}
-
-    console.log("Post-build cleanup completed! Only dist/ remains for deployment.");
-  } else {
-    console.log("Skipping post-build cleanup (not a deployment build).");
-  }
 }
 
 buildAll().catch((err) => {
