@@ -46,7 +46,7 @@ import {
  SiZoom,
  SiElasticsearch,
  SiSnyk,
- SiSonarqube} from "react-icons/si";
+ SiSonarqubeserver} from "react-icons/si";
 
 type IntegrationStatus = "available" | "beta";
 
@@ -116,7 +116,7 @@ const integrations: Integration[] = [
  { id: "gitlab", name: "GitLab", category: "dev_tools", categoryLabel: "DevOps", status: "available", description: "DevSecOps with built-in SAST, DAST, and scanning", icon: <SiGitlab className="h-6 w-6" /> },
  { id: "jira", name: "Jira", category: "dev_tools", categoryLabel: "DevOps", status: "available", description: "Project management and issue tracking", icon: <SiJira className="h-6 w-6" /> },
  { id: "snyk", name: "Snyk", category: "dev_tools", categoryLabel: "DevOps", status: "available", description: "Security for code, dependencies, and containers", icon: <SiSnyk className="h-6 w-6" /> },
- { id: "sonarqube", name: "SonarQube", category: "dev_tools", categoryLabel: "DevOps", status: "available", description: "Code quality and security analysis", icon: <SiSonarqube className="h-6 w-6" /> },
+ { id: "sonarqube", name: "SonarQube", category: "dev_tools", categoryLabel: "DevOps", status: "available", description: "Code quality and security analysis", icon: <SiSonarqubeserver className="h-6 w-6" /> },
  { id: "servicenow", name: "ServiceNow ITSM", category: "dev_tools", categoryLabel: "DevOps", status: "available", description: "IT service management for incidents and changes" },
 
  { id: "workday", name: "Workday", category: "hr", categoryLabel: "HR Systems", status: "available", description: "Enterprise HR and finance platform" },
