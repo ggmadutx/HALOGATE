@@ -180,7 +180,7 @@ export async function createSovereignReportAuditLog(data: InsertSovereignReportA
 }
 
 export async function getCarfReports(organizationId: string): Promise<CarfReport[]> {
-  return db.select().from(carfReports).where(eq(carfReports.organizationId, organizationId)).orderBy(desc(carfReports.createdAt));
+  return db.select().from(carfReports).where(eq(carfReports.orgProfileId, organizationId)).orderBy(desc(carfReports.createdAt));
 }
 
 export async function getCarfReport(id: string): Promise<CarfReport | undefined> {
