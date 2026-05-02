@@ -20,7 +20,7 @@ import {
   type EscalationAssignment,
   type InsertEscalationAssignment,
 } from "@shared/schema";
-import { verticalPresetService } from "./services/verticalPresetService";
+import { verticalPresetService } from "./verticalPresetService";
 import { logger } from "../logger";
 
 const VALID_LIFECYCLE_TRANSITIONS: Record<string, string[]> = {
