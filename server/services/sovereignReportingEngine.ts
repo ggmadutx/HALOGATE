@@ -19,7 +19,7 @@ import type {
 } from "@shared/schema";
 
 export interface ESMAReportData {
-  organizationId: number;
+  orgProfileId: string;
   title: string;
   fiscalYear: string;
   reportingPeriod: string;
@@ -59,7 +59,7 @@ class SovereignReportingEngine {
     const validationResult = await this.validateReportData(data);
     
     const reportData: InsertSovereignReport = {
-      organizationId: data.organizationId,
+      orgProfileId: data.orgProfileId,
       reportType: data.reportType,
       title: data.title,
       fiscalYear: data.fiscalYear,
@@ -105,7 +105,7 @@ class SovereignReportingEngine {
       errors.push("Reporting period is required");
     }
 
-    const mappings = await storage.getEsmaTaxonomyMappings(data.organizationId);
+    const mappings = await storage.getEsmaTaxonomyMappings(data.orgProfileId);
     const requiredMappings = mappings.filter(m => m.isRequired);
     
     for (const mapping of requiredMappings) {
@@ -178,7 +178,7 @@ class SovereignReportingEngine {
     const metadata = report.metadata as Record<string, any>;
     const sourceData = metadata?.sourceData || {};
     
-    const mappings = await storage.getEsmaTaxonomyMappings(report.organizationId);
+    const mappings = await storage.getEsmaTaxonomyMappings(report.orgProfileId);
 
     const ixbrlContent = this.buildIXBRLDocument(report, sourceData, mappings);
     const ixbrlHash = crypto.createHash("sha256").update(ixbrlContent).digest("hex");
@@ -236,7 +236,7 @@ class SovereignReportingEngine {
         <ix:hidden>
             <ix:context id="ctx_${report.fiscalYear}">
                 <ix:entity>
-                    <ix:identifier scheme="http://www.halogate.io/entity">${report.organizationId}</ix:identifier>
+                    <ix:identifier scheme="http://www.halogate.io/entity">${report.orgProfileId}</ix:identifier>
                 </ix:entity>
                 <ix:period>
                     <ix:startDate>${report.fiscalYear}-01-01</ix:startDate>

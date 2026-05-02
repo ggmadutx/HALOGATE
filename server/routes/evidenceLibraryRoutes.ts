@@ -1235,58 +1235,76 @@ app.patch("/api/platform/ecosystem-sync/findings/:id/resolve", isAuthenticated, 
 // ============================================
 
 // GET /api/byok/keys - List organization's BYOK keys
+// SECURITY: org is derived from authenticated user — client-supplied
+// organizationId is intentionally ignored to prevent cross-tenant reads.
 app.get("/api/byok/keys", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
-  const organizationId = parseInt(req.query.organizationId as string);
-  if (isNaN(organizationId)) {
-    res.status(400).json({ error: "organizationId query parameter is required" });
+  const user = req.user as any;
+  const orgProfileId = user?.orgProfileId as string | undefined;
+  if (!orgProfileId) {
+    res.status(403).json({ error: "User is not associated with an organization" });
     return;
   }
-  
-  const keys = await storage.getByokClientKeysByOrganization(organizationId);
+
+  const keys = await storage.getByokClientKeysByOrganization(orgProfileId);
   res.json(keys);
 }));
 
 // GET /api/byok/keys/:id - Get specific BYOK key
+// SECURITY: ownership is enforced — keys belonging to other tenants
+// return 404 to avoid leaking the existence of foreign keys.
 app.get("/api/byok/keys/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
   const keyId = parseInt(req.params.id);
   if (isNaN(keyId)) {
     res.status(400).json({ error: "Invalid key ID" });
     return;
   }
-  
+
+  const user = req.user as any;
+  const orgProfileId = user?.orgProfileId as string | undefined;
+  if (!orgProfileId) {
+    res.status(403).json({ error: "User is not associated with an organization" });
+    return;
+  }
+
   const key = await storage.getByokClientKey(keyId);
-  if (!key) {
+  if (!key || key.orgProfileId !== orgProfileId) {
     res.status(404).json({ error: "BYOK key not found" });
     return;
   }
-  
+
   res.json(key);
 }));
 
 // POST /api/byok/keys/register - Register new BYOK key
+// SECURITY: org is derived from authenticated user — any client-supplied
+// organizationId in the body is intentionally ignored.
 app.post("/api/byok/keys/register", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
-  const { 
-    organizationId, 
-    keyArn, 
-    keyAlias, 
+  const {
+    keyArn,
+    keyAlias,
     keyUsage,
     supportsEncryption,
     supportsDecryption,
-    supportsSigning 
+    supportsSigning
   } = req.body;
-  
-  if (!organizationId || !keyArn) {
-    res.status(400).json({ error: "organizationId and keyArn are required" });
+
+  if (!keyArn) {
+    res.status(400).json({ error: "keyArn is required" });
     return;
   }
-  
+
   const user = req.user as any;
+  const orgProfileId = user?.orgProfileId as string | undefined;
+  if (!orgProfileId) {
+    res.status(403).json({ error: "User is not associated with an organization" });
+    return;
+  }
   const registeredBy = user?.id || "system";
-  
+
   try {
     const key = await byokService.registerKey(
-      organizationId, 
-      keyArn, 
+      orgProfileId,
+      keyArn,
       keyAlias,
       registeredBy
     );
@@ -1315,16 +1333,28 @@ app.post("/api/byok/keys/register", isAuthenticated, asyncHandler(async (req: Re
 }));
 
 // POST /api/byok/keys/:id/verify - Verify BYOK key (3-point handshake)
+// SECURITY: ownership is enforced before performing the handshake.
 app.post("/api/byok/keys/:id/verify", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
   const keyId = parseInt(req.params.id);
   if (isNaN(keyId)) {
     res.status(400).json({ error: "Invalid key ID" });
     return;
   }
-  
+
   const user = req.user as any;
+  const orgProfileId = user?.orgProfileId as string | undefined;
+  if (!orgProfileId) {
+    res.status(403).json({ error: "User is not associated with an organization" });
+    return;
+  }
+
+  const existing = await storage.getByokClientKey(keyId);
+  if (!existing || existing.orgProfileId !== orgProfileId) {
+    res.status(404).json({ error: "BYOK key not found" });
+    return;
+  }
   const performedBy = user?.id || "system";
-  
+
   try {
     const result = await byokService.executeHandshake(keyId, performedBy);
     res.json(result);
@@ -1339,22 +1369,34 @@ app.post("/api/byok/keys/:id/verify", isAuthenticated, asyncHandler(async (req: 
 }));
 
 // POST /api/byok/keys/:id/revoke - Revoke/Kill Switch
+// SECURITY: ownership is enforced — only the owning tenant may revoke.
 app.post("/api/byok/keys/:id/revoke", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
   const keyId = parseInt(req.params.id);
   if (isNaN(keyId)) {
     res.status(400).json({ error: "Invalid key ID" });
     return;
   }
-  
+
   const { reason } = req.body;
   if (!reason) {
     res.status(400).json({ error: "reason is required for revocation" });
     return;
   }
-  
+
   const user = req.user as any;
+  const orgProfileId = user?.orgProfileId as string | undefined;
+  if (!orgProfileId) {
+    res.status(403).json({ error: "User is not associated with an organization" });
+    return;
+  }
+
+  const existing = await storage.getByokClientKey(keyId);
+  if (!existing || existing.orgProfileId !== orgProfileId) {
+    res.status(404).json({ error: "BYOK key not found" });
+    return;
+  }
   const revokedBy = user?.id || "system";
-  
+
   try {
     const key = await byokService.revokeKey(keyId, revokedBy, reason);
     res.json({ success: true, key });
@@ -1369,19 +1411,27 @@ app.post("/api/byok/keys/:id/revoke", isAuthenticated, asyncHandler(async (req: 
 }));
 
 // GET /api/byok/keys/:id/handshake-events - Get handshake history
+// SECURITY: ownership is enforced before exposing handshake events.
 app.get("/api/byok/keys/:id/handshake-events", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
   const keyId = parseInt(req.params.id);
   if (isNaN(keyId)) {
     res.status(400).json({ error: "Invalid key ID" });
     return;
   }
-  
+
+  const user = req.user as any;
+  const orgProfileId = user?.orgProfileId as string | undefined;
+  if (!orgProfileId) {
+    res.status(403).json({ error: "User is not associated with an organization" });
+    return;
+  }
+
   const key = await storage.getByokClientKey(keyId);
-  if (!key) {
+  if (!key || key.orgProfileId !== orgProfileId) {
     res.status(404).json({ error: "BYOK key not found" });
     return;
   }
-  
+
   const events = await storage.getByokHandshakeEvents(keyId);
   res.json(events);
 }));
@@ -1391,31 +1441,49 @@ app.get("/api/byok/keys/:id/handshake-events", isAuthenticated, asyncHandler(asy
 // ============================================
 
 // GET /api/sovereign-reports - List organization's sovereign reports
+// SECURITY: org is derived from authenticated user — any client-supplied
+// organizationId is intentionally ignored.
 app.get("/api/sovereign-reports", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
-  const organizationId = parseInt(req.query.organizationId as string);
-  if (isNaN(organizationId)) {
-    res.status(400).json({ error: "organizationId query parameter is required" });
+  const user = req.user as any;
+  const orgProfileId = user?.orgProfileId as string | undefined;
+  if (!orgProfileId) {
+    res.status(403).json({ error: "User is not associated with an organization" });
     return;
   }
-  
-  const reports = await storage.getSovereignReportsByOrganization(organizationId);
+
+  const reports = await storage.getSovereignReportsByOrganization(orgProfileId);
   res.json(reports);
 }));
 
 // GET /api/sovereign-reports/:id - Get specific report with audit log and signatures
+// SECURITY: ownership is enforced — reports belonging to other tenants
+// return 404 to avoid leaking the existence of foreign reports.
 app.get("/api/sovereign-reports/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
   const reportId = parseInt(req.params.id);
   if (isNaN(reportId)) {
     res.status(400).json({ error: "Invalid report ID" });
     return;
   }
-  
+
+  const user = req.user as any;
+  const orgProfileId = user?.orgProfileId as string | undefined;
+  if (!orgProfileId) {
+    res.status(403).json({ error: "User is not associated with an organization" });
+    return;
+  }
+
+  const ownerCheck = await storage.getSovereignReport(reportId);
+  if (!ownerCheck || ownerCheck.orgProfileId !== orgProfileId) {
+    res.status(404).json({ error: "Report not found" });
+    return;
+  }
+
   try {
     const reportDetails = await sovereignReportingEngine.getReportDetails(reportId);
-    
+
     // Get signatures if any
     const signatures = await storage.getReportSignatures(reportId);
-    
+
     res.json({ ...reportDetails, signatures });
   } catch (error: unknown) {
     const errMsg = error instanceof Error ? error.message : "Unknown error";
@@ -1429,41 +1497,57 @@ app.get("/api/sovereign-reports/:id", isAuthenticated, asyncHandler(async (req: 
 }));
 
 // POST /api/sovereign-reports - Create new sovereign report
+// SECURITY: org is derived from authenticated user — any client-supplied
+// organizationId in the body is intentionally ignored.
 app.post("/api/sovereign-reports", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
-  const { 
-    organizationId, 
-    title, 
-    reportType, 
-    fiscalYear, 
-    reportingPeriod, 
-    byokKeyId, 
-    data 
+  const {
+    title,
+    reportType,
+    fiscalYear,
+    reportingPeriod,
+    byokKeyId,
+    data
   } = req.body;
-  
-  if (!organizationId || !title || !reportType || !fiscalYear || !reportingPeriod) {
-    res.status(400).json({ 
-      error: "organizationId, title, reportType, fiscalYear, and reportingPeriod are required" 
+
+  if (!title || !reportType || !fiscalYear || !reportingPeriod) {
+    res.status(400).json({
+      error: "title, reportType, fiscalYear, and reportingPeriod are required"
     });
     return;
   }
-  
+
   const validReportTypes = [
-    "esma_esef", "mica_white_paper", "dora_resilience", "vasp_registration", 
+    "esma_esef", "mica_white_paper", "dora_resilience", "vasp_registration",
     "travel_rule", "carf_dac8", "nca_passport", "market_abuse"
   ];
-  
+
   if (!validReportTypes.includes(reportType)) {
-    res.status(400).json({ 
-      error: `Invalid reportType. Must be one of: ${validReportTypes.join(", ")}` 
+    res.status(400).json({
+      error: `Invalid reportType. Must be one of: ${validReportTypes.join(", ")}`
     });
     return;
   }
-  
+
   const user = req.user as any;
-  
+  const orgProfileId = user?.orgProfileId as string | undefined;
+  if (!orgProfileId) {
+    res.status(403).json({ error: "User is not associated with an organization" });
+    return;
+  }
+
+  // SECURITY: if a BYOK key is referenced, verify it belongs to this tenant
+  // before persisting/processing. 404 (not 403) to avoid leaking key existence.
+  if (byokKeyId !== undefined && byokKeyId !== null) {
+    const byokKey = await storage.getByokClientKey(byokKeyId);
+    if (!byokKey || byokKey.orgProfileId !== orgProfileId) {
+      res.status(404).json({ error: "BYOK key not found" });
+      return;
+    }
+  }
+
   try {
     const result = await sovereignReportingEngine.generateReport({
-      organizationId,
+      orgProfileId,
       title,
       reportType,
       fiscalYear,
@@ -1485,13 +1569,27 @@ app.post("/api/sovereign-reports", isAuthenticated, asyncHandler(async (req: Req
 }));
 
 // POST /api/sovereign-reports/:id/generate-ixbrl - Generate iXBRL content
+// SECURITY: ownership is enforced — only the owning tenant may generate iXBRL.
 app.post("/api/sovereign-reports/:id/generate-ixbrl", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
   const reportId = parseInt(req.params.id);
   if (isNaN(reportId)) {
     res.status(400).json({ error: "Invalid report ID" });
     return;
   }
-  
+
+  const user = req.user as any;
+  const orgProfileId = user?.orgProfileId as string | undefined;
+  if (!orgProfileId) {
+    res.status(403).json({ error: "User is not associated with an organization" });
+    return;
+  }
+
+  const ownerCheck = await storage.getSovereignReport(reportId);
+  if (!ownerCheck || ownerCheck.orgProfileId !== orgProfileId) {
+    res.status(404).json({ error: "Report not found" });
+    return;
+  }
+
   try {
     const ixbrlContent = await sovereignReportingEngine.generateIXBRL(reportId);
     res.json({ 
@@ -1515,16 +1613,28 @@ app.post("/api/sovereign-reports/:id/generate-ixbrl", isAuthenticated, asyncHand
 }));
 
 // POST /api/sovereign-reports/:id/encrypt - Encrypt report with BYOK key
+// SECURITY: ownership is enforced — only the owning tenant may encrypt.
 app.post("/api/sovereign-reports/:id/encrypt", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
   const reportId = parseInt(req.params.id);
   if (isNaN(reportId)) {
     res.status(400).json({ error: "Invalid report ID" });
     return;
   }
-  
+
   const user = req.user as any;
+  const orgProfileId = user?.orgProfileId as string | undefined;
+  if (!orgProfileId) {
+    res.status(403).json({ error: "User is not associated with an organization" });
+    return;
+  }
+
+  const ownerCheck = await storage.getSovereignReport(reportId);
+  if (!ownerCheck || ownerCheck.orgProfileId !== orgProfileId) {
+    res.status(404).json({ error: "Report not found" });
+    return;
+  }
   const performedBy = user?.id || "system";
-  
+
   try {
     await sovereignReportingEngine.encryptReport(reportId, performedBy);
     const report = await storage.getSovereignReport(reportId);
@@ -1548,16 +1658,28 @@ app.post("/api/sovereign-reports/:id/encrypt", isAuthenticated, asyncHandler(asy
 }));
 
 // POST /api/sovereign-reports/:id/sign - Sign report with BYOK key
+// SECURITY: ownership is enforced — only the owning tenant may sign.
 app.post("/api/sovereign-reports/:id/sign", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
   const reportId = parseInt(req.params.id);
   if (isNaN(reportId)) {
     res.status(400).json({ error: "Invalid report ID" });
     return;
   }
-  
+
   const user = req.user as any;
+  const orgProfileId = user?.orgProfileId as string | undefined;
+  if (!orgProfileId) {
+    res.status(403).json({ error: "User is not associated with an organization" });
+    return;
+  }
+
+  const ownerCheck = await storage.getSovereignReport(reportId);
+  if (!ownerCheck || ownerCheck.orgProfileId !== orgProfileId) {
+    res.status(404).json({ error: "Report not found" });
+    return;
+  }
   const signedBy = user?.id || "system";
-  
+
   try {
     await sovereignReportingEngine.signReport(reportId, signedBy);
     const report = await storage.getSovereignReport(reportId);
@@ -1583,22 +1705,34 @@ app.post("/api/sovereign-reports/:id/sign", isAuthenticated, asyncHandler(async 
 }));
 
 // POST /api/sovereign-reports/:id/submit - Submit report to NCA
+// SECURITY: ownership is enforced — only the owning tenant may submit.
 app.post("/api/sovereign-reports/:id/submit", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
   const reportId = parseInt(req.params.id);
   if (isNaN(reportId)) {
     res.status(400).json({ error: "Invalid report ID" });
     return;
   }
-  
+
   const { ncaCode } = req.body;
   if (!ncaCode) {
     res.status(400).json({ error: "ncaCode is required" });
     return;
   }
-  
+
   const user = req.user as any;
+  const orgProfileId = user?.orgProfileId as string | undefined;
+  if (!orgProfileId) {
+    res.status(403).json({ error: "User is not associated with an organization" });
+    return;
+  }
+
+  const ownerCheck = await storage.getSovereignReport(reportId);
+  if (!ownerCheck || ownerCheck.orgProfileId !== orgProfileId) {
+    res.status(404).json({ error: "Report not found" });
+    return;
+  }
   const submittedBy = user?.id || "system";
-  
+
   try {
     await sovereignReportingEngine.submitReport(reportId, ncaCode, submittedBy);
     const report = await storage.getSovereignReport(reportId);
@@ -1625,14 +1759,18 @@ app.post("/api/sovereign-reports/:id/submit", isAuthenticated, asyncHandler(asyn
 }));
 
 // GET /api/esma-taxonomy-mappings - List taxonomy mappings
+// SECURITY: org is derived from authenticated user — any client-supplied
+// organizationId query param is intentionally ignored. Returns this
+// tenant's mappings plus the global (null-org) defaults.
 app.get("/api/esma-taxonomy-mappings", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
-  const organizationId = parseInt(req.query.organizationId as string);
-  if (isNaN(organizationId)) {
-    res.status(400).json({ error: "organizationId query parameter is required" });
+  const user = req.user as any;
+  const orgProfileId = user?.orgProfileId as string | undefined;
+  if (!orgProfileId) {
+    res.status(403).json({ error: "User is not associated with an organization" });
     return;
   }
-  
-  const mappings = await storage.getEsmaTaxonomyMappings(organizationId);
+
+  const mappings = await storage.getEsmaTaxonomyMappings(orgProfileId);
   res.json(mappings);
 }));
 

@@ -53,8 +53,12 @@ class FeatureAnalyticsService {
    */
   private async getDSARStats(orgId: string): Promise<FeatureStats> {
     try {
-      // Note: dsarRequests table doesn't have orgProfileId - fetch all for now
-      const orgDsars = await db.query.dsarRequests.findMany();
+      // SECURITY (tenant isolation): dsar_requests has org_profile_id (varchar),
+      // see shared/schema/privacy.ts. Without this filter every tenant would see
+      // every other tenant's DSAR pipeline.
+      const orgDsars = await db.query.dsarRequests.findMany({
+        where: (d, { eq }) => eq(d.orgProfileId, orgId),
+      });
 
       const activeItems = orgDsars.filter(d => d.status !== "completed").length;
 
@@ -102,8 +106,12 @@ class FeatureAnalyticsService {
    */
   private async getPolicyStats(orgId: string): Promise<FeatureStats> {
     try {
-      // Note: policies table doesn't have orgProfileId - fetch all for now
-      const orgPolicies = await db.query.policies.findMany();
+      // SECURITY (tenant isolation): policies has org_profile_id (varchar),
+      // see shared/schema/training.ts. Without this filter every tenant would
+      // see every other tenant's policy library.
+      const orgPolicies = await db.query.policies.findMany({
+        where: (p, { eq }) => eq(p.orgProfileId, orgId),
+      });
 
       const activeItems = orgPolicies.filter(p => p.status !== "archived").length;
 
@@ -245,8 +253,12 @@ class FeatureAnalyticsService {
    */
   private async getIncidentStats(orgId: string): Promise<FeatureStats> {
     try {
-      // Note: incidents table doesn't have orgProfileId - fetch all for now
-      const orgIncidents = await db.query.incidents.findMany();
+      // SECURITY (tenant isolation): incidents has org_profile_id (varchar),
+      // see shared/schema/compliance.ts. Without this filter every tenant
+      // would see every other tenant's incident command queue.
+      const orgIncidents = await db.query.incidents.findMany({
+        where: (i, { eq }) => eq(i.orgProfileId, orgId),
+      });
 
       const activeItems = orgIncidents.filter(i => i.status === "open").length;
 

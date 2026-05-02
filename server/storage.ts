@@ -1978,7 +1978,7 @@ export interface IStorage {
   // ===== BYOK (Bring Your Own Key) System =====
   getByokClientKey(id: number): Promise<ByokClientKey | undefined>;
   getByokClientKeyByArn(keyArn: string): Promise<ByokClientKey | undefined>;
-  getByokClientKeysByOrganization(organizationId: number): Promise<ByokClientKey[]>;
+  getByokClientKeysByOrganization(orgProfileId: string): Promise<ByokClientKey[]>;
   getActiveByokKey(organizationId: number): Promise<ByokClientKey | undefined>;
   createByokClientKey(data: InsertByokClientKey): Promise<ByokClientKey>;
   updateByokClientKey(id: number, data: Partial<ByokClientKey>): Promise<ByokClientKey>;
@@ -1989,7 +1989,7 @@ export interface IStorage {
 
   // ===== Sovereign Reporting System =====
   getSovereignReport(id: number): Promise<SovereignReport | undefined>;
-  getSovereignReportsByOrganization(organizationId: number): Promise<SovereignReport[]>;
+  getSovereignReportsByOrganization(orgProfileId: string): Promise<SovereignReport[]>;
   getSovereignReportsByType(reportType: string): Promise<SovereignReport[]>;
   createSovereignReport(data: InsertSovereignReport): Promise<SovereignReport>;
   updateSovereignReport(id: number, data: Partial<SovereignReport>): Promise<SovereignReport>;
@@ -2004,7 +2004,7 @@ export interface IStorage {
   createSovereignReportAuditLog(data: InsertSovereignReportAuditLog): Promise<SovereignReportAuditLog>;
 
   // ===== ESMA Taxonomy System =====
-  getEsmaTaxonomyMappings(organizationId?: number): Promise<EsmaTaxonomyMapping[]>;
+  getEsmaTaxonomyMappings(orgProfileId?: string): Promise<EsmaTaxonomyMapping[]>;
   getEsmaTaxonomyMapping(id: number): Promise<EsmaTaxonomyMapping | undefined>;
   createEsmaTaxonomyMapping(data: InsertEsmaTaxonomyMapping): Promise<EsmaTaxonomyMapping>;
   updateEsmaTaxonomyMapping(id: number, data: Partial<EsmaTaxonomyMapping>): Promise<EsmaTaxonomyMapping>;
