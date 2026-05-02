@@ -129,7 +129,10 @@ export async function getSovereignReport(id: number): Promise<SovereignReport | 
 }
 
 export async function getSovereignReportsByOrganization(organizationId: number): Promise<SovereignReport[]> {
-  return db.select().from(sovereignReports).where(eq(sovereignReports.organizationId, organizationId)).orderBy(desc(sovereignReports.createdAt));
+  // FIXME: param type is number but schema column org_profile_id is varchar.
+  // Coordinated number→string migration required across IStorage + callers.
+  // NOTE: This is a duplicate of regulatoryStorage.ts:1368 — consolidate.
+  return db.select().from(sovereignReports).where(eq(sovereignReports.orgProfileId, organizationId as any)).orderBy(desc(sovereignReports.createdAt));
 }
 
 export async function getSovereignReportsByType(reportType: string): Promise<SovereignReport[]> {
@@ -152,11 +155,35 @@ export async function getReportSignature(id: number): Promise<ReportSignature | 
 }
 
 export async function getReportSignaturesByReport(reportId: number, organizationId?: number): Promise<ReportSignature[]> {
+  // NOTE: report_signatures has NO organizationId column — tenant scoping
+  // requires JOIN through sovereign_reports.org_profile_id. This is a
+  // duplicate of the canonical implementation in
+  // server/storage/regulatoryStorage.ts:1398; the storage.ts singleton wires
+  // up the regulatoryStorage version. This shim is kept for any direct
+  // importers but uses the same JOIN pattern.
   if (organizationId) {
-    return db.select().from(reportSignatures)
+    return db.select({
+      id: reportSignatures.id,
+      reportId: reportSignatures.reportId,
+      byokKeyId: reportSignatures.byokKeyId,
+      documentHash: reportSignatures.documentHash,
+      hashAlgorithm: reportSignatures.hashAlgorithm,
+      signatureAlgorithm: reportSignatures.signatureAlgorithm,
+      signatureValue: reportSignatures.signatureValue,
+      signingKeyArn: reportSignatures.signingKeyArn,
+      signedAt: reportSignatures.signedAt,
+      signedBy: reportSignatures.signedBy,
+      verificationStatus: reportSignatures.verificationStatus,
+      lastVerifiedAt: reportSignatures.lastVerifiedAt,
+      certificateChain: reportSignatures.certificateChain,
+      timestampToken: reportSignatures.timestampToken,
+      metadata: reportSignatures.metadata,
+    })
+      .from(reportSignatures)
+      .innerJoin(sovereignReports, eq(reportSignatures.reportId, sovereignReports.id))
       .where(and(
         eq(reportSignatures.reportId, reportId),
-        eq(reportSignatures.organizationId, organizationId)
+        eq(sovereignReports.orgProfileId, organizationId as any)
       ))
       .orderBy(desc(reportSignatures.signedAt));
   }

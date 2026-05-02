@@ -818,7 +818,7 @@ export async function getSyncFinding(id: string): Promise<SyncFinding | undefine
 
 export async function getIxbrlWhitePapers(organizationId: string): Promise<IxbrlWhitePaper[]> {
   return await db.select().from(ixbrlWhitePapers)
-    .where(eq(ixbrlWhitePapers.organizationId, organizationId))
+    .where(eq(ixbrlWhitePapers.orgProfileId, organizationId))
     .orderBy(desc(ixbrlWhitePapers.createdAt));
 }
 
