@@ -1313,12 +1313,9 @@ export async function getByokClientKeyByArn(keyArn: string): Promise<ByokClientK
   return key;
 }
 
-export async function getByokClientKeysByOrganization(organizationId: number): Promise<ByokClientKey[]> {
-  // FIXME: param type is number but schema column org_profile_id is varchar.
-  // Coordinated number→string migration required across IStorage + all callers.
-  // Tracked in .local/AGENT_WORKFLOW.md Open Threads.
+export async function getByokClientKeysByOrganization(orgProfileId: string): Promise<ByokClientKey[]> {
   return await db.select().from(byokClientKeys)
-    .where(eq(byokClientKeys.orgProfileId, organizationId as any))
+    .where(eq(byokClientKeys.orgProfileId, orgProfileId))
     .orderBy(desc(byokClientKeys.registeredAt));
 }
 
@@ -1362,11 +1359,9 @@ export async function getSovereignReport(id: number): Promise<SovereignReport | 
   return report;
 }
 
-export async function getSovereignReportsByOrganization(organizationId: number): Promise<SovereignReport[]> {
-  // FIXME: param type is number but schema column org_profile_id is varchar.
-  // Coordinated number→string migration required across IStorage + all callers.
+export async function getSovereignReportsByOrganization(orgProfileId: string): Promise<SovereignReport[]> {
   return await db.select().from(sovereignReports)
-    .where(eq(sovereignReports.orgProfileId, organizationId as any))
+    .where(eq(sovereignReports.orgProfileId, orgProfileId))
     .orderBy(desc(sovereignReports.createdAt));
 }
 
@@ -1447,15 +1442,19 @@ export async function createSovereignReportAuditLog(data: InsertSovereignReportA
   return log;
 }
 
-export async function getEsmaTaxonomyMappings(organizationId?: number): Promise<EsmaTaxonomyMapping[]> {
-  if (organizationId) {
+export async function getEsmaTaxonomyMappings(orgProfileId?: string): Promise<EsmaTaxonomyMapping[]> {
+  if (orgProfileId) {
+    // Returns this tenant's mappings plus any global (null org) defaults.
     return await db.select().from(esmaTaxonomyMappings)
       .where(or(
-        eq(esmaTaxonomyMappings.orgProfileId, organizationId as any),
+        eq(esmaTaxonomyMappings.orgProfileId, orgProfileId),
         isNull(esmaTaxonomyMappings.orgProfileId)
       ));
   }
-  return await db.select().from(esmaTaxonomyMappings);
+  // Unscoped fallback: only global default mappings, never per-tenant rows.
+  // Prevents callers from accidentally leaking another tenant's mappings.
+  return await db.select().from(esmaTaxonomyMappings)
+    .where(isNull(esmaTaxonomyMappings.orgProfileId));
 }
 
 export async function getEsmaTaxonomyMapping(id: number): Promise<EsmaTaxonomyMapping | undefined> {

@@ -56,8 +56,10 @@ export class AuditExecutionService {
       `[AuditExecution] Signing package ${packageId} with Sovereign Shield for org ${pkg.orgProfileId}`,
     );
 
-    // Fetch active BYOK keys for this organization
-    const keys = await byokService.getOrganizationKeys(Number(pkg.orgProfileId));
+    // Fetch active BYOK keys for this organization.
+    // SECURITY: orgProfileId is a varchar — never wrap in Number() or the
+    // lookup silently NaN's and falls through to the unsigned/fallback path.
+    const keys = await byokService.getOrganizationKeys(pkg.orgProfileId);
     const activeKey = keys.find((k) => k.status === "active" && k.supportsSigning);
 
     let signature: Buffer | string;

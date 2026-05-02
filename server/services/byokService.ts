@@ -110,7 +110,7 @@ class BYOKService {
    * Client provides their AWS KMS Key ARN
    */
   async registerKey(
-    organizationId: number,
+    orgProfileId: string,
     keyArn: string,
     keyAlias: string | undefined,
     registeredBy: string
@@ -127,7 +127,7 @@ class BYOKService {
     const region = arnParts[3];
 
     const keyData: InsertByokClientKey = {
-      organizationId,
+      orgProfileId,
       keyArn,
       keyAlias,
       keyType: "SYMMETRIC_DEFAULT",
@@ -553,8 +553,8 @@ class BYOKService {
   /**
    * Get all BYOK keys for an organization
    */
-  async getOrganizationKeys(organizationId: number): Promise<ByokClientKey[]> {
-    return storage.getByokClientKeysByOrganization(organizationId);
+  async getOrganizationKeys(orgProfileId: string): Promise<ByokClientKey[]> {
+    return storage.getByokClientKeysByOrganization(orgProfileId);
   }
 
   /**
