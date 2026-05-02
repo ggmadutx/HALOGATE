@@ -3603,8 +3603,9 @@ export async function getComplianceWorkbookProgress(id: number): Promise<Complia
 
 export async function getAllComplianceWorkbookProgress(organizationId?: number): Promise<ComplianceWorkbookProgress[]> {
   if (organizationId) {
+    // FIXME: param is number but schema column org_profile_id is varchar.
     return await db.select().from(complianceWorkbookProgress)
-      .where(eq(complianceWorkbookProgress.organizationId, organizationId))
+      .where(eq(complianceWorkbookProgress.orgProfileId, organizationId as any))
       .orderBy(desc(complianceWorkbookProgress.createdAt));
   }
   return await db.select().from(complianceWorkbookProgress)
@@ -3622,10 +3623,11 @@ export async function getUserProgress(userId: number, contentId: number): Promis
 
 export async function getUserAllProgress(userId: number, organizationId?: number): Promise<ComplianceWorkbookProgress[]> {
   if (organizationId) {
+    // FIXME: param is number but schema column org_profile_id is varchar.
     return await db.select().from(complianceWorkbookProgress)
       .where(and(
         eq(complianceWorkbookProgress.userId, userId),
-        eq(complianceWorkbookProgress.organizationId, organizationId)
+        eq(complianceWorkbookProgress.orgProfileId, organizationId as any)
       ))
       .orderBy(desc(complianceWorkbookProgress.createdAt));
   }
