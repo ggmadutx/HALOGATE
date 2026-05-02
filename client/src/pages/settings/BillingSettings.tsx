@@ -166,7 +166,8 @@ export default function BillingSettings() {
  </p> </div> </div> ) : (
  <Alert> <CreditCard className="h-4 w-4" /> <AlertDescription> No active subscription found. Contact sales to get started with a plan.
  </AlertDescription> </Alert> )}
- </CardContent> </Card> <Card> <CardHeader> <CardTitle>Company Information</CardTitle> <CardDescription>Your billing address and contact information</CardDescription> </CardHeader> <CardContent className="space-y-4"> <div className="flex items-center space-x-2"> <Checkbox
+ </CardContent> </Card> <Alert data-testid="alert-stripe-pending"> <CreditCard className="h-4 w-4" /> <AlertDescription> Billing details below are read-only for now. Once your Stripe subscription is active, company information, tax IDs, and invoice settings will be managed through the Stripe customer portal.
+ </AlertDescription> </Alert> <Card> <CardHeader> <CardTitle>Company Information</CardTitle> <CardDescription>Your billing address and contact information</CardDescription> </CardHeader> <CardContent className="space-y-4"> <div className="flex items-center space-x-2"> <Checkbox
  id="isBusinessCustomer"
  checked={formData.isBusinessCustomer}
  onCheckedChange={(checked) => setFormData({ ...formData, isBusinessCustomer: checked as boolean })
@@ -239,12 +240,10 @@ export default function BillingSettings() {
  type="button"
  variant="outline"
  onClick={validateVATID}
- disabled={validating || !formData.taxId}
+ disabled
+ title="Available once Stripe Tax is enabled"
  data-testid="button-validate-vat"
- > {validating ? (
- <Loader2 className="h-4 w-4 animate-spin" /> ) : (
- "Validate"
- )}
+ > Validate
  </Button> </div> </div> </div> {vatValidation && (
  <Alert variant={vatValidation.valid ? "default" : "destructive"}> {vatValidation.valid ? (
  <Check className="h-4 w-4" /> ) : (
@@ -275,10 +274,6 @@ export default function BillingSettings() {
  rows={3}
  data-testid="input-invoice-notes"
  /> </div> </CardContent> </Card> <div className="flex justify-end gap-4"> <Button variant="outline" onClick={() => window.history.back()} data-testid="button-cancel"> Cancel
- </Button> <Button onClick={handleSave} disabled={saving} data-testid="button-save-billing"> {saving ? (
- <> <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Saving...
- </> ) : (
- "Save Billing Settings"
- )}
+ </Button> <Button onClick={handleSave} disabled title="Available once your Stripe subscription is active" data-testid="button-save-billing"> Save Billing Settings
  </Button> </div> </div> );
 }
