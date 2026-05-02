@@ -128,11 +128,12 @@ export async function getSovereignReport(id: number): Promise<SovereignReport | 
   return report;
 }
 
-export async function getSovereignReportsByOrganization(organizationId: number): Promise<SovereignReport[]> {
-  // FIXME: param type is number but schema column org_profile_id is varchar.
-  // Coordinated number→string migration required across IStorage + callers.
-  // NOTE: This is a duplicate of regulatoryStorage.ts:1368 — consolidate.
-  return db.select().from(sovereignReports).where(eq(sovereignReports.orgProfileId, organizationId as any)).orderBy(desc(sovereignReports.createdAt));
+export async function getSovereignReportsByOrganization(orgProfileId: string): Promise<SovereignReport[]> {
+  // NOTE: This is a duplicate of regulatoryStorage.ts:1365 — consolidate.
+  // The storage.ts singleton wires up the regulatoryStorage version.
+  return db.select().from(sovereignReports)
+    .where(eq(sovereignReports.orgProfileId, orgProfileId))
+    .orderBy(desc(sovereignReports.createdAt));
 }
 
 export async function getSovereignReportsByType(reportType: string): Promise<SovereignReport[]> {
