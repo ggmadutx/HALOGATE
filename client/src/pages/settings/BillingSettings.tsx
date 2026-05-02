@@ -77,38 +77,10 @@ export default function BillingSettings() {
  }, []);
 
  const fetchBillingAccount = async () => {
- try {
- const response = await fetch("/api/billing/account", {
- credentials: "include"});
-
- if (response.ok) {
- const data = await response.json();
- if (data.billingAccount) {
- setBillingAccount(data.billingAccount);
- setFormData({
- isBusinessCustomer: data.billingAccount.isBusinessCustomer,
- companyName: data.billingAccount.companyName || "",
- billingEmail: data.billingAccount.billingEmail || "",
- companyAddress: data.billingAccount.companyAddress || "",
- city: data.billingAccount.city || "",
- stateProvince: data.billingAccount.stateProvince || "",
- postalCode: data.billingAccount.postalCode || "",
- countryCode: data.billingAccount.countryCode || "US",
- taxId: data.billingAccount.taxId || "",
- taxIdType: data.billingAccount.taxIdType || "",
- invoiceNotes: data.billingAccount.invoiceNotes || "",
- poNumber: data.billingAccount.poNumber || ""});
- }
- }
- } catch (error) {
- console.error("Failed to fetch billing account:", error);
- toast({
- title: "Error",
- description: "Failed to load billing account",
- variant: "destructive"});
- } finally {
+ // Billing account details are managed via Stripe customer portal once the
+ // Stripe integration is live. The legacy /api/billing/account endpoint
+ // (BitPay/VAT-focused) has been removed.
  setLoading(false);
- }
  };
 
  const fetchBillingSummary = async () => {
@@ -128,11 +100,10 @@ export default function BillingSettings() {
  const handleManageSubscription = async () => {
  setOpeningPortal(true);
  try {
- const response = await fetchWithCsrf("/api/billing/paddle-portal", {
- method: "POST",
- credentials: "include"});
-
- const data = await response.json();
+ const data: { url: string | null; error?: string } = {
+ url: null,
+ error: "Customer portal will be available once your subscription is active.",
+ };
  if (data.url) {
  window.open(data.url, "_blank");
  } else {
@@ -153,102 +124,21 @@ export default function BillingSettings() {
  };
 
  const validateVATID = async () => {
- if (!formData.taxId || !formData.taxIdType) {
+ // VAT validation will be handled by Stripe Tax once the Stripe integration
+ // is live. The legacy /api/billing/validate-vat endpoint has been removed.
  toast({
- title: "Missing Information",
- description: "Please enter a VAT ID and type",
- variant: "destructive"});
- return;
- }
-
- setValidating(true);
- try {
- const response = await fetchWithCsrf("/api/billing/validate-vat", {
- method: "POST",
- headers: { "Content-Type": "application/json" },
- credentials: "include",
- body: JSON.stringify({
- countryCode: formData.countryCode,
- vatNumber: formData.taxId,
- taxIdType: formData.taxIdType})});
-
- const data = await response.json();
- if (data.success) {
- setVatValidation(data.validation);
- toast({
- title: data.validation.valid ? "VAT ID Valid" : "VAT ID Invalid",
- description: data.validation.valid
- ? `${data.validation.companyName || "Company"} verified`
- : "VAT ID could not be verified",
- variant: data.validation.valid ? "default" : "destructive"});
- } else {
- toast({
- title: "Validation Failed",
- description: data.error || "Could not validate VAT ID",
- variant: "destructive"});
- }
- } catch (error) {
- console.error("VAT validation error:", error);
- toast({
- title: "Error",
- description: "Failed to validate VAT ID",
- variant: "destructive"});
- } finally {
- setValidating(false);
- }
+ title: "VAT Validation Unavailable",
+ description: "Tax ID validation will be managed through Stripe Tax once your subscription is active.",
+ });
  };
 
  const handleSave = async () => {
- if (!formData.companyName || !formData.billingEmail || !formData.companyAddress) {
+ // Billing-account persistence will move to Stripe Customer once the Stripe
+ // integration is live. The legacy /api/billing/account endpoint has been removed.
  toast({
- title: "Missing Information",
- description: "Please fill in all required fields",
- variant: "destructive"});
- return;
- }
-
- setSaving(true);
- try {
- const response = await fetchWithCsrf("/api/billing/account", {
- method: "POST",
- headers: { "Content-Type": "application/json" },
- credentials: "include",
- body: JSON.stringify(formData)});
-
- const data = await response.json();
- if (data.success) {
- setBillingAccount(data.billingAccount);
- toast({
- title: "Billing Account Saved",
- description: "Your billing information updated"});
-
- if (data.taxTreatment) {
- const { taxExempt, taxExemptReason, defaultTaxRate } = data.taxTreatment;
- if (taxExempt) {
- toast({
- title: "Tax Exempt - Reverse Charge Applies",
- description: `As a business customer, you are responsible for`});
- } else if (defaultTaxRate > 0) {
- toast({
- title: "Tax Rate Applied",
- description: `A${defaultTaxRate}% tax rate will be`});
- }
- }
- } else {
- toast({
- title: "Error",
- description: data.error || "Failed to save billing account",
- variant: "destructive"});
- }
- } catch (error) {
- console.error("Save error:", error);
- toast({
- title: "Error",
- description: "Failed to save billing account",
- variant: "destructive"});
- } finally {
- setSaving(false);
- }
+ title: "Saving Unavailable",
+ description: "Billing account details will be managed through the Stripe customer portal once your subscription is active.",
+ });
  };
 
  if (loading) {
@@ -276,7 +166,8 @@ export default function BillingSettings() {
  </p> </div> </div> ) : (
  <Alert> <CreditCard className="h-4 w-4" /> <AlertDescription> No active subscription found. Contact sales to get started with a plan.
  </AlertDescription> </Alert> )}
- </CardContent> </Card> <Card> <CardHeader> <CardTitle>Company Information</CardTitle> <CardDescription>Your billing address and contact information</CardDescription> </CardHeader> <CardContent className="space-y-4"> <div className="flex items-center space-x-2"> <Checkbox
+ </CardContent> </Card> <Alert data-testid="alert-stripe-pending"> <CreditCard className="h-4 w-4" /> <AlertDescription> Billing details below are read-only for now. Once your Stripe subscription is active, company information, tax IDs, and invoice settings will be managed through the Stripe customer portal.
+ </AlertDescription> </Alert> <Card> <CardHeader> <CardTitle>Company Information</CardTitle> <CardDescription>Your billing address and contact information</CardDescription> </CardHeader> <CardContent className="space-y-4"> <div className="flex items-center space-x-2"> <Checkbox
  id="isBusinessCustomer"
  checked={formData.isBusinessCustomer}
  onCheckedChange={(checked) => setFormData({ ...formData, isBusinessCustomer: checked as boolean })
@@ -349,12 +240,10 @@ export default function BillingSettings() {
  type="button"
  variant="outline"
  onClick={validateVATID}
- disabled={validating || !formData.taxId}
+ disabled
+ title="Available once Stripe Tax is enabled"
  data-testid="button-validate-vat"
- > {validating ? (
- <Loader2 className="h-4 w-4 animate-spin" /> ) : (
- "Validate"
- )}
+ > Validate
  </Button> </div> </div> </div> {vatValidation && (
  <Alert variant={vatValidation.valid ? "default" : "destructive"}> {vatValidation.valid ? (
  <Check className="h-4 w-4" /> ) : (
@@ -385,10 +274,6 @@ export default function BillingSettings() {
  rows={3}
  data-testid="input-invoice-notes"
  /> </div> </CardContent> </Card> <div className="flex justify-end gap-4"> <Button variant="outline" onClick={() => window.history.back()} data-testid="button-cancel"> Cancel
- </Button> <Button onClick={handleSave} disabled={saving} data-testid="button-save-billing"> {saving ? (
- <> <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Saving...
- </> ) : (
- "Save Billing Settings"
- )}
+ </Button> <Button onClick={handleSave} disabled title="Available once your Stripe subscription is active" data-testid="button-save-billing"> Save Billing Settings
  </Button> </div> </div> );
 }

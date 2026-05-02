@@ -1,6 +1,5 @@
 export * from "./schema/core";
 export * from "./schema/privacy";
-export { billingEvents, paymentTransactions, paddleWebhookEvents } from "./schema-billing";
 export * from "./schema/assessmentWorkflow";
 export * from "./schema/training";
 export * from "./schema/compliance";

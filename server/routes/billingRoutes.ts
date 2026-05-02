@@ -5,13 +5,6 @@ import { requireRole } from "./shared/middleware";
 import { asyncHandler } from "../asyncHandler";
 
 export function registerBillingRoutes(app: Express, isAuthenticated: any) {
-  app.post("/api/billing/paddle-portal", isAuthenticated, async (req: Request, res: Response) => {
-    res.json({
-      message: "Paddle customer portal will be available once your subscription is active.",
-      url: null,
-    });
-  });
-
   // Get billing summary for current organization
   app.get("/api/billing/summary", isAuthenticated, async (req: Request, res: Response) => {
     try {
