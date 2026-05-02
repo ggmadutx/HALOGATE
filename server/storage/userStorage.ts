@@ -28,21 +28,25 @@ export async function upsertUser(userData: UpsertUser): Promise<User> {
   if (userData.email) {
     const [existingUser] = await db.select().from(users).where(eq(users.email, userData.email));
     if (existingUser) {
-      // Update existing user by email
+      // Update existing user by email. Only include fields that were
+      // explicitly provided in `userData` so callers (e.g. OIDC profile
+      // refresh) cannot accidentally clobber server-managed fields like
+      // `role` or `orgProfileId` by passing partial data.
+      const updateSet: Record<string, unknown> = { updatedAt: new Date() };
+      if (userData.firstName !== undefined) updateSet.firstName = userData.firstName;
+      if (userData.lastName !== undefined) updateSet.lastName = userData.lastName;
+      if (userData.profileImageUrl !== undefined) updateSet.profileImageUrl = userData.profileImageUrl;
+      if (userData.role !== undefined) updateSet.role = userData.role;
+      if (userData.orgProfileId !== undefined) updateSet.orgProfileId = userData.orgProfileId;
       const [updated] = await db
         .update(users)
-        .set({
-          firstName: userData.firstName,
-          lastName: userData.lastName,
-          profileImageUrl: userData.profileImageUrl,
-          updatedAt: new Date(),
-        })
+        .set(updateSet)
         .where(eq(users.email, userData.email))
         .returning();
       return updated;
     }
   }
-  
+
   // Insert new user (with conflict on id for edge cases)
   const [user] = await db
     .insert(users)

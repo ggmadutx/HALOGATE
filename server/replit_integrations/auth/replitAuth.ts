@@ -223,13 +223,24 @@ export const isAuthenticated: RequestHandler = async (req, res, next) => {
     const identity = devNames[devRole] || { name: devRole, firstName: devRole, lastName: "User", email: `${devRole}@halogate.io` };
     try {
       const { upsertUser } = await import("../../storage/userStorage");
+      // DEV ONLY: pass `role` and `orgProfileId` through upsertUser so the DB
+      // row mirrors what the shim claims. Required because `requireRole`
+      // (server/routes/helpers.ts) re-reads role from DB and would otherwise
+      // see the schema default ('viewer') and 403 on admin endpoints. Also
+      // makes `?role=admin` URL switching actually take effect downstream.
       await upsertUser({
         id: "dev-user-1",
         email: identity.email,
         firstName: identity.firstName,
         lastName: identity.lastName,
+        role: devRole,
+        orgProfileId: "acce89a8-ef4e-461c-8b6a-c0d86e4b1aca",
       });
-    } catch (_e) {}
+    } catch (e) {
+      logger.warn("[Auth] Dev role-sync failed; downstream requireRole may 403", {
+        error: e instanceof Error ? e.message : String(e),
+      });
+    }
     (req as any).user = {
       id: "dev-user-1",
       email: identity.email,
