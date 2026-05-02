@@ -21,33 +21,31 @@ import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 import { nanoid } from "nanoid";
 
-
-
 export const userRoleEnum = pgEnum("user_role", [
   // Organization roles (customer-facing)
-  "admin",              // Full organization control, user management, billing
+  "admin", // Full organization control, user management, billing
   "compliance_officer", // Privacy program oversight, policy approval, DPIA sign-off
-  "auditor",            // Read-only audit access, evidence review, report generation
-  "viewer",             // Basic read-only access to dashboards
+  "auditor", // Read-only audit access, evidence review, report generation
+  "viewer", // Basic read-only access to dashboards
   // Specialized roles (tier-gated for team growth)
-  "dpo",                // Data Protection Officer - legal authority, regulatory sign-off
-  "privacy_manager",    // Program orchestration, workflow management, evidence collection
-  "privacy_analyst",    // Hands-on DSAR processing, vendor reviews (execute, not approve)
+  "dpo", // Data Protection Officer - legal authority, regulatory sign-off
+  "privacy_manager", // Program orchestration, workflow management, evidence collection
+  "privacy_analyst", // Hands-on DSAR processing, vendor reviews (execute, not approve)
   "security_architect", // Technical approvals, data flow reviews, remediation oversight
-  "data_steward",       // Department-level data governance, classification decisions
-  "executive_sponsor",  // Read-only KPI dashboards, approval override capability
+  "data_steward", // Department-level data governance, classification decisions
+  "executive_sponsor", // Read-only KPI dashboards, approval override capability
   // Platform roles (Halogate internal)
   "halogate_admin",
   "halogate_support",
-  "reseller",           // Partner/reseller role for reseller portal access
+  "halogate_staff",
+  "reseller", // Partner/reseller role for reseller portal access
 ]);
 
-
 export const userStatusEnum = pgEnum("user_status", [
-  "active",       // Normal access
-  "suspended",    // Temporarily disabled
-  "deactivated",  // Permanently removed access
-  "invited",      // Pending invitation acceptance
+  "active", // Normal access
+  "suspended", // Temporarily disabled
+  "deactivated", // Permanently removed access
+  "invited", // Pending invitation acceptance
 ]);
 
 // Platform Staff Roles for Halogate Admin Portal IAM
@@ -57,69 +55,74 @@ export const userStatusEnum = pgEnum("user_status", [
 // 26-role RBAC with segregation of duties, least-privilege, and advisory tiers
 export const platformStaffRoleEnum = pgEnum("platform_staff_role", [
   // Legacy roles (kept for backward compatibility)
-  "owner",               // Full access to everything - primary account holder (CEO/Founder)
-  "operator",            // DEPRECATED - mapped to operations_lead permissions at runtime
-  "readonly",            // DEPRECATED - mapped to auditor permissions at runtime
+  "owner", // Full access to everything - primary account holder (CEO/Founder)
+  "operator", // DEPRECATED - mapped to operations_lead permissions at runtime
+  "readonly", // DEPRECATED - mapped to auditor permissions at runtime
   // Client Operations
-  "operations_lead",     // Client management, onboarding, escalations, health dashboard
-  "support_agent",       // Helpdesk, client communications (reports to operations_lead)
+  "operations_lead", // Client management, onboarding, escalations, health dashboard
+  "support_agent", // Helpdesk, client communications (reports to operations_lead)
   // Partners & Channel
-  "partner_manager",     // Partners, resellers, commissions, partner analytics
+  "partner_manager", // Partners, resellers, commissions, partner analytics
   "partner_coordinator", // Partner applications, analytics - no commission edits (reports to partner_manager)
   // Compliance
-  "compliance_admin",    // Frameworks, controls, RCSA, SoA, policies
-  "compliance_analyst",  // Evidence collection, questionnaires, control testing (reports to compliance_admin)
+  "compliance_admin", // Frameworks, controls, RCSA, SoA, policies
+  "compliance_analyst", // Evidence collection, questionnaires, control testing (reports to compliance_admin)
   // Privacy
-  "privacy_officer",     // DSAR oversight, DPIAs, breach notifications, data transfers
-  "privacy_analyst",     // DSAR execution, data inventory, consent, evidence (reports to privacy_officer)
+  "privacy_officer", // DSAR oversight, DPIAs, breach notifications, data transfers
+  "privacy_analyst", // DSAR execution, data inventory, consent, evidence (reports to privacy_officer)
   // Information Security
-  "infosec",             // KMS, IAM, access reviews, sanctions, auth analytics
-  "security_analyst",    // Access reviews, auth analytics, security questionnaires - no KMS (reports to infosec)
+  "infosec", // KMS, IAM, access reviews, sanctions, auth analytics
+  "security_analyst", // Access reviews, auth analytics, security questionnaires - no KMS (reports to infosec)
   // Engineering
-  "engineering",         // Infrastructure, cache, AI monitoring, tenant health, throttle
+  "engineering", // Infrastructure, cache, AI monitoring, tenant health, throttle
   "engineering_support", // Monitoring dashboards, cache view - no throttle/bulk ops (reports to engineering)
   // Finance
-  "finance",             // Billing dashboard, commissions
-  "finance_analyst",     // Billing view, reports - no modifications (reports to finance)
+  "finance", // Billing dashboard, commissions
+  "finance_analyst", // Billing view, reports - no modifications (reports to finance)
   // HR
-  "hr_manager",          // Staff management, access reviews, training, background checks
-  "hr_coordinator",      // Training admin, onboarding docs - no staff provisioning (reports to hr_manager)
+  "hr_manager", // Staff management, access reviews, training, background checks
+  "hr_coordinator", // Training admin, onboarding docs - no staff provisioning (reports to hr_manager)
   // Audit
-  "auditor",             // Read-only across all sections (independent)
+  "auditor", // Read-only across all sections (independent)
   // Blockchain
-  "blockchain_lead",     // On-chain anchoring, chain evidence, wallet management, smart contract oversight, network configuration
-  "blockchain_support",  // Chain evidence monitoring, anchoring status, transaction verification (reports to blockchain_lead)
+  "blockchain_lead", // On-chain anchoring, chain evidence, wallet management, smart contract oversight, network configuration
+  "blockchain_support", // Chain evidence monitoring, anchoring status, transaction verification (reports to blockchain_lead)
   // Advisory - Compliance (fractional, domain-scoped read-only)
-  "advisory_compliance_lead",   // Senior compliance advisor - frameworks, controls, SoA, policies, audit findings
+  "advisory_compliance_lead", // Senior compliance advisor - frameworks, controls, SoA, policies, audit findings
   "advisory_compliance_support", // Junior compliance advisor - frameworks, controls, questionnaires (reports to advisory_compliance_lead)
   // Advisory - Legal (fractional, domain-scoped read-only)
-  "advisory_legal_lead",        // Senior legal advisor - privacy operations, DSAR status, breach logs, data transfers, legal docs
-  "advisory_legal_support",     // Junior legal advisor - privacy status, legal docs review (reports to advisory_legal_lead)
+  "advisory_legal_lead", // Senior legal advisor - privacy operations, DSAR status, breach logs, data transfers, legal docs
+  "advisory_legal_support", // Junior legal advisor - privacy status, legal docs review (reports to advisory_legal_lead)
   // Advisory - Security (fractional, domain-scoped read-only)
-  "advisory_security_lead",     // Senior security advisor (vCISO) - access reviews, auth analytics, KMS status, sanctions, infra health
-  "advisory_security_support",  // Junior security advisor - access reviews, auth analytics, security questionnaires (reports to advisory_security_lead)
+  "advisory_security_lead", // Senior security advisor (vCISO) - access reviews, auth analytics, KMS status, sanctions, infra health
+  "advisory_security_support", // Junior security advisor - access reviews, auth analytics, security questionnaires (reports to advisory_security_lead)
   // Advisory - Board/Strategic (fractional, domain-scoped read-only)
-  "advisory_board_lead",        // Board advisor - executive dashboards, customer health, billing summary, partner analytics
-  "advisory_board_support",     // Strategic advisor - executive dashboards, customer health (reports to advisory_board_lead)
+  "advisory_board_lead", // Board advisor - executive dashboards, customer health, billing summary, partner analytics
+  "advisory_board_support", // Strategic advisor - executive dashboards, customer health (reports to advisory_board_lead)
 ]);
 
-
 export const onboardingModeEnum = pgEnum("onboarding_mode", [
-  "automated",  // Full program generation - policies, controls, training auto-created
-  "manual",     // DIY mode - customer builds program step by step
+  "automated", // Full program generation - policies, controls, training auto-created
+  "manual", // DIY mode - customer builds program step by step
   "quick-start", // First 30 Days playbook with prioritized quick wins
 ]);
 
-
 export const subscriptionTierEnum = pgEnum("subscription_tier", [
-  // 7-tier pricing model (December 2025) - Competitive with OneTrust/TrustArc
-  "essentials",     // $649/mo - 1 seat, 5 DSARs, CCPA only, basic AI (NEW entry-level)
-  "diy",            // $799/mo - 2 seats, 10 DSARs, CCPA only, AI included
-  "starter",        // $1,499/mo - 8 seats, 50 DSARs, 3 US state regs, full AI
-  "professional",   // $2,999/mo - 25 seats, 250 DSARs, 10 multi-regs, full AI
-  "enterprise",     // $6,999/mo - 75 seats, 500 DSARs, 50+ regs, SOC2/ISO prep
-  "enterprise_plus", // $11,999/mo - 200 seats, 1000 DSARs, 100 regs, dedicated support
-  "custom",         // $18,999/mo - unlimited everything, private deployment
+  // 3-Track Corridor Pricing (Updated 2026)
+  // Track 1: Traditional Compliance
+  "essentials_us", // $20k/yr - SOC 2/HIPAA/ISO/CCPA Readiness (Autonomous AI)
+  "business_global", // $125k/yr - Full Global GRC Engine (DPO-on-Demand)
+
+  // Track 2: US Digital Asset — The US Node of the Corridor Mesh
+  "corridor_us_starter", // $49k/yr - US Digital Asset Starter (FinCEN/SEC/NYDFS)
+  "corridor_us_pro", // $108k/yr - Full US Compliance Stack
+  "corridor_us_enterprise", // $216k/yr - US Enterprise + Africa–EU Corridor Activation
+
+  // Track 3: Cross-Border Digital Asset
+  "protocol_web3", // $75k/yr - DeFi/Protocol/DAO Governance
+  "exchange_web3", // $150k/yr - VASP/MiCA/DORA Regulatory Insurance
+  "global_sov", // $350k/yr - Institutional Sovereign (CBDC/National GRC)
+  "diy", // DIY mode - customer builds program step by step
 ]);
 
 // Tier-based seat limits and role availability configuration
@@ -127,9 +130,26 @@ export const subscriptionTierEnum = pgEnum("subscription_tier", [
 
 // Tier-based seat limits and role availability configuration
 // This drives upgrade pressure as teams grow
-export type SubscriptionTier = "essentials" | "diy" | "starter" | "professional" | "enterprise" | "enterprise_plus" | "custom";
-export type UserRole = "admin" | "compliance_officer" | "auditor" | "viewer" | "dpo" | "privacy_manager" | "privacy_analyst" | "security_architect" | "data_steward" | "executive_sponsor";
-
+export type SubscriptionTier =
+  | "essentials_us"
+  | "business_global"
+  | "corridor_us_starter"
+  | "corridor_us_pro"
+  | "corridor_us_enterprise"
+  | "protocol_web3"
+  | "exchange_web3"
+  | "global_sov";
+export type UserRole =
+  | "admin"
+  | "compliance_officer"
+  | "auditor"
+  | "viewer"
+  | "dpo"
+  | "privacy_manager"
+  | "privacy_analyst"
+  | "security_architect"
+  | "data_steward"
+  | "executive_sponsor";
 
 export interface TierSeatConfig {
   tier: SubscriptionTier;
@@ -141,78 +161,148 @@ export interface TierSeatConfig {
   description: string;
 }
 
-
 export const TIER_SEAT_CONFIG: Record<SubscriptionTier, TierSeatConfig> = {
-  essentials: {
-    tier: "essentials",
-    monthlyPrice: 649,
-    totalSeats: 1,
+  essentials_us: {
+    tier: "essentials_us",
+    monthlyPrice: 1666,
+    totalSeats: 5,
     availableRoles: ["admin", "viewer"],
     specialistSeats: 0,
     datastewardSeats: 0,
-    description: "Solo practitioner - 1 admin seat",
+    description: "US Domestic Standard - 1 Framework, Autonomous AI",
   },
-  diy: {
-    tier: "diy",
-    monthlyPrice: 799,
-    totalSeats: 2,
-    availableRoles: ["admin", "compliance_officer", "viewer"],
-    specialistSeats: 0,
-    datastewardSeats: 0,
-    description: "Small team - 2 seats, basic roles",
-  },
-  starter: {
-    tier: "starter",
-    monthlyPrice: 1499,
-    totalSeats: 8,
-    availableRoles: ["admin", "compliance_officer", "auditor", "viewer", "dpo", "privacy_manager"],
-    specialistSeats: 1, // Choose 1: DPO or Privacy Manager
-    datastewardSeats: 1,
-    description: "Growing team - 8 seats, 1 specialist slot",
-  },
-  professional: {
-    tier: "professional",
-    monthlyPrice: 2999,
-    totalSeats: 25,
-    availableRoles: ["admin", "compliance_officer", "auditor", "viewer", "dpo", "privacy_manager", "privacy_analyst", "data_steward"],
-    specialistSeats: 3, // DPO + Privacy Manager + 1 more
-    datastewardSeats: 3,
-    description: "Scaling organization - 25 seats, 3 specialist slots",
-  },
-  enterprise: {
-    tier: "enterprise",
-    monthlyPrice: 6999,
-    totalSeats: 75,
-    availableRoles: ["admin", "compliance_officer", "auditor", "viewer", "dpo", "privacy_manager", "privacy_analyst", "security_architect", "data_steward", "executive_sponsor"],
-    specialistSeats: 10, // All specialist roles available
+  business_global: {
+    tier: "business_global",
+    monthlyPrice: 10416,
+    totalSeats: 50,
+    availableRoles: [
+      "admin",
+      "compliance_officer",
+      "auditor",
+      "viewer",
+      "dpo",
+      "privacy_manager",
+      "security_architect",
+    ],
+    specialistSeats: 5,
     datastewardSeats: 10,
-    description: "Enterprise team - 75 seats, full role access",
+    description: "Global GRC Engine - All Privacy/Security Frameworks",
   },
-  enterprise_plus: {
-    tier: "enterprise_plus",
-    monthlyPrice: 11999,
-    totalSeats: 200,
-    availableRoles: ["admin", "compliance_officer", "auditor", "viewer", "dpo", "privacy_manager", "privacy_analyst", "security_architect", "data_steward", "executive_sponsor"],
-    specialistSeats: 25,
-    datastewardSeats: 25,
-    description: "Large enterprise - 200 seats, dedicated support",
+  corridor_us_starter: {
+    tier: "corridor_us_starter",
+    monthlyPrice: 4083,
+    totalSeats: 15,
+    availableRoles: ["admin", "compliance_officer", "viewer"],
+    specialistSeats: 1,
+    datastewardSeats: 2,
+    description: "US Digital Asset Starter — FinCEN BSA AML, SEC/CFTC, NYDFS BitLicense",
   },
-  custom: {
-    tier: "custom",
-    monthlyPrice: 18999,
-    totalSeats: 999999, // Effectively unlimited
-    availableRoles: ["admin", "compliance_officer", "auditor", "viewer", "dpo", "privacy_manager", "privacy_analyst", "security_architect", "data_steward", "executive_sponsor"],
-    specialistSeats: 999999,
-    datastewardSeats: 999999,
-    description: "Unlimited - custom deployment",
+  corridor_us_pro: {
+    tier: "corridor_us_pro",
+    monthlyPrice: 9000,
+    totalSeats: 50,
+    availableRoles: [
+      "admin",
+      "compliance_officer",
+      "auditor",
+      "viewer",
+      "dpo",
+      "privacy_manager",
+      "security_architect",
+    ],
+    specialistSeats: 3,
+    datastewardSeats: 5,
+    description: "US Professional — Full US Compliance Stack, Cross-Border Gap Visibility",
+  },
+  corridor_us_enterprise: {
+    tier: "corridor_us_enterprise",
+    monthlyPrice: 18000,
+    totalSeats: 999,
+    availableRoles: [
+      "admin",
+      "compliance_officer",
+      "auditor",
+      "viewer",
+      "dpo",
+      "privacy_manager",
+      "privacy_analyst",
+      "security_architect",
+      "data_steward",
+      "executive_sponsor",
+    ],
+    specialistSeats: 10,
+    datastewardSeats: 20,
+    description: "US Enterprise — US Stack + Africa–EU Corridor Expansion Activated",
+  },
+  protocol_web3: {
+    tier: "protocol_web3",
+    monthlyPrice: 6250,
+    totalSeats: 15,
+    availableRoles: ["admin", "compliance_officer", "viewer", "security_architect"],
+    specialistSeats: 2,
+    datastewardSeats: 2,
+    description: "Web3 DeFi/Protocol - DAO Governance & Smart Contract GRC",
+  },
+  exchange_web3: {
+    tier: "exchange_web3",
+    monthlyPrice: 12500,
+    totalSeats: 100,
+    availableRoles: [
+      "admin",
+      "compliance_officer",
+      "auditor",
+      "viewer",
+      "dpo",
+      "privacy_manager",
+      "security_architect",
+      "executive_sponsor",
+    ],
+    specialistSeats: 10,
+    datastewardSeats: 20,
+    description: "VASP/Exchange Regulatory Insurance - MiCA/DORA/Travel Rule",
+  },
+  global_sov: {
+    tier: "global_sov",
+    monthlyPrice: 29166,
+    totalSeats: 999,
+    availableRoles: [
+      "admin",
+      "compliance_officer",
+      "auditor",
+      "viewer",
+      "dpo",
+      "privacy_manager",
+      "privacy_analyst",
+      "security_architect",
+      "data_steward",
+      "executive_sponsor",
+    ],
+    specialistSeats: 50,
+    datastewardSeats: 100,
+    description: "Institutional Sovereign - Single-Tenant Private Node",
   },
 };
 
 // Connector tier configuration for tier-gated integration access
 
 // Connector tier configuration for tier-gated integration access
-export type ConnectorCategory = "identity" | "cloud" | "security" | "hr" | "crm" | "dev_tools" | "analytics" | "grc" | "endpoint" | "network" | "dlp" | "custom" | "communication" | "infrastructure" | "marketing" | "document_management";
-
+export type ConnectorCategory =
+  | "identity"
+  | "cloud"
+  | "security"
+  | "hr"
+  | "crm"
+  | "dev_tools"
+  | "analytics"
+  | "grc"
+  | "endpoint"
+  | "network"
+  | "dlp"
+  | "custom"
+  | "communication"
+  | "infrastructure"
+  | "marketing"
+  | "document_management";
 
 export interface ConnectorTierConfig {
   connectorId: string;
@@ -223,73 +313,103 @@ export interface ConnectorTierConfig {
 // Tier order for comparison (higher index = higher tier)
 
 // Tier order for comparison (higher index = higher tier)
-const TIER_ORDER: SubscriptionTier[] = ["essentials", "diy", "starter", "professional", "enterprise", "enterprise_plus", "custom"];
-
+const TIER_ORDER: SubscriptionTier[] = [
+  "essentials_us",
+  "corridor_us_starter",
+  "protocol_web3",
+  "corridor_us_pro",
+  "business_global",
+  "corridor_us_enterprise",
+  "exchange_web3",
+  "global_sov",
+];
 
 export const CONNECTOR_TIER_CONFIG: Record<string, ConnectorTierConfig> = {
   // Essentials/DIY tier: Basic communication connectors
-  slack: { connectorId: "slack", minimumTier: "essentials", category: "communication" },
-  microsoft_teams: { connectorId: "microsoft_teams", minimumTier: "essentials", category: "communication" },
-  zoom: { connectorId: "zoom", minimumTier: "essentials", category: "communication" },
+  slack: { connectorId: "slack", minimumTier: "essentials_us", category: "communication" },
+  microsoft_teams: {
+    connectorId: "microsoft_teams",
+    minimumTier: "essentials_us",
+    category: "communication",
+  },
+  zoom: { connectorId: "zoom", minimumTier: "essentials_us", category: "communication" },
 
-  // Starter tier: Identity connectors
-  okta: { connectorId: "okta", minimumTier: "starter", category: "identity" },
-  azure_ad: { connectorId: "azure_ad", minimumTier: "starter", category: "identity" },
-  auth0: { connectorId: "auth0", minimumTier: "starter", category: "identity" },
-  onelogin: { connectorId: "onelogin", minimumTier: "starter", category: "identity" },
-  ping_identity: { connectorId: "ping_identity", minimumTier: "starter", category: "identity" },
-  jumpcloud: { connectorId: "jumpcloud", minimumTier: "starter", category: "identity" },
+  // Essentials tier: Identity connectors (ungated — every compliance-conscious org needs SSO)
+  okta: { connectorId: "okta", minimumTier: "essentials_us", category: "identity" },
+  azure_ad: { connectorId: "azure_ad", minimumTier: "essentials_us", category: "identity" },
+  auth0: { connectorId: "auth0", minimumTier: "essentials_us", category: "identity" },
+  onelogin: { connectorId: "onelogin", minimumTier: "essentials_us", category: "identity" },
+  ping_identity: {
+    connectorId: "ping_identity",
+    minimumTier: "essentials_us",
+    category: "identity",
+  },
+  jumpcloud: { connectorId: "jumpcloud", minimumTier: "essentials_us", category: "identity" },
 
   // Professional tier: Cloud, HR, Dev tools
-  aws: { connectorId: "aws", minimumTier: "professional", category: "cloud" },
-  azure: { connectorId: "azure", minimumTier: "professional", category: "cloud" },
-  gcp: { connectorId: "gcp", minimumTier: "professional", category: "cloud" },
-  workday: { connectorId: "workday", minimumTier: "professional", category: "hr" },
-  bamboohr: { connectorId: "bamboohr", minimumTier: "professional", category: "hr" },
-  adp: { connectorId: "adp", minimumTier: "professional", category: "hr" },
-  github: { connectorId: "github", minimumTier: "professional", category: "dev_tools" },
-  gitlab: { connectorId: "gitlab", minimumTier: "professional", category: "dev_tools" },
-  jira: { connectorId: "jira", minimumTier: "professional", category: "dev_tools" },
-  bitbucket: { connectorId: "bitbucket", minimumTier: "professional", category: "dev_tools" },
-  azure_devops: { connectorId: "azure_devops", minimumTier: "professional", category: "dev_tools" },
+  aws: { connectorId: "aws", minimumTier: "business_global", category: "cloud" },
+  azure: { connectorId: "azure", minimumTier: "business_global", category: "cloud" },
+  gcp: { connectorId: "gcp", minimumTier: "business_global", category: "cloud" },
+  workday: { connectorId: "workday", minimumTier: "business_global", category: "hr" },
+  bamboohr: { connectorId: "bamboohr", minimumTier: "business_global", category: "hr" },
+  adp: { connectorId: "adp", minimumTier: "business_global", category: "hr" },
+  github: { connectorId: "github", minimumTier: "business_global", category: "dev_tools" },
+  gitlab: { connectorId: "gitlab", minimumTier: "business_global", category: "dev_tools" },
+  jira: { connectorId: "jira", minimumTier: "business_global", category: "dev_tools" },
+  bitbucket: { connectorId: "bitbucket", minimumTier: "business_global", category: "dev_tools" },
+  azure_devops: {
+    connectorId: "azure_devops",
+    minimumTier: "business_global",
+    category: "dev_tools",
+  },
 
   // Enterprise tier: Security, GRC, DLP, Network
-  crowdstrike: { connectorId: "crowdstrike", minimumTier: "enterprise", category: "endpoint" },
-  sentinelone: { connectorId: "sentinelone", minimumTier: "enterprise", category: "endpoint" },
-  carbon_black: { connectorId: "carbon_black", minimumTier: "enterprise", category: "endpoint" },
-  splunk: { connectorId: "splunk", minimumTier: "enterprise", category: "security" },
-  datadog: { connectorId: "datadog", minimumTier: "enterprise", category: "analytics" },
-  servicenow: { connectorId: "servicenow", minimumTier: "enterprise", category: "dev_tools" },
-  servicenow_grc: { connectorId: "servicenow_grc", minimumTier: "enterprise", category: "grc" },
-  onetrust: { connectorId: "onetrust", minimumTier: "enterprise", category: "grc" },
-  sailpoint: { connectorId: "sailpoint", minimumTier: "enterprise", category: "grc" },
-  saviynt: { connectorId: "saviynt", minimumTier: "enterprise", category: "grc" },
-  symantec_dlp: { connectorId: "symantec_dlp", minimumTier: "enterprise", category: "dlp" },
-  digital_guardian: { connectorId: "digital_guardian", minimumTier: "enterprise", category: "dlp" },
-  forcepoint: { connectorId: "forcepoint", minimumTier: "enterprise", category: "dlp" },
-  palo_alto: { connectorId: "palo_alto", minimumTier: "enterprise", category: "network" },
-  fortinet: { connectorId: "fortinet", minimumTier: "enterprise", category: "network" },
-  zscaler: { connectorId: "zscaler", minimumTier: "enterprise", category: "network" },
-  cloudflare: { connectorId: "cloudflare", minimumTier: "enterprise", category: "network" },
+  // Enterprise track: Security, GRC, DLP, Network
+  crowdstrike: { connectorId: "crowdstrike", minimumTier: "exchange_web3", category: "endpoint" },
+  sentinelone: { connectorId: "sentinelone", minimumTier: "exchange_web3", category: "endpoint" },
+  carbon_black: { connectorId: "carbon_black", minimumTier: "exchange_web3", category: "endpoint" },
+  splunk: { connectorId: "splunk", minimumTier: "exchange_web3", category: "security" },
+  datadog: { connectorId: "datadog", minimumTier: "exchange_web3", category: "analytics" },
+  servicenow: { connectorId: "servicenow", minimumTier: "exchange_web3", category: "dev_tools" },
+  servicenow_grc: { connectorId: "servicenow_grc", minimumTier: "exchange_web3", category: "grc" },
+  onetrust: { connectorId: "onetrust", minimumTier: "exchange_web3", category: "grc" },
+  sailpoint: { connectorId: "sailpoint", minimumTier: "exchange_web3", category: "grc" },
+  saviynt: { connectorId: "saviynt", minimumTier: "exchange_web3", category: "grc" },
+  symantec_dlp: { connectorId: "symantec_dlp", minimumTier: "exchange_web3", category: "dlp" },
+  digital_guardian: {
+    connectorId: "digital_guardian",
+    minimumTier: "exchange_web3",
+    category: "dlp",
+  },
+  forcepoint: { connectorId: "forcepoint", minimumTier: "exchange_web3", category: "dlp" },
+  palo_alto: { connectorId: "palo_alto", minimumTier: "exchange_web3", category: "network" },
+  fortinet: { connectorId: "fortinet", minimumTier: "exchange_web3", category: "network" },
+  zscaler: { connectorId: "zscaler", minimumTier: "exchange_web3", category: "network" },
+  cloudflare: { connectorId: "cloudflare", minimumTier: "exchange_web3", category: "network" },
 
   // Enterprise Plus/Custom tier: Advanced security and specialized tools
-  qualys: { connectorId: "qualys", minimumTier: "enterprise_plus", category: "security" },
-  tenable: { connectorId: "tenable", minimumTier: "enterprise_plus", category: "security" },
-  rapid7: { connectorId: "rapid7", minimumTier: "enterprise_plus", category: "security" },
-  snyk: { connectorId: "snyk", minimumTier: "enterprise_plus", category: "dev_tools" },
-  sonarqube: { connectorId: "sonarqube", minimumTier: "enterprise_plus", category: "dev_tools" },
-  veracode: { connectorId: "veracode", minimumTier: "enterprise_plus", category: "dev_tools" },
-  checkmarx: { connectorId: "checkmarx", minimumTier: "enterprise_plus", category: "dev_tools" },
-  knowbe4: { connectorId: "knowbe4", minimumTier: "enterprise_plus", category: "security" },
-  proofpoint: { connectorId: "proofpoint", minimumTier: "enterprise_plus", category: "security" },
-  mimecast: { connectorId: "mimecast", minimumTier: "enterprise_plus", category: "security" },
-  docker: { connectorId: "docker", minimumTier: "enterprise_plus", category: "infrastructure" },
-  kubernetes: { connectorId: "kubernetes", minimumTier: "enterprise_plus", category: "infrastructure" },
-  terraform: { connectorId: "terraform", minimumTier: "enterprise_plus", category: "infrastructure" },
-  vault: { connectorId: "vault", minimumTier: "enterprise_plus", category: "security" },
-  hashicorp_vault: { connectorId: "hashicorp_vault", minimumTier: "enterprise_plus", category: "security" },
-  bigid: { connectorId: "bigid", minimumTier: "enterprise_plus", category: "dlp" },
-  varonis: { connectorId: "varonis", minimumTier: "enterprise_plus", category: "dlp" },
+  // Global Sovereign track: Advanced security and specialized node tools
+  qualys: { connectorId: "qualys", minimumTier: "global_sov", category: "security" },
+  tenable: { connectorId: "tenable", minimumTier: "global_sov", category: "security" },
+  rapid7: { connectorId: "rapid7", minimumTier: "global_sov", category: "security" },
+  snyk: { connectorId: "snyk", minimumTier: "global_sov", category: "dev_tools" },
+  sonarqube: { connectorId: "sonarqube", minimumTier: "global_sov", category: "dev_tools" },
+  veracode: { connectorId: "veracode", minimumTier: "global_sov", category: "dev_tools" },
+  checkmarx: { connectorId: "checkmarx", minimumTier: "global_sov", category: "dev_tools" },
+  knowbe4: { connectorId: "knowbe4", minimumTier: "global_sov", category: "security" },
+  proofpoint: { connectorId: "proofpoint", minimumTier: "global_sov", category: "security" },
+  mimecast: { connectorId: "mimecast", minimumTier: "global_sov", category: "security" },
+  docker: { connectorId: "docker", minimumTier: "global_sov", category: "infrastructure" },
+  kubernetes: { connectorId: "kubernetes", minimumTier: "global_sov", category: "infrastructure" },
+  terraform: { connectorId: "terraform", minimumTier: "global_sov", category: "infrastructure" },
+  vault: { connectorId: "vault", minimumTier: "global_sov", category: "security" },
+  hashicorp_vault: {
+    connectorId: "hashicorp_vault",
+    minimumTier: "global_sov",
+    category: "security",
+  },
+  bigid: { connectorId: "bigid", minimumTier: "global_sov", category: "dlp" },
+  varonis: { connectorId: "varonis", minimumTier: "global_sov", category: "dlp" },
 };
 
 // Helper function to compare tier levels
@@ -303,8 +423,8 @@ function getTierLevel(tier: SubscriptionTier): number {
 export function isConnectorAvailableForTier(connectorId: string, tier: SubscriptionTier): boolean {
   const config = CONNECTOR_TIER_CONFIG[connectorId];
   if (!config) {
-    // Unknown connectors default to enterprise_plus tier requirement
-    return getTierLevel(tier) >= getTierLevel("enterprise_plus");
+    // Unknown connectors are denied by default for security
+    return false;
   }
   return getTierLevel(tier) >= getTierLevel(config.minimumTier);
 }
@@ -314,7 +434,7 @@ export function isConnectorAvailableForTier(connectorId: string, tier: Subscript
 // Get the minimum tier required for a specific connector
 export function getMinimumTierForConnector(connectorId: string): SubscriptionTier {
   const config = CONNECTOR_TIER_CONFIG[connectorId];
-  return config?.minimumTier ?? "enterprise_plus";
+  return config?.minimumTier ?? "global_sov";
 }
 
 // Get all connector IDs available for a given tier
@@ -340,24 +460,35 @@ export interface RoleMetadata {
   approvalAuthority: boolean; // Can approve policies, DPIAs, etc.
 }
 
-
 export const ROLE_METADATA: Record<UserRole, RoleMetadata> = {
   admin: {
     id: "admin",
     label: "Administrator",
     description: "Full organization control, user management, billing access",
-    permissions: ["manage_users", "manage_billing", "manage_settings", "approve_policies", "view_all"],
+    permissions: [
+      "manage_users",
+      "manage_billing",
+      "manage_settings",
+      "approve_policies",
+      "view_all",
+    ],
     isSpecialist: false,
-    minimumTier: "essentials",
+    minimumTier: "essentials_us",
     approvalAuthority: true,
   },
   compliance_officer: {
     id: "compliance_officer",
     label: "Compliance Officer",
     description: "Privacy program oversight, policy approval, DPIA sign-off",
-    permissions: ["approve_policies", "approve_dpia", "manage_dsars", "view_audit_logs", "generate_reports"],
+    permissions: [
+      "approve_policies",
+      "approve_dpia",
+      "manage_dsars",
+      "view_audit_logs",
+      "generate_reports",
+    ],
     isSpecialist: false,
-    minimumTier: "diy",
+    minimumTier: "essentials_us",
     approvalAuthority: true,
   },
   auditor: {
@@ -366,7 +497,7 @@ export const ROLE_METADATA: Record<UserRole, RoleMetadata> = {
     description: "Read-only audit access, evidence review, report generation",
     permissions: ["view_audit_logs", "view_evidence", "generate_reports", "view_all"],
     isSpecialist: false,
-    minimumTier: "starter",
+    minimumTier: "protocol_web3",
     approvalAuthority: false,
   },
   viewer: {
@@ -375,25 +506,38 @@ export const ROLE_METADATA: Record<UserRole, RoleMetadata> = {
     description: "Basic read-only dashboard access",
     permissions: ["view_dashboard"],
     isSpecialist: false,
-    minimumTier: "essentials",
+    minimumTier: "essentials_us",
     approvalAuthority: false,
   },
   dpo: {
     id: "dpo",
     label: "Data Protection Officer",
-    description: "Legal authority over DPIAs, incident disclosures, policy publication (required for EU entities)",
-    permissions: ["approve_dpia", "approve_policies", "manage_breaches", "regulatory_sign_off", "view_all"],
+    description:
+      "Legal authority over DPIAs, incident disclosures, policy publication (required for EU entities)",
+    permissions: [
+      "approve_dpia",
+      "approve_policies",
+      "manage_breaches",
+      "regulatory_sign_off",
+      "view_all",
+    ],
     isSpecialist: true,
-    minimumTier: "starter",
+    minimumTier: "protocol_web3",
     approvalAuthority: true,
   },
   privacy_manager: {
     id: "privacy_manager",
     label: "Privacy Program Manager",
     description: "Orchestrates workflows, assigns tasks, manages evidence collection",
-    permissions: ["manage_workflows", "assign_tasks", "manage_evidence", "manage_vendors", "view_all"],
+    permissions: [
+      "manage_workflows",
+      "assign_tasks",
+      "manage_evidence",
+      "manage_vendors",
+      "view_all",
+    ],
     isSpecialist: true,
-    minimumTier: "starter",
+    minimumTier: "protocol_web3",
     approvalAuthority: false,
   },
   privacy_analyst: {
@@ -402,7 +546,7 @@ export const ROLE_METADATA: Record<UserRole, RoleMetadata> = {
     description: "Hands-on DSAR processing, vendor reviews - execute but not approve",
     permissions: ["process_dsars", "review_vendors", "collect_evidence", "view_assigned"],
     isSpecialist: false,
-    minimumTier: "professional",
+    minimumTier: "business_global",
     approvalAuthority: false,
   },
   security_architect: {
@@ -411,7 +555,7 @@ export const ROLE_METADATA: Record<UserRole, RoleMetadata> = {
     description: "Technical approvals, data flow reviews, remediation oversight",
     permissions: ["approve_data_flows", "manage_integrations", "technical_review", "view_all"],
     isSpecialist: true,
-    minimumTier: "enterprise",
+    minimumTier: "exchange_web3",
     approvalAuthority: true,
   },
   data_steward: {
@@ -420,7 +564,7 @@ export const ROLE_METADATA: Record<UserRole, RoleMetadata> = {
     description: "Department-level data governance, classification decisions",
     permissions: ["manage_classifications", "department_approvals", "view_department"],
     isSpecialist: false,
-    minimumTier: "professional",
+    minimumTier: "business_global",
     approvalAuthority: true,
   },
   executive_sponsor: {
@@ -429,7 +573,7 @@ export const ROLE_METADATA: Record<UserRole, RoleMetadata> = {
     description: "Read-only KPI dashboards with approval override capability",
     permissions: ["view_kpis", "executive_override", "view_all"],
     isSpecialist: true,
-    minimumTier: "enterprise",
+    minimumTier: "exchange_web3",
     approvalAuthority: true,
   },
 };
@@ -449,7 +593,6 @@ export function getMinimumTierForRole(role: UserRole): SubscriptionTier {
   return ROLE_METADATA[role].minimumTier;
 }
 
-
 // Privacy Lifecycle Orchestrator Enums
 export const lifecycleStageEnum = pgEnum("lifecycle_stage", [
   "onboarding",
@@ -459,28 +602,25 @@ export const lifecycleStageEnum = pgEnum("lifecycle_stage", [
   "completion",
 ]);
 
-
 export const orgMaturityEnum = pgEnum("org_maturity", [
-  "nascent",      // Just starting privacy program
-  "developing",   // Basic controls in place
-  "defined",      // Documented processes
-  "managed",      // Measured and controlled
-  "optimizing",   // Continuous improvement
+  "nascent", // Just starting privacy program
+  "developing", // Basic controls in place
+  "defined", // Documented processes
+  "managed", // Measured and controlled
+  "optimizing", // Continuous improvement
 ]);
-
 
 export const lifecycleTaskTypeEnum = pgEnum("lifecycle_task_type", [
-  "assessment",     // PIA, DPIA tasks
-  "policy",         // Policy reviews/approvals
-  "training",       // Training assignments
-  "playbook",       // Playbook action items
-  "dsar",           // DSAR processing
-  "incident",       // Incident response tasks
-  "vendor",         // Vendor due diligence
-  "audit",          // Audit/attestation tasks
-  "custom",         // User-created tasks
+  "assessment", // PIA, DPIA tasks
+  "policy", // Policy reviews/approvals
+  "training", // Training assignments
+  "playbook", // Playbook action items
+  "dsar", // DSAR processing
+  "incident", // Incident response tasks
+  "vendor", // Vendor due diligence
+  "audit", // Audit/attestation tasks
+  "custom", // User-created tasks
 ]);
-
 
 export const automationTriggerEnum = pgEnum("automation_trigger", [
   "onboarding_complete",
@@ -504,8 +644,6 @@ export const airdropComplianceStatusEnum = pgEnum("airdrop_compliance_status", [
   "pending_review",
   "completed",
 ]);
-
-
 
 // ============================================================================
 // Enums consolidated from domain files
@@ -531,11 +669,7 @@ export const dataClassificationEnum = pgEnum("data_classification", [
   "secret",
 ]);
 
-export const storageLocationEnum = pgEnum("storage_location", [
-  "on_chain",
-  "off_chain",
-  "hybrid",
-]);
+export const storageLocationEnum = pgEnum("storage_location", ["on_chain", "off_chain", "hybrid"]);
 
 export const dsarTemplateTypeEnum = pgEnum("dsar_template_type", [
   "access",
@@ -577,6 +711,27 @@ export const cryptoShreddingSessionStatusEnum = pgEnum("crypto_shredding_session
 export const piaStatusEnum = pgEnum("pia_status", [
   "draft",
   "in_review",
+  "pending_approval",
+  "approved",
+  "approved_with_conditions",
+  "rejected",
+  "archived",
+]);
+
+export const liaStatusEnum = pgEnum("lia_status", [
+  "draft",
+  "in_review",
+  "pending_approval",
+  "approved",
+  "approved_with_conditions",
+  "rejected",
+  "archived",
+]);
+
+export const tiaStatusEnum = pgEnum("tia_status", [
+  "draft",
+  "in_review",
+  "pending_approval",
   "approved",
   "approved_with_conditions",
   "rejected",
@@ -603,6 +758,49 @@ export const highRiskTriggerEnum = pgEnum("high_risk_trigger", [
   "innovative_technology",
   "cross_border_transfer",
   "prevents_exercising_rights",
+]);
+
+export const sdaiaConsultationStatusEnum = pgEnum("sdaia_consultation_status", [
+  "not_started",
+  "submitted",
+  "approved",
+]);
+
+export const cacAssessmentStatusEnum = pgEnum("cac_assessment_status", [
+  "self_assessment",
+  "filed",
+  "cac_review",
+  "approved",
+]);
+
+export const sdfCriteriaEnum = pgEnum("sdf_criteria", [
+  "volume",
+  "sensitivity",
+  "risk_to_rights",
+  "sovereignty_integrity",
+  "electoral_democracy",
+  "state_security",
+  "public_order",
+]);
+
+export const ndpaCarStatusEnum = pgEnum("ndpa_car_status", [
+  "draft",
+  "in_review",
+  "dpco_review",
+  "dpco_signed",
+  "approved",
+  "rejected",
+  "archived",
+]);
+
+export const jurisdictionalAssessmentStatusEnum = pgEnum("jurisdictional_assessment_status", [
+  "draft",
+  "in_review",
+  "pending_approval",
+  "approved",
+  "approved_with_conditions",
+  "rejected",
+  "archived",
 ]);
 
 export const lawfulBasisEnum = pgEnum("lawful_basis", [
@@ -683,11 +881,7 @@ export const consentStatusEnum = pgEnum("consent_status", [
   "pending",
 ]);
 
-export const apiKeyStatusEnum = pgEnum("api_key_status", [
-  "active",
-  "revoked",
-  "expired",
-]);
+export const apiKeyStatusEnum = pgEnum("api_key_status", ["active", "revoked", "expired"]);
 
 export const webhookEventEnum = pgEnum("webhook_event", [
   "dsar.created",
@@ -713,35 +907,53 @@ export const webhookDeliveryStatusEnum = pgEnum("webhook_delivery_status", [
 ]);
 
 export const templateDocStatusEnum = pgEnum("template_doc_status", [
-  "draft",           // AI generated, not reviewed
-  "pending_review",  // Awaiting admin approval
-  "approved",        // Ready for customer use
-  "rejected",        // Requires regeneration
-  "archived",        // Superseded by newer version
+  "draft", // AI generated, not reviewed
+  "pending_review", // Awaiting admin approval
+  "approved", // Ready for customer use
+  "rejected", // Requires regeneration
+  "archived", // Superseded by newer version
 ]);
 
 export const templateContentSourceEnum = pgEnum("template_content_source", [
-  "ai_generated",    // Created by OpenAI
-  "manual",          // Human-authored
-  "imported",        // Uploaded from external source
-  "hybrid",          // AI-generated + human-edited
+  "ai_generated", // Created by OpenAI
+  "manual", // Human-authored
+  "imported", // Uploaded from external source
+  "hybrid", // AI-generated + human-edited
 ]);
 
 export const agentTypeEnum = pgEnum("agent_type", [
   "breach_sentinel",
-  "risk_assessment", 
+  "risk_assessment",
   "control_drift",
   "policy_monitor",
-  "vendor_risk"
+  "vendor_risk",
 ]);
 
 export const agentStatusEnum = pgEnum("agent_status", ["active", "paused", "error"]);
+export const aiSystemStatusEnum = pgEnum("ai_system_status", [
+  "draft",
+  "pending_review",
+  "approved",
+  "rejected",
+  "active",
+  "retired",
+]);
 
 export const alertSeverityEnum = pgEnum("alert_severity", ["critical", "high", "medium", "low"]);
 
-export const alertStatusEnum = pgEnum("alert_status", ["new", "acknowledged", "resolved", "dismissed"]);
+export const alertStatusEnum = pgEnum("alert_status", [
+  "new",
+  "acknowledged",
+  "resolved",
+  "dismissed",
+]);
 
-export const agentRunStatusEnum = pgEnum("agent_run_status", ["running", "completed", "error", "cancelled"]);
+export const agentRunStatusEnum = pgEnum("agent_run_status", [
+  "running",
+  "completed",
+  "error",
+  "cancelled",
+]);
 
 export const predictionTypeEnum = pgEnum("prediction_type", [
   "regulatory_change",
@@ -749,12 +961,22 @@ export const predictionTypeEnum = pgEnum("prediction_type", [
   "audit_deadline",
   "evidence_expiration",
   "framework_update",
-  "vendor_risk"
+  "vendor_risk",
 ]);
 
-export const predictionSeverityEnum = pgEnum("prediction_severity", ["low", "medium", "high", "critical"]);
+export const predictionSeverityEnum = pgEnum("prediction_severity", [
+  "low",
+  "medium",
+  "high",
+  "critical",
+]);
 
-export const predictiveAlertStatusEnum = pgEnum("predictive_alert_status", ["new", "acknowledged", "resolved", "dismissed"]);
+export const predictiveAlertStatusEnum = pgEnum("predictive_alert_status", [
+  "new",
+  "acknowledged",
+  "resolved",
+  "dismissed",
+]);
 
 export const trainingStatusEnum = pgEnum("training_status", [
   "not_started",
@@ -825,21 +1047,46 @@ export const jurisdictionEnum = pgEnum("jurisdiction", [
   "other",
 ]);
 
-export const slaStatusEnum = pgEnum("sla_status", [
-  "on_track",
-  "at_risk",
-  "breached",
+export const slaStatusEnum = pgEnum("sla_status", ["on_track", "at_risk", "breached"]);
+
+export const playbookStatusEnum = pgEnum("playbook_status", [
+  "not_started",
+  "in_progress",
+  "completed",
+  "blocked",
 ]);
 
-export const playbookStatusEnum = pgEnum("playbook_status", ["not_started", "in_progress", "completed", "blocked"]);
+export const actionItemPriorityEnum = pgEnum("action_item_priority", [
+  "low",
+  "medium",
+  "high",
+  "critical",
+]);
 
-export const actionItemPriorityEnum = pgEnum("action_item_priority", ["low", "medium", "high", "critical"]);
+export const vendorRiskLevelEnum = pgEnum("vendor_risk_level", [
+  "low",
+  "medium",
+  "high",
+  "critical",
+]);
 
-export const vendorRiskLevelEnum = pgEnum("vendor_risk_level", ["low", "medium", "high", "critical"]);
+export const vendorStatusEnum = pgEnum("vendor_status", [
+  "pending_review",
+  "approved",
+  "conditional",
+  "suspended",
+  "terminated",
+  "active",
+]);
 
-export const vendorStatusEnum = pgEnum("vendor_status", ["pending_review", "approved", "conditional", "suspended", "terminated"]);
-
-export const dpaStatusEnum = pgEnum("dpa_status", ["not_started", "draft", "sent", "signed", "expired", "terminated"]);
+export const dpaStatusEnum = pgEnum("dpa_status", [
+  "not_started",
+  "draft",
+  "sent",
+  "signed",
+  "expired",
+  "terminated",
+]);
 
 export const riskCategoryEnum = pgEnum("risk_category", [
   "data_breach",
@@ -916,39 +1163,66 @@ export const policyWorkspaceStatusEnum = pgEnum("policy_workspace_status", [
   "archived",
 ]);
 
-export const idpTypeEnum = pgEnum("idp_type", [
-  "okta",
-  "azure_ad",
-  "google_workspace",
-  "custom",
+export const idpTypeEnum = pgEnum("idp_type", ["okta", "azure_ad", "google_workspace", "custom"]);
+
+export const seedStatusEnum = pgEnum("seed_status", ["pending", "running", "completed", "failed"]);
+
+export const controlledSubstanceScheduleEnum = pgEnum("controlled_substance_schedule", [
+  "II",
+  "III",
+  "IV",
+  "V",
 ]);
 
-export const seedStatusEnum = pgEnum("seed_status", [
-  "pending",
-  "running",
-  "completed",
-  "failed",
+export const substanceContainerStatusEnum = pgEnum("substance_container_status", [
+  "active",
+  "depleted",
+  "expired",
+  "quarantined",
 ]);
 
-export const controlledSubstanceScheduleEnum = pgEnum("controlled_substance_schedule", ["II", "III", "IV", "V"]);
+export const licenseTypeEnum = pgEnum("license_type", [
+  "DVM",
+  "RVT",
+  "VACSP",
+  "CVT",
+  "LVT",
+  "Business",
+  "DEA",
+  "State Controlled Substance",
+  "Facility",
+]);
 
-export const substanceContainerStatusEnum = pgEnum("substance_container_status", ["active", "depleted", "expired", "quarantined"]);
+export const licenseStatusEnum = pgEnum("license_status_type", [
+  "active",
+  "expiring_soon",
+  "expired",
+  "pending_renewal",
+  "suspended",
+]);
 
-export const licenseTypeEnum = pgEnum("license_type", ["DVM", "RVT", "VACSP", "CVT", "LVT", "Business", "DEA", "State Controlled Substance", "Facility"]);
-
-export const licenseStatusEnum = pgEnum("license_status_type", ["active", "expiring_soon", "expired", "pending_renewal", "suspended"]);
-
-export const wasteMethodEnum = pgEnum("waste_method", ["render_unrecoverable", "reverse_distribution", "dea_surrender", "incineration", "witnessed_disposal"]);
+export const wasteMethodEnum = pgEnum("waste_method", [
+  "render_unrecoverable",
+  "reverse_distribution",
+  "dea_surrender",
+  "incineration",
+  "witnessed_disposal",
+]);
 
 export const impactLevelEnum = pgEnum("impact_level", ["low", "medium", "high", "critical"]);
 
 export const automationReadinessEnum = pgEnum("automation_readiness", ["low", "medium", "high"]);
 
-export const halogatePillarEnum = pgEnum("halogate_pillar", ["isolation", "erasure", "transparency", "sovereignty"]);
+export const halogatePillarEnum = pgEnum("halogate_pillar", [
+  "isolation",
+  "erasure",
+  "transparency",
+  "sovereignty",
+]);
 
 export const regulationScopeEnum = pgEnum("regulation_scope", [
   "mica",
-  "dora", 
+  "dora",
   "gdpr",
   "ccpa",
   "travel_rule",
@@ -1015,8 +1289,27 @@ export const aiDeploymentStatusEnum = pgEnum("ai_deployment_status", [
 export const aiAssessmentStatusEnum = pgEnum("ai_assessment_status", [
   "draft",
   "in_review",
+  "pending_approval",
   "approved",
+  "approved_with_conditions",
   "rejected",
+  "archived",
+]);
+
+export const assessmentTypeEnum = pgEnum("assessment_type", [
+  "pia",
+  "dpia",
+  "lia",
+  "tia",
+  "aiia",
+  "eu_fria",
+  "tx_traiga",
+  "tx_tcdpa",
+  "ndpa_car",
+  "ndpa_dtia",
+  "sa_pdpl",
+  "cn_cac",
+  "in_dpdpa",
 ]);
 
 export const aiPolicyTypeEnum = pgEnum("ai_policy_type", [
@@ -1027,11 +1320,7 @@ export const aiPolicyTypeEnum = pgEnum("ai_policy_type", [
   "incident_response",
 ]);
 
-export const aiPolicyStatusEnum = pgEnum("ai_policy_status", [
-  "draft",
-  "active",
-  "archived",
-]);
+export const aiPolicyStatusEnum = pgEnum("ai_policy_status", ["draft", "active", "archived"]);
 
 export const calendarEventTypeEnum = pgEnum("calendar_event_type", [
   "policy_review",
@@ -1100,18 +1389,15 @@ export const executiveLiabilityRoleEnum = pgEnum("executive_liability_role", [
   "Board",
 ]);
 
-export const executiveComplianceObligationTypeEnum = pgEnum("executive_compliance_obligation_type", [
-  "MiCA",
-  "DORA",
-  "AML",
-]);
+export const executiveComplianceObligationTypeEnum = pgEnum(
+  "executive_compliance_obligation_type",
+  ["MiCA", "DORA", "AML"],
+);
 
-export const executiveComplianceObligationStatusEnum = pgEnum("executive_compliance_obligation_status", [
-  "pending",
-  "compliant",
-  "overdue",
-  "escalated",
-]);
+export const executiveComplianceObligationStatusEnum = pgEnum(
+  "executive_compliance_obligation_status",
+  ["pending", "compliant", "overdue", "escalated"],
+);
 
 export const executiveLiabilityEventTypeEnum = pgEnum("executive_liability_event_type", [
   "breach",
@@ -1172,11 +1458,10 @@ export const documentHierarchyLevelEnum = pgEnum("document_hierarchy_level", [
   "work_instruction",
 ]);
 
-export const blockchainComplianceContentStatusEnum = pgEnum("blockchain_compliance_content_status", [
-  "draft",
-  "published",
-  "archived",
-]);
+export const blockchainComplianceContentStatusEnum = pgEnum(
+  "blockchain_compliance_content_status",
+  ["draft", "published", "archived"],
+);
 
 export const byokKeyStatusEnum = pgEnum("byok_key_status", [
   "pending_verification",
@@ -1220,62 +1505,62 @@ export const sovereignReportTypeEnum = pgEnum("sovereign_report_type", [
 ]);
 
 export const esignStatusEnum = pgEnum("esign_status", [
-  "draft",              // Document being prepared
-  "pending",            // Awaiting signature(s)
-  "partially_signed",   // Some parties have signed
-  "executed",           // All parties signed
-  "declined",           // Signatory declined
-  "expired",            // Signature request expired
-  "voided",             // Document voided by sender
+  "draft", // Document being prepared
+  "pending", // Awaiting signature(s)
+  "partially_signed", // Some parties have signed
+  "executed", // All parties signed
+  "declined", // Signatory declined
+  "expired", // Signature request expired
+  "voided", // Document voided by sender
 ]);
 
 export const doraIncidentClassificationEnum = pgEnum("dora_incident_classification", [
-  "major",        // Major ICT-related incident - must report to NCA
-  "significant",  // Significant incident - internal escalation
-  "minor",        // Minor incident - log only
-  "near_miss",    // Near miss - no impact but potential risk
+  "major", // Major ICT-related incident - must report to NCA
+  "significant", // Significant incident - internal escalation
+  "minor", // Minor incident - log only
+  "near_miss", // Near miss - no impact but potential risk
 ]);
 
 export const micaIncidentTypeEnum = pgEnum("mica_incident_type", [
-  "operational_disruption",     // System outages, service disruptions
-  "cyber_attack",               // Malicious cyber activity
-  "data_breach",                // Unauthorized data access
-  "custody_failure",            // Failure to safeguard assets
-  "market_integrity",           // Market manipulation, wash trading
-  "client_asset_loss",          // Loss of client funds/assets
-  "fraud_detected",             // Internal or external fraud
-  "smart_contract_exploit",     // DeFi-specific: contract vulnerability
-  "bridge_hack",                // Cross-chain bridge compromise
-  "oracle_manipulation",        // Price feed manipulation
-  "governance_attack",          // DAO governance exploit
-  "liquidity_crisis",           // Liquidity pool depletion
-  "sanctions_violation",        // Potential sanctions breach
-  "travel_rule_failure",        // Failure to transmit required info
+  "operational_disruption", // System outages, service disruptions
+  "cyber_attack", // Malicious cyber activity
+  "data_breach", // Unauthorized data access
+  "custody_failure", // Failure to safeguard assets
+  "market_integrity", // Market manipulation, wash trading
+  "client_asset_loss", // Loss of client funds/assets
+  "fraud_detected", // Internal or external fraud
+  "smart_contract_exploit", // DeFi-specific: contract vulnerability
+  "bridge_hack", // Cross-chain bridge compromise
+  "oracle_manipulation", // Price feed manipulation
+  "governance_attack", // DAO governance exploit
+  "liquidity_crisis", // Liquidity pool depletion
+  "sanctions_violation", // Potential sanctions breach
+  "travel_rule_failure", // Failure to transmit required info
   "reserve_attestation_failure", // Stablecoin reserve issue
 ]);
 
 export const incidentResponsePhaseEnum = pgEnum("incident_response_phase", [
-  "detection",           // Incident detected
-  "triage",              // Initial assessment
-  "classification",      // DORA classification determined
-  "containment",         // Limiting impact
-  "nca_notification",    // Regulator notification (24h for MiCA)
-  "investigation",       // Root cause analysis
-  "remediation",         // Fix implementation
-  "recovery",            // Service restoration
+  "detection", // Incident detected
+  "triage", // Initial assessment
+  "classification", // DORA classification determined
+  "containment", // Limiting impact
+  "nca_notification", // Regulator notification (24h for MiCA)
+  "investigation", // Root cause analysis
+  "remediation", // Fix implementation
+  "recovery", // Service restoration
   "post_incident_review", // Lessons learned
-  "closed",              // Incident resolved
+  "closed", // Incident resolved
 ]);
 
 export const ncaNotificationStatusEnum = pgEnum("nca_notification_status", [
-  "not_required",     // Incident doesn't meet notification threshold
-  "pending",          // Notification required but not sent
-  "draft",            // Notification being prepared
-  "submitted",        // Submitted to NCA
-  "acknowledged",     // NCA acknowledged receipt
-  "under_review",     // NCA reviewing
-  "additional_info",  // NCA requested more information
-  "closed",           // NCA closed the case
+  "not_required", // Incident doesn't meet notification threshold
+  "pending", // Notification required but not sent
+  "draft", // Notification being prepared
+  "submitted", // Submitted to NCA
+  "acknowledged", // NCA acknowledged receipt
+  "under_review", // NCA reviewing
+  "additional_info", // NCA requested more information
+  "closed", // NCA closed the case
 ]);
 
 export const incidentWorkflowStatusEnum = pgEnum("incident_workflow_status", [
@@ -1299,16 +1584,17 @@ export const liaisonEngagementTypeEnum = pgEnum("liaison_engagement_type", [
 ]);
 
 export const aiServiceTypeEnum = pgEnum("ai_service_type", [
-  "control_suggestions",      // AI control suggestions from documents
-  "policy_generation",        // AI-generated policy content
-  "policy_auto_fill",        // Auto-filled policy sections
-  "control_guidance",        // Implementation guidance for controls
-  "control_assessment",      // AI control implementation assessments
-  "compliance_narrative",    // Compliance audit narratives
-  "framework_mapping",       // Cross-framework control mappings
-  "gap_analysis",           // Policy gap detection and remediation
-  "evidence_generation",    // Auto-generated evidence content
-  "risk_prediction",        // Predictive risk analysis
+  "control_suggestions", // AI control suggestions from documents
+  "policy_generation", // AI-generated policy content
+  "policy_auto_fill", // Auto-filled policy sections
+  "control_guidance", // Implementation guidance for controls
+  "control_assessment", // AI control implementation assessments
+  "compliance_narrative", // Compliance audit narratives
+  "framework_mapping", // Cross-framework control mappings
+  "gap_analysis", // Policy gap detection and remediation
+  "evidence_generation", // Auto-generated evidence content
+  "risk_prediction", // Predictive risk analysis
+  "policy_suggestion", // New: AI-powered policy improvement suggestions
 ]);
 
 export const aiContentTypeEnum = pgEnum("ai_content_type", [
@@ -1324,107 +1610,109 @@ export const aiContentTypeEnum = pgEnum("ai_content_type", [
 ]);
 
 export const aiFeedbackStatusEnum = pgEnum("ai_feedback_status", [
-  "pending",         // Submitted, awaiting review
-  "reviewed",        // Admin reviewed the feedback
-  "actioned",        // Changes made based on feedback
-  "dismissed",       // Not actionable or invalid
+  "pending", // Submitted, awaiting review
+  "reviewed", // Admin reviewed the feedback
+  "actioned", // Changes made based on feedback
+  "dismissed", // Not actionable or invalid
 ]);
 
 export const promptTemplateStatusEnum = pgEnum("prompt_template_status", [
-  "draft",           // Being developed
-  "testing",         // In A/B test
-  "active",          // Currently in production use
-  "archived",        // No longer in use
-  "deprecated",      // Scheduled for removal
+  "draft", // Being developed
+  "testing", // In A/B test
+  "active", // Currently in production use
+  "archived", // No longer in use
+  "deprecated", // Scheduled for removal
 ]);
 
 export const resellerTierEnum = pgEnum("reseller_tier", [
-  "registered",   // 0-4 seats, 30% discount
-  "silver",       // 5-14 seats, 35% discount
-  "gold",         // 15-29 seats, 40% discount
-  "platinum",     // 30+ seats, 45% discount
+  "registered", // 0-4 seats, 30% discount
+  "silver", // 5-14 seats, 35% discount
+  "gold", // 15-29 seats, 40% discount
+  "platinum", // 30+ seats, 45% discount
 ]);
 
 export const resellerClientStatusEnum = pgEnum("reseller_client_status", [
-  "submitted",        // Initial submission
-  "under_review",     // Halogate reviewing
-  "approved",         // Ready for provisioning
-  "provisioning",     // Account being created
-  "active",           // Client is live
-  "rejected",         // Submission rejected
-  "churned",          // Client cancelled
+  "submitted", // Initial submission
+  "under_review", // Halogate reviewing
+  "approved", // Ready for provisioning
+  "provisioning", // Account being created
+  "active", // Client is live
+  "rejected", // Submission rejected
+  "churned", // Client cancelled
 ]);
 
 export const partnerDealStatusEnum = pgEnum("partner_deal_status", [
-  "pending",    // Awaiting review
-  "approved",   // Approved for protection
-  "won",        // Deal closed successfully
-  "lost",       // Deal lost
+  "pending", // Awaiting review
+  "approved", // Approved for protection
+  "won", // Deal closed successfully
+  "lost", // Deal lost
 ]);
 
 export const commissionTypeEnum = pgEnum("commission_type", [
-  "bounty",      // One-time upfront payment (5-10% of first year)
-  "residual",    // Ongoing renewal commission (3-5%)
-  "bonus",       // Performance bonus
-  "mdf",         // Marketing development fund
-  "clawback"     // Negative adjustment for churned clients
+  "bounty", // One-time upfront payment (5-10% of first year)
+  "residual", // Ongoing renewal commission (3-5%)
+  "bonus", // Performance bonus
+  "mdf", // Marketing development fund
+  "clawback", // Negative adjustment for churned clients
 ]);
 
 export const commissionStatusEnum = pgEnum("commission_status", [
-  "pending",     // Awaiting approval
-  "approved",    // Approved for payout
-  "paid",        // Already paid out
-  "cancelled"    // Cancelled/voided
+  "pending", // Awaiting approval
+  "approved", // Approved for payout
+  "paid", // Already paid out
+  "cancelled", // Cancelled/voided
 ]);
 
 export const mdfRequestStatusEnum = pgEnum("mdf_request_status", [
-  "pending",    // Awaiting approval
-  "approved",   // Approved for funding
-  "rejected",   // Request rejected
-  "completed",  // Funds used, receipts submitted
-  "cancelled",  // Cancelled by partner
+  "submitted",
+  "under_review",
+  "pending",
+  "approved",
+  "rejected",
+  "completed",
+  "cancelled",
 ]);
 
 export const mdfRequestTypeEnum = pgEnum("mdf_request_type", [
-  "event_sponsorship",   // Trade shows, conferences, webinars
-  "digital_campaign",    // Online advertising, lead gen
-  "content_marketing",   // Whitepapers, case studies, videos
-  "sales_enablement",    // Training, collateral, demos
+  "event_sponsorship", // Trade shows, conferences, webinars
+  "digital_campaign", // Online advertising, lead gen
+  "content_marketing", // Whitepapers, case studies, videos
+  "sales_enablement", // Training, collateral, demos
   "partner_certification", // Training & certification programs
 ]);
 
 export const specializationTypeEnum = pgEnum("specialization_type", [
-  "hipaa",           // Healthcare compliance expert
-  "soc2",            // SOC 2 implementation specialist
-  "blockchain",      // Blockchain/Web3 compliance expert
-  "gdpr",            // EU/GDPR specialist
-  "iso27001",        // ISO 27001 implementation expert
-  "enterprise",      // Enterprise partner status
-  "mica",            // EU MiCA regulatory expert
-  "dora",            // Digital Operational Resilience Act
-  "pci_dss",         // Payment card compliance
-  "fedramp",         // Federal compliance expert
+  "hipaa", // Healthcare compliance expert
+  "soc2", // SOC 2 implementation specialist
+  "blockchain", // Blockchain/Web3 compliance expert
+  "gdpr", // EU/GDPR specialist
+  "iso27001", // ISO 27001 implementation expert
+  "enterprise", // Enterprise partner status
+  "mica", // EU MiCA regulatory expert
+  "dora", // Digital Operational Resilience Act
+  "pci_dss", // Payment card compliance
+  "fedramp", // Federal compliance expert
 ]);
 
 export const specializationStatusEnum = pgEnum("specialization_status", [
-  "earned",          // Certification achieved
-  "pending",         // Application submitted, under review
-  "expired",         // Certification expired, needs renewal
-  "revoked",         // Certification revoked
+  "earned", // Certification achieved
+  "pending", // Application submitted, under review
+  "expired", // Certification expired, needs renewal
+  "revoked", // Certification revoked
 ]);
 
 export const qbrStatusEnum = pgEnum("qbr_status", [
-  "scheduled",    // QBR date set
-  "confirmed",    // Partner confirmed attendance
-  "completed",    // QBR took place
-  "cancelled",    // QBR cancelled
-  "rescheduled",  // QBR moved to new date
+  "scheduled", // QBR date set
+  "confirmed", // Partner confirmed attendance
+  "completed", // QBR took place
+  "cancelled", // QBR cancelled
+  "rescheduled", // QBR moved to new date
 ]);
 
 export const escalationSeverityEnum = pgEnum("escalation_severity", [
-  "p1_critical",    // Sub-tenant entirely offline / Data integrity issue
-  "p2_high",        // Major feature broken for all sub-tenant users
-  "p3_normal",      // Minor bug / Technical question
+  "p1_critical", // Sub-tenant entirely offline / Data integrity issue
+  "p2_high", // Major feature broken for all sub-tenant users
+  "p3_normal", // Minor bug / Technical question
 ]);
 
 export const escalationStatusEnum = pgEnum("escalation_status", [
@@ -1432,7 +1720,7 @@ export const escalationStatusEnum = pgEnum("escalation_status", [
   "in_review",
   "investigating",
   "resolved",
-  "rejected",       // Returned to reseller - incomplete Tier 1
+  "rejected", // Returned to reseller - incomplete Tier 1
   "closed",
 ]);
 
@@ -1451,21 +1739,21 @@ export const regulationTypeEnum = pgEnum("regulation_type", [
   "soc2",
   "mica",
   "dora",
-  "privacy",             // General privacy regulations
-  "data_protection",     // Data protection laws
-  "security",            // Security frameworks
-  "financial",           // Financial regulations
-  "healthcare",          // Healthcare regulations (HIPAA)
-  "ai_governance",       // AI governance (EU AI Act)
-  "blockchain",          // Blockchain-specific regulations
-  "human_rights",        // Human rights (ECHR)
-  "lgpd",                // Brazil
-  "pipl",                // China
-  "hipaa",               // US Healthcare
-  "pci_dss",             // Payment Card Industry
-  "iso_27001",           // Information Security
-  "iso_27701",           // Privacy Information Management
-  "nist_csf",            // NIST Cybersecurity Framework
+  "privacy", // General privacy regulations
+  "data_protection", // Data protection laws
+  "security", // Security frameworks
+  "financial", // Financial regulations
+  "healthcare", // Healthcare regulations (HIPAA)
+  "ai_governance", // AI governance (EU AI Act)
+  "blockchain", // Blockchain-specific regulations
+  "human_rights", // Human rights (ECHR)
+  "lgpd", // Brazil
+  "pipl", // China
+  "hipaa", // US Healthcare
+  "pci_dss", // Payment Card Industry
+  "iso_27001", // Information Security
+  "iso_27701", // Privacy Information Management
+  "nist_csf", // NIST Cybersecurity Framework
 ]);
 
 export const alertImpactLevelEnum = pgEnum("alert_impact_level", [
@@ -1526,17 +1814,12 @@ export const automationLevelEnum = pgEnum("automation_level", [
 
 export const journeyStepStatusEnum = pgEnum("journey_step_status", [
   "not_started",
-  "in_progress", 
+  "in_progress",
   "completed",
   "skipped",
 ]);
 
-export const syncStatusEnum = pgEnum("sync_status", [
-  "running",
-  "completed",
-  "failed",
-  "partial",
-]);
+export const syncStatusEnum = pgEnum("sync_status", ["running", "completed", "failed", "partial"]);
 
 export const findingCategoryEnum = pgEnum("finding_category", [
   "operations",
@@ -1561,10 +1844,7 @@ export const ixbrlValidationStatusEnum = pgEnum("ixbrl_validation_status", [
   "warning",
 ]);
 
-export const ixbrlValidatorTypeEnum = pgEnum("ixbrl_validator_type", [
-  "esma",
-  "internal",
-]);
+export const ixbrlValidatorTypeEnum = pgEnum("ixbrl_validator_type", ["esma", "internal"]);
 
 export const ixbrlValidationRunStatusEnum = pgEnum("ixbrl_validation_run_status", [
   "pending",
@@ -1620,8 +1900,8 @@ export const usageMetricEnum = pgEnum("usage_metric", [
 ]);
 
 export const enforcementTypeEnum = pgEnum("enforcement_type", [
-  "soft",  // Allow overage with additional charges
-  "hard",  // Block access, require upgrade
+  "soft", // Allow overage with additional charges
+  "hard", // Block access, require upgrade
 ]);
 
 export const workflowCategoryEnum = pgEnum("workflow_category", [
@@ -1684,36 +1964,36 @@ export const workflowAnalyticsPeriodEnum = pgEnum("workflow_analytics_period", [
 ]);
 
 export const blockchainConnectionTypeEnum = pgEnum("blockchain_connection_type", [
-  "api_direct",           // Direct REST API integration
-  "webhook_inbound",      // Receive webhooks from customer system
-  "travel_rule_network",  // TRISA, Notabene, Sygna Bridge, etc.
-  "rpc_node",             // Direct blockchain node connection
-  "batch_upload",         // SFTP/CSV file uploads
-  "custody_api",          // Custody provider API (Fireblocks, BitGo, etc.)
+  "api_direct", // Direct REST API integration
+  "webhook_inbound", // Receive webhooks from customer system
+  "travel_rule_network", // TRISA, Notabene, Sygna Bridge, etc.
+  "rpc_node", // Direct blockchain node connection
+  "batch_upload", // SFTP/CSV file uploads
+  "custody_api", // Custody provider API (Fireblocks, BitGo, etc.)
 ]);
 
 export const blockchainConnectionStatusEnum = pgEnum("blockchain_connection_status", [
-  "pending_setup",        // Initial configuration
+  "pending_setup", // Initial configuration
   "credentials_required", // Awaiting API keys/credentials
-  "testing",              // Connection test in progress
-  "active",               // Fully operational
-  "paused",               // Temporarily disabled
-  "error",                // Connection failure
-  "disconnected",         // Manually disconnected
+  "testing", // Connection test in progress
+  "active", // Fully operational
+  "paused", // Temporarily disabled
+  "error", // Connection failure
+  "disconnected", // Manually disconnected
 ]);
 
 export const blockchainCustomerTypeEnum = pgEnum("blockchain_customer_type", [
   "centralized_exchange", // CEX like Coinbase, Kraken
   "decentralized_exchange", // DEX protocols
-  "defi_protocol",        // Lending, staking, yield protocols
-  "stablecoin_issuer",    // Stablecoin operators
-  "nft_marketplace",      // NFT platforms
-  "dao",                  // Decentralized autonomous organizations
-  "custodian",            // Institutional custody
-  "payment_processor",    // Crypto payment services
-  "wallet_provider",      // Non-custodial wallet providers
-  "bridge_operator",      // Cross-chain bridge operators
-  "other",                // Other blockchain businesses
+  "defi_protocol", // Lending, staking, yield protocols
+  "stablecoin_issuer", // Stablecoin operators
+  "nft_marketplace", // NFT platforms
+  "dao", // Decentralized autonomous organizations
+  "custodian", // Institutional custody
+  "payment_processor", // Crypto payment services
+  "wallet_provider", // Non-custodial wallet providers
+  "bridge_operator", // Cross-chain bridge operators
+  "other", // Other blockchain businesses
 ]);
 
 export const scheduledReportTypeEnum = pgEnum("scheduled_report_type", [
@@ -1731,11 +2011,7 @@ export const reportScheduleEnum = pgEnum("report_schedule", [
   "quarterly",
 ]);
 
-export const reportFormatEnum = pgEnum("report_format", [
-  "pdf",
-  "csv",
-  "excel",
-]);
+export const reportFormatEnum = pgEnum("report_format", ["pdf", "csv", "excel"]);
 
 export const demoRequestStatusEnum = pgEnum("demo_request_status", [
   "new",
@@ -1753,21 +2029,21 @@ export const questionnaireStatusEnum = pgEnum("questionnaire_status", [
 ]);
 
 export const legalHierarchyLevelEnum = pgEnum("legal_hierarchy_level", [
-  "constitutional",      // ECHR, EU Charter, Bill of Rights
-  "international",       // International treaties, conventions
-  "supranational",       // EU-level regulations (GDPR)
-  "national",            // National laws (DPA 2018, CCPA)
-  "sectoral",            // Sector-specific (HIPAA, PCI-DSS)
+  "constitutional", // ECHR, EU Charter, Bill of Rights
+  "international", // International treaties, conventions
+  "supranational", // EU-level regulations (GDPR)
+  "national", // National laws (DPA 2018, CCPA)
+  "sectoral", // Sector-specific (HIPAA, PCI-DSS)
   "regulatory_guidance", // ICO, EDPB guidance
-  "organizational",      // Internal policies
+  "organizational", // Internal policies
 ]);
 
 export const gdprLegalBasisTypeEnum = pgEnum("gdpr_legal_basis_type", [
-  "consent",              // Art 6(1)(a) - Explicit consent
-  "contract",             // Art 6(1)(b) - Contract performance
-  "legal_obligation",     // Art 6(1)(c) - Legal obligation
-  "vital_interests",      // Art 6(1)(d) - Vital interests
-  "public_task",          // Art 6(1)(e) - Public interest
+  "consent", // Art 6(1)(a) - Explicit consent
+  "contract", // Art 6(1)(b) - Contract performance
+  "legal_obligation", // Art 6(1)(c) - Legal obligation
+  "vital_interests", // Art 6(1)(d) - Vital interests
+  "public_task", // Art 6(1)(e) - Public interest
   "legitimate_interests", // Art 6(1)(f) - Legitimate interests
 ]);
 
@@ -1855,16 +2131,9 @@ export const evidenceDocumentTypeEnum = pgEnum("evidence_document_type", [
   "other",
 ]);
 
-export const evidenceStatusEnum = pgEnum("evidence_status", [
-  "active",
-  "archived",
-  "expired",
-]);
+export const evidenceStatusEnum = pgEnum("evidence_status", ["active", "archived", "expired"]);
 
-export const evidenceLinkTypeEnum = pgEnum("evidence_link_type", [
-  "primary",
-  "supporting",
-]);
+export const evidenceLinkTypeEnum = pgEnum("evidence_link_type", ["primary", "supporting"]);
 
 export const evidenceFrequencyEnum = pgEnum("evidence_frequency", [
   "annual",
@@ -1889,7 +2158,7 @@ export const trustCenterCertStatusEnum = pgEnum("trust_center_cert_status", [
 ]);
 
 export const trustCenterAccessLevelEnum = pgEnum("trust_center_access_level", [
-  "public",       // Anyone can view
+  "public", // Anyone can view
   "nda_required", // Requires NDA to access
   "customer_only", // Only customers can access
 ]);
@@ -1980,11 +2249,11 @@ export const redactionRuleTypeEnum = pgEnum("redaction_rule_type", [
 ]);
 
 export const redactionStrategyEnum = pgEnum("redaction_strategy", [
-  "mask",          // Replace with ***
-  "hash",          // Replace with hash
-  "remove",        // Remove entirely
-  "tokenize",      // Replace with token
-  "pseudonymize",  // Replace with fake data
+  "mask", // Replace with ***
+  "hash", // Replace with hash
+  "remove", // Remove entirely
+  "tokenize", // Replace with token
+  "pseudonymize", // Replace with fake data
 ]);
 
 export const checklistStatusEnum = pgEnum("checklist_status", [
@@ -2016,28 +2285,28 @@ export const recommendationPriorityEnum = pgEnum("recommendation_priority", [
 ]);
 
 export const anomalyTypeEnum = pgEnum("anomaly_type", [
-  "resource_hog",           // CPU/memory consumption > 3x median
-  "request_spike",          // Request volume spike
-  "high_error_rate",        // Error rate > 5%
-  "connection_pool_exhaust",// DB connection pool saturation
-  "latency_outlier",        // P95 latency > 2x normal
-  "data_volume_spike",      // Unusual data transfer volume
+  "resource_hog", // CPU/memory consumption > 3x median
+  "request_spike", // Request volume spike
+  "high_error_rate", // Error rate > 5%
+  "connection_pool_exhaust", // DB connection pool saturation
+  "latency_outlier", // P95 latency > 2x normal
+  "data_volume_spike", // Unusual data transfer volume
 ]);
 
 export const throttleStatusEnum = pgEnum("throttle_status", [
-  "normal",        // No throttling
-  "warning",       // Approaching limits
-  "throttled",     // Actively rate limited
-  "blocked",       // Fully blocked
-  "exempt",        // Enterprise tier exempt
+  "normal", // No throttling
+  "warning", // Approaching limits
+  "throttled", // Actively rate limited
+  "blocked", // Fully blocked
+  "exempt", // Enterprise tier exempt
 ]);
 
 export const isolationCheckTypeEnum = pgEnum("isolation_check_type", [
-  "row_level_security",     // RLS probe
-  "cross_tenant_query",     // Cross-tenant data access attempt
-  "asset_sampling",         // Random asset ownership verification
-  "session_isolation",      // Session data leak check
-  "cache_isolation",        // Cache key collision check
+  "row_level_security", // RLS probe
+  "cross_tenant_query", // Cross-tenant data access attempt
+  "asset_sampling", // Random asset ownership verification
+  "session_isolation", // Session data leak check
+  "cache_isolation", // Cache key collision check
 ]);
 
 export const eventTopicEnum = pgEnum("event_topic", [
@@ -2060,6 +2329,16 @@ export const eventTopicEnum = pgEnum("event_topic", [
   "escalation.assigned",
   "escalation.escalated",
   "escalation.resolved",
+  // Ticketing and Customer Support
+  "ticket.created",
+  "ticket.updated",
+  "ticket.escalated",
+  "ticket.resolved",
+  "ticket.comment_added",
+  // Customer activity and risk
+  "customer.activity",
+  "customer.churn_risk_changed",
+  "customer.alert_triggered",
   // Lifecycle stage events
   "lifecycle.stage_changed",
   "lifecycle.task_completed",
@@ -2070,6 +2349,35 @@ export const eventTopicEnum = pgEnum("event_topic", [
   // Notification events
   "notification.created",
   "notification.read",
+  // Compliance & Data Privacy
+  "compliance.cross_border_signal",
+  "compliance.global_state_reflected",
+  "pii.breach_detected",
+  "dsar.report_generated",
+  // Remediation lifecycle
+  "remediation.plan_activated",
+  "remediation.task_completed",
+  // Evidence harvesting
+  "evidence.harvested",
+  "evidence.collected",
+  "evidence.uploaded",
+  // Monitoring & Intelligence
+  "regulatory.alert_published",
+  "sentinel.impact_detected",
+  "predictive.impact_calculation",
+  "security.penetration_audit_result",
+  "prospect.compliance_forecast",
+  "incident.security_alert",
+  "reseller.tenant_status_red",
+  "governance.incident_escalated",
+  // Agent-driven events
+  "agent.horizon.regulation_detected",
+  "agent.risk.gap_detected",
+  "agent.remediation.plan_ready",
+  "agent.remediation.activated",
+  "agent.remediation.completed",
+  "agent.briefing.generated",
+  "agent.sentinel.drift_detected",
 ]);
 
 export const eventStatusEnum = pgEnum("event_status", [
@@ -2088,10 +2396,10 @@ export const subscriptionTargetTypeEnum = pgEnum("subscription_target_type", [
 ]);
 
 export const notificationAudienceEnum = pgEnum("notification_audience", [
-  "admin",    // Platform admins
-  "tenant",   // Customer/tenant users
-  "partner",  // Reseller partners
-  "all",      // Broadcast
+  "admin", // Platform admins
+  "tenant", // Customer/tenant users
+  "partner", // Reseller partners
+  "all", // Broadcast
 ]);
 
 export const notificationSeverityEnum = pgEnum("notification_severity", [
@@ -2102,12 +2410,7 @@ export const notificationSeverityEnum = pgEnum("notification_severity", [
   "critical",
 ]);
 
-export const portalTypeEnum = pgEnum("portal_type", [
-  "admin",
-  "tenant",
-  "partner",
-  "public",
-]);
+export const portalTypeEnum = pgEnum("portal_type", ["admin", "tenant", "partner", "public"]);
 
 export const publishStatusEnum = pgEnum("publish_status", [
   "draft",
@@ -2127,11 +2430,11 @@ export const adminQueueEnum = pgEnum("admin_queue", [
 ]);
 
 export const securityMaturityEnum = pgEnum("security_maturity", [
-  "nascent",     // No formal processes
-  "basic",       // Ad-hoc processes
-  "developing",  // Documented but inconsistent
+  "nascent", // No formal processes
+  "basic", // Ad-hoc processes
+  "developing", // Documented but inconsistent
   "established", // Consistent and measured
-  "optimized",   // Continuous improvement
+  "optimized", // Continuous improvement
 ]);
 
 export const assessmentStatusEnum = pgEnum("assessment_status", [
@@ -2141,47 +2444,47 @@ export const assessmentStatusEnum = pgEnum("assessment_status", [
 ]);
 
 export const securityPostureEnum = pgEnum("security_posture", [
-  "nascent",     // Score 0-39
-  "developing",  // Score 40-59  
-  "ready",       // Score 60-100
+  "nascent", // Score 0-39
+  "developing", // Score 40-59
+  "ready", // Score 60-100
 ]);
 
 export const ticketPriorityEnum = pgEnum("ticket_priority", [
-  "low",       // 5 business day SLA
-  "medium",    // 2 business day SLA
-  "high",      // 1 business day SLA
-  "urgent",    // 4 hour SLA
-  "critical",  // 1 hour SLA - production down
+  "low", // 5 business day SLA
+  "medium", // 2 business day SLA
+  "high", // 1 business day SLA
+  "urgent", // 4 hour SLA
+  "critical", // 1 hour SLA - production down
 ]);
 
 export const ticketStatusEnum = pgEnum("ticket_status", [
-  "open",           // Newly created
-  "in_progress",    // Being worked on
+  "open", // Newly created
+  "in_progress", // Being worked on
   "waiting_customer", // Waiting for customer response
-  "waiting_vendor",   // Waiting for third-party
-  "escalated",      // Escalated to higher tier
-  "resolved",       // Solution provided
-  "closed",         // Ticket completed
-  "reopened",       // Customer reopened
+  "waiting_vendor", // Waiting for third-party
+  "escalated", // Escalated to higher tier
+  "resolved", // Solution provided
+  "closed", // Ticket completed
+  "reopened", // Customer reopened
 ]);
 
 export const ticketCategoryEnum = pgEnum("ticket_category", [
-  "technical_issue",      // Platform bugs, errors
-  "feature_request",      // New feature suggestions
-  "compliance_question",  // Compliance/regulatory questions
-  "billing_inquiry",      // Billing, invoices, subscriptions
-  "account_access",       // Login, permissions, roles
-  "data_request",         // Data export, DSAR help
-  "integration_help",     // API, webhooks, connectors
-  "training_support",     // Training module questions
-  "security_concern",     // Security-related issues
-  "general_inquiry",      // General questions
+  "technical_issue", // Platform bugs, errors
+  "feature_request", // New feature suggestions
+  "compliance_question", // Compliance/regulatory questions
+  "billing_inquiry", // Billing, invoices, subscriptions
+  "account_access", // Login, permissions, roles
+  "data_request", // Data export, DSAR help
+  "integration_help", // API, webhooks, connectors
+  "training_support", // Training module questions
+  "security_concern", // Security-related issues
+  "general_inquiry", // General questions
 ]);
 
 export const supportTierEnum = pgEnum("support_tier", [
-  "tier_1",    // Frontline support
-  "tier_2",    // Technical specialists
-  "tier_3",    // Senior engineers
+  "tier_1", // Frontline support
+  "tier_2", // Technical specialists
+  "tier_3", // Senior engineers
   "management", // Management escalation
 ]);
 
@@ -2197,6 +2500,15 @@ export const invitationRoleEnum = pgEnum("invitation_role", [
   "compliance_officer",
   "auditor",
   "viewer",
+  "dpo",
+  "privacy_manager",
+  "privacy_analyst",
+  "security_architect",
+  "data_steward",
+  "executive_sponsor",
+  "halogate_admin",
+  "halogate_support",
+  "reseller",
 ]);
 
 export const cookieScannerStatusEnum = pgEnum("cookie_scanner_status", [
@@ -2206,12 +2518,7 @@ export const cookieScannerStatusEnum = pgEnum("cookie_scanner_status", [
   "failed",
 ]);
 
-export const scanFrequencyEnum = pgEnum("scan_frequency", [
-  "daily",
-  "weekly",
-  "monthly",
-  "manual",
-]);
+export const scanFrequencyEnum = pgEnum("scan_frequency", ["daily", "weekly", "monthly", "manual"]);
 
 export const consentFrameworkEnum = pgEnum("consent_framework", [
   "gdpr",
@@ -2221,11 +2528,7 @@ export const consentFrameworkEnum = pgEnum("consent_framework", [
   "custom",
 ]);
 
-export const consentModelEnum = pgEnum("consent_model", [
-  "opt_in",
-  "opt_out",
-  "notice_only",
-]);
+export const consentModelEnum = pgEnum("consent_model", ["opt_in", "opt_out", "notice_only"]);
 
 export const activityEventCategoryEnum = pgEnum("activity_event_category", [
   "compliance",
@@ -2242,37 +2545,37 @@ export const activityEventSeverityEnum = pgEnum("activity_event_severity", [
 ]);
 
 export const paymentTermsEnum = pgEnum("payment_terms", [
-  "net_15",      // Due in 15 days
-  "net_30",      // Due in 30 days (most common)
-  "net_45",      // Due in 45 days
-  "net_60",      // Due in 60 days (enterprise)
+  "net_15", // Due in 15 days
+  "net_30", // Due in 30 days (most common)
+  "net_45", // Due in 45 days
+  "net_60", // Due in 60 days (enterprise)
   "due_on_receipt", // Immediate payment
 ]);
 
 export const invoiceStatusEnum = pgEnum("invoice_status", [
-  "draft",       // Being prepared, not yet sent
-  "pending",     // Sent, awaiting payment
-  "paid",        // Payment received and confirmed
+  "draft", // Being prepared, not yet sent
+  "pending", // Sent, awaiting payment
+  "paid", // Payment received and confirmed
   "partially_paid", // Partial payment received
-  "overdue",     // Past due date, not paid
-  "cancelled",   // Invoice cancelled/voided
-  "refunded",    // Payment refunded
+  "overdue", // Past due date, not paid
+  "cancelled", // Invoice cancelled/voided
+  "refunded", // Payment refunded
 ]);
 
 export const paymentStatusEnum = pgEnum("payment_status", [
-  "pending",     // Payment initiated, awaiting processing
-  "processing",  // ACH in transit
-  "completed",   // Payment settled successfully
-  "failed",      // Payment failed
-  "cancelled",   // Payment cancelled
-  "refunded",    // Payment refunded
+  "pending", // Payment initiated, awaiting processing
+  "processing", // ACH in transit
+  "completed", // Payment settled successfully
+  "failed", // Payment failed
+  "cancelled", // Payment cancelled
+  "refunded", // Payment refunded
 ]);
 
 export const paymentMethodEnum = pgEnum("payment_method", [
-  "ach",         // ACH bank transfer (primary)
-  "wire",        // Wire transfer (for large amounts)
-  "check",       // Physical check
-  "card",        // Credit/debit card (backup option)
+  "ach", // ACH bank transfer (primary)
+  "wire", // Wire transfer (for large amounts)
+  "check", // Physical check
+  "card", // Credit/debit card (backup option)
 ]);
 
 export const billingCycleFrequencyEnum = pgEnum("billing_cycle_frequency", [
@@ -2282,18 +2585,18 @@ export const billingCycleFrequencyEnum = pgEnum("billing_cycle_frequency", [
 ]);
 
 export const billingAccountStatusEnum = pgEnum("billing_account_status", [
-  "active",      // Account in good standing
-  "suspended",   // Payment issues, account frozen
-  "cancelled",   // Account cancelled by user/admin
-  "past_due",    // Outstanding balance, grace period
+  "active", // Account in good standing
+  "suspended", // Payment issues, account frozen
+  "cancelled", // Account cancelled by user/admin
+  "past_due", // Outstanding balance, grace period
 ]);
 
 export const lineItemTypeEnum = pgEnum("line_item_type", [
-  "subscription",    // Base subscription fee
-  "overage",         // Usage overage charges
-  "one_time",        // One-time setup/service fees
-  "adjustment",      // Credit or debit adjustment
-  "discount",        // Promotional discount
+  "subscription", // Base subscription fee
+  "overage", // Usage overage charges
+  "one_time", // One-time setup/service fees
+  "adjustment", // Credit or debit adjustment
+  "discount", // Promotional discount
 ]);
 
 export const achievementCategoryEnum = pgEnum("achievement_category", [
@@ -2305,7 +2608,7 @@ export const achievementCategoryEnum = pgEnum("achievement_category", [
 
 export const serviceCategoryEnum = pgEnum("service_category", [
   "essential",
-  "important", 
+  "important",
   "nice-to-have",
 ]);
 
@@ -2323,10 +2626,7 @@ export const rcsaImplementationStatusEnum = pgEnum("rcsa_implementation_status",
   "tested",
 ]);
 
-export const rcsaExportTypeEnum = pgEnum("rcsa_export_type", [
-  "pdf",
-  "docx",
-]);
+export const rcsaExportTypeEnum = pgEnum("rcsa_export_type", ["pdf", "docx"]);
 
 export const rcsaExportStatusEnum = pgEnum("rcsa_export_status", [
   "pending",
@@ -2335,39 +2635,96 @@ export const rcsaExportStatusEnum = pgEnum("rcsa_export_status", [
 ]);
 
 export const regulatoryJurisdictionEnum = pgEnum("regulatory_jurisdiction", [
-  "eu", "us", "uk", "singapore", "dubai", "hong_kong", "switzerland", "japan", "australia", "cayman", "bermuda", "global"
+  "eu",
+  "us",
+  "uk",
+  "singapore",
+  "dubai",
+  "hong_kong",
+  "switzerland",
+  "japan",
+  "australia",
+  "cayman",
+  "bermuda",
+  "global",
 ]);
 
 export const regulatoryStatusEnum = pgEnum("regulatory_status", [
-  "proposed", "consultation", "adopted", "effective", "amended", "superseded"
+  "proposed",
+  "consultation",
+  "adopted",
+  "effective",
+  "amended",
+  "superseded",
 ]);
 
 export const regulatoryImpactEnum = pgEnum("regulatory_impact", [
-  "critical", "high", "medium", "low"
+  "critical",
+  "high",
+  "medium",
+  "low",
 ]);
 
 export const blockchainNetworkEnum = pgEnum("blockchain_network", [
-  "ethereum", "polygon", "bitcoin", "solana", "avalanche", "arbitrum", "optimism", "base", "bnb_chain"
+  "ethereum",
+  "polygon",
+  "bitcoin",
+  "solana",
+  "avalanche",
+  "arbitrum",
+  "optimism",
+  "base",
+  "bnb_chain",
 ]);
 
 export const transactionFlagEnum = pgEnum("transaction_flag", [
-  "clean", "suspicious", "high_value", "mixer", "sanctioned", "pep", "flagged"
+  "clean",
+  "suspicious",
+  "high_value",
+  "mixer",
+  "sanctioned",
+  "pep",
+  "flagged",
 ]);
 
 export const vaspVerificationStatusEnum = pgEnum("vasp_verification_status", [
-  "verified", "pending", "unverified", "suspended"
+  "verified",
+  "pending",
+  "unverified",
+  "suspended",
 ]);
 
 export const auditPackageStatusEnum = pgEnum("audit_package_status", [
-  "draft", "in_progress", "ready", "submitted", "accepted"
+  "draft",
+  "in_progress",
+  "ready",
+  "submitted",
+  "accepted",
 ]);
 
 export const auditFrameworkEnum = pgEnum("audit_framework", [
-  "soc2_type1", "soc2_type2", "iso27001", "iso27701", "pci_dss", "hipaa", "gdpr", "ccpa", "custom"
+  "soc2_type1",
+  "soc2_type2",
+  "iso27001",
+  "iso27701",
+  "pci_dss",
+  "hipaa",
+  "gdpr",
+  "ccpa",
+  "custom",
+]);
+
+export const pendingChangeStatusEnum = pgEnum("pending_change_status", [
+  "pending",
+  "executed",
+  "cancelled",
 ]);
 
 export const frameworkUpdateStatusEnum = pgEnum("framework_update_status", [
-  "analyzing", "controls_ready", "deployed", "archived"
+  "analyzing",
+  "controls_ready",
+  "deployed",
+  "archived",
 ]);
 
 export const marketAbusePatternTypeEnum = pgEnum("market_abuse_pattern_type", [
@@ -2386,71 +2743,103 @@ export const marketAbuseInvestigationStatusEnum = pgEnum("market_abuse_investiga
 ]);
 
 export const blockchainBusinessTypeEnum = pgEnum("blockchain_business_type", [
-  "crypto_exchange", "defi_protocol", "nft_marketplace", "dao", 
-  "custodian", "stablecoin_issuer", "wallet_provider", "mining_pool",
-  "national_bank_custody", "traditional_bank_blockchain", "other"
+  "crypto_exchange",
+  "defi_protocol",
+  "nft_marketplace",
+  "dao",
+  "custodian",
+  "stablecoin_issuer",
+  "wallet_provider",
+  "mining_pool",
+  "national_bank_custody",
+  "traditional_bank_blockchain",
+  "other",
 ]);
 
 export const complianceFrameworkCategoryEnum = pgEnum("compliance_framework_category", [
-  "security", "privacy", "financial", "blockchain_specific", "general"
+  "security",
+  "privacy",
+  "financial",
+  "blockchain_specific",
+  "general",
+  "operational",
+  "blockchain",
 ]);
 
 export const pathPhaseEnum = pgEnum("path_phase", [
-  "assessment", "planning", "implementation", "testing", "audit", "maintenance"
+  "assessment",
+  "planning",
+  "implementation",
+  "testing",
+  "audit",
+  "maintenance",
 ]);
 
 export const playbookCategoryEnum = pgEnum("playbook_category", [
-  "audit_prep", "evidence_collection", "control_implementation", 
-  "remediation", "interview_prep", "documentation"
+  "audit_prep",
+  "evidence_collection",
+  "control_implementation",
+  "remediation",
+  "interview_prep",
+  "documentation",
 ]);
 
 export const processCadenceEnum = pgEnum("process_cadence", [
-  "daily", "weekly", "biweekly", "monthly", "quarterly", "annually", "on_demand"
+  "daily",
+  "weekly",
+  "biweekly",
+  "monthly",
+  "quarterly",
+  "annually",
+  "on_demand",
 ]);
 
 export const progressStatusEnum = pgEnum("progress_status", [
-  "not_started", "in_progress", "blocked", "completed", "skipped"
+  "not_started",
+  "in_progress",
+  "blocked",
+  "completed",
+  "skipped",
 ]);
 
 export const gapSeverityEnum = pgEnum("gap_severity", [
-  "critical", "high", "medium", "low", "informational"
+  "critical",
+  "high",
+  "medium",
+  "low",
+  "informational",
 ]);
 
 export const auditUploadStatusEnum = pgEnum("audit_upload_status", [
-  "pending",      // File uploaded, not yet processed
-  "processing",   // AI is parsing the document
-  "completed",    // Parsing complete, findings extracted
-  "failed",       // Processing failed
+  "pending", // File uploaded, not yet processed
+  "processing", // AI is parsing the document
+  "completed", // Parsing complete, findings extracted
+  "failed", // Processing failed
 ]);
 
 export const parsedFindingStatusEnum = pgEnum("parsed_finding_status", [
-  "pass",         // Control passed in prior audit
-  "fail",         // Control failed - needs remediation
-  "partial",      // Partially compliant
-  "not_tested",   // Not evaluated in prior audit
+  "pass", // Control passed in prior audit
+  "fail", // Control failed - needs remediation
+  "partial", // Partially compliant
+  "not_tested", // Not evaluated in prior audit
 ]);
 
 export const smartPathPriorityEnum = pgEnum("smart_path_priority", [
-  "quick_win",    // Low effort, high impact - do first
-  "critical",     // Critical blocker - must address
-  "standard",     // Normal priority
-  "deferred",     // Can wait - lower priority
+  "quick_win", // Low effort, high impact - do first
+  "critical", // Critical blocker - must address
+  "standard", // Normal priority
+  "deferred", // Can wait - lower priority
 ]);
 
 export const smartPathFeedbackStatusEnum = pgEnum("smart_path_feedback_status", [
-  "pending",         // Not yet reviewed
-  "effective",       // Remediation was successful
-  "ineffective",     // Remediation did not resolve the issue
-  "skipped",         // Item was skipped/not implemented
-  "not_applicable",  // Item was determined not relevant
+  "pending", // Not yet reviewed
+  "effective", // Remediation was successful
+  "ineffective", // Remediation did not resolve the issue
+  "skipped", // Item was skipped/not implemented
+  "not_applicable", // Item was determined not relevant
 ]);
 
-export const churnRiskLevelEnum = pgEnum("churn_risk_level", [
-  "low",
-  "medium",
-  "high",
-  "critical",
-]);
+export const churnRiskLevelEnum = pgEnum("churn_risk_level", ["low", "medium", "high", "critical"]);
 
 export const customerAlertTypeEnum = pgEnum("customer_alert_type", [
   "inactivity",
@@ -2477,7 +2866,7 @@ export const playbookTaskStatusEnum = pgEnum("playbook_task_status", [
 
 export const micaAssessmentSessionStatusEnum = pgEnum("mica_assessment_status", [
   "initialized",
-  "in_progress", 
+  "in_progress",
   "completed",
   "exported",
 ]);
@@ -2543,24 +2932,24 @@ export const aiValidationStatusEnum = pgEnum("ai_validation_status", [
 ]);
 
 export const accessReviewCampaignStatusEnum = pgEnum("access_review_campaign_status", [
-  "scheduled",    // Campaign created but not yet started
-  "in_progress",  // Campaign is active, awaiting certifications
-  "completed",    // All certifications completed
-  "cancelled",    // Campaign was cancelled
+  "scheduled", // Campaign created but not yet started
+  "in_progress", // Campaign is active, awaiting certifications
+  "completed", // All certifications completed
+  "cancelled", // Campaign was cancelled
 ]);
 
 export const accessReviewDecisionEnum = pgEnum("access_review_decision", [
-  "pending",      // No decision yet
-  "certified",    // Access approved to continue
-  "revoked",      // Access should be removed
-  "modified",     // Access level should be changed
-  "escalated",    // Needs manager/admin review
+  "pending", // No decision yet
+  "certified", // Access approved to continue
+  "revoked", // Access should be removed
+  "modified", // Access level should be changed
+  "escalated", // Needs manager/admin review
 ]);
 
 export const soxControlCategoryEnum = pgEnum("sox_control_category", [
-  "entity_level",      // COSO entity-level controls
-  "itgc",             // IT General Controls
-  "application",      // Application controls
+  "entity_level", // COSO entity-level controls
+  "itgc", // IT General Controls
+  "application", // Application controls
   "business_process", // Business process controls
 ]);
 
@@ -2573,32 +2962,32 @@ export const soxTestStatusEnum = pgEnum("sox_test_status", [
 ]);
 
 export const sodConflictSeverityEnum = pgEnum("sod_conflict_severity", [
-  "critical",  // Fraud risk - immediate action
-  "high",      // Segregation violation
-  "medium",    // Potential risk
-  "low",       // Monitoring only
+  "critical", // Fraud risk - immediate action
+  "high", // Segregation violation
+  "medium", // Potential risk
+  "low", // Monitoring only
 ]);
 
 export const pamRequestStatusEnum = pgEnum("pam_request_status", [
-  "pending",        // Awaiting approval
-  "approved",       // Approved, not yet activated
-  "active",         // Currently active elevated access
-  "expired",        // Time limit reached
-  "revoked",        // Manually revoked before expiration
-  "denied",         // Request was denied
+  "pending", // Awaiting approval
+  "approved", // Approved, not yet activated
+  "active", // Currently active elevated access
+  "expired", // Time limit reached
+  "revoked", // Manually revoked before expiration
+  "denied", // Request was denied
 ]);
 
 export const pamAccessLevelEnum = pgEnum("pam_access_level", [
-  "admin",                // Full admin privileges
-  "compliance_officer",   // Compliance management
-  "dpo",                  // Data protection oversight
-  "security_architect",   // Security configuration
+  "admin", // Full admin privileges
+  "compliance_officer", // Compliance management
+  "dpo", // Data protection oversight
+  "security_architect", // Security configuration
 ]);
 
 export const changeTypeEnum = pgEnum("change_type", [
-  "standard",     // Pre-approved, low risk
-  "normal",       // Requires CAB approval
-  "emergency",    // Fast-track approval
+  "standard", // Pre-approved, low risk
+  "normal", // Requires CAB approval
+  "emergency", // Fast-track approval
 ]);
 
 export const changeStatusEnum = pgEnum("change_status", [
@@ -2615,19 +3004,14 @@ export const changeStatusEnum = pgEnum("change_status", [
   "cancelled",
 ]);
 
-export const changePriorityEnum = pgEnum("change_priority", [
-  "critical",
-  "high",
-  "medium",
-  "low",
-]);
+export const changePriorityEnum = pgEnum("change_priority", ["critical", "high", "medium", "low"]);
 
 export const vulnSeverityEnum = pgEnum("vuln_severity", [
-  "critical",  // CVSS 9.0-10.0
-  "high",      // CVSS 7.0-8.9
-  "medium",    // CVSS 4.0-6.9
-  "low",       // CVSS 0.1-3.9
-  "info",      // Informational only
+  "critical", // CVSS 9.0-10.0
+  "high", // CVSS 7.0-8.9
+  "medium", // CVSS 4.0-6.9
+  "low", // CVSS 0.1-3.9
+  "info", // Informational only
 ]);
 
 export const vulnStatusEnum = pgEnum("vuln_status", [
@@ -2640,11 +3024,11 @@ export const vulnStatusEnum = pgEnum("vuln_status", [
 ]);
 
 export const bcdrTestTypeEnum = pgEnum("bcdr_test_type", [
-  "tabletop",       // Discussion-based
-  "walkthrough",    // Step-by-step procedure review
-  "simulation",     // Full simulation without actual failover
-  "full_failover",  // Actual failover to DR site
-  "restore_test",   // Backup restore verification
+  "tabletop", // Discussion-based
+  "walkthrough", // Step-by-step procedure review
+  "simulation", // Full simulation without actual failover
+  "full_failover", // Actual failover to DR site
+  "restore_test", // Backup restore verification
 ]);
 
 export const bcdrTestStatusEnum = pgEnum("bcdr_test_status", [
@@ -2657,7 +3041,7 @@ export const bcdrTestStatusEnum = pgEnum("bcdr_test_status", [
 ]);
 
 export const breachNotificationStatusEnum = pgEnum("breach_notification_status", [
-  "assessment",         // Determining if notification required
+  "assessment", // Determining if notification required
   "notification_required",
   "notification_sent",
   "no_notification_required",
@@ -2690,10 +3074,10 @@ export const governmentFrameworkEnum = pgEnum("government_framework", [
 ]);
 
 export const industryFrameworkEnum = pgEnum("industry_framework", [
-  "tisax",        // Automotive
-  "hitrust",      // Healthcare
-  "nerc_cip",     // Energy
-  "coppa",        // Children's privacy
+  "tisax", // Automotive
+  "hitrust", // Healthcare
+  "nerc_cip", // Energy
+  "coppa", // Children's privacy
 ]);
 
 export const blockchainTypeEnum = pgEnum("blockchain_type", [
@@ -2720,30 +3104,30 @@ export const walletRiskLevelEnum = pgEnum("wallet_risk_level", [
 ]);
 
 export const signatureTypeEnum = pgEnum("signature_type", [
-  "typed",      // User types their name
-  "drawn",      // User draws signature on canvas
-  "uploaded",   // User uploads signature image
+  "typed", // User types their name
+  "drawn", // User draws signature on canvas
+  "uploaded", // User uploads signature image
 ]);
 
 export const attestationStatusEnum = pgEnum("attestation_status", [
-  "pending",     // Awaiting signature
-  "signed",      // Signed by user
-  "declined",    // User declined to sign
-  "expired",     // Past due date without signature
-  "cancelled",   // Cancelled by admin
+  "pending", // Awaiting signature
+  "signed", // Signed by user
+  "declined", // User declined to sign
+  "expired", // Past due date without signature
+  "cancelled", // Cancelled by admin
 ]);
 
 export const attestationDocTypeEnum = pgEnum("attestation_doc_type", [
-  "policy",              // Company policy attestation
-  "procedure",           // Procedure acknowledgment
-  "training",            // Training completion attestation
-  "risk_assessment",     // Risk assessment approval
-  "dpia",                // DPIA sign-off
-  "vendor_agreement",    // Vendor/third-party agreement
-  "compliance_cert",     // Compliance certification
-  "audit_finding",       // Audit finding acknowledgment
-  "incident_report",     // Incident report sign-off
-  "custom",              // Custom document type
+  "policy", // Company policy attestation
+  "procedure", // Procedure acknowledgment
+  "training", // Training completion attestation
+  "risk_assessment", // Risk assessment approval
+  "dpia", // DPIA sign-off
+  "vendor_agreement", // Vendor/third-party agreement
+  "compliance_cert", // Compliance certification
+  "audit_finding", // Audit finding acknowledgment
+  "incident_report", // Incident report sign-off
+  "custom", // Custom document type
 ]);
 
 export const chainNetworkEnum = pgEnum("chain_network", [
@@ -2862,11 +3246,11 @@ export const maturityDomainEnum = pgEnum("maturity_domain", [
 ]);
 
 export const maturityLevelEnum = pgEnum("maturity_level", [
-  "ad_hoc",        // Level 1: Informal, reactive
-  "repeatable",    // Level 2: Some documented processes
-  "defined",       // Level 3: Enterprise-wide policies
-  "managed",       // Level 4: Measured and monitored
-  "optimized",     // Level 5: Continuous improvement
+  "ad_hoc", // Level 1: Informal, reactive
+  "repeatable", // Level 2: Some documented processes
+  "defined", // Level 3: Enterprise-wide policies
+  "managed", // Level 4: Measured and monitored
+  "optimized", // Level 5: Continuous improvement
 ]);
 
 export const findingSeverityEnum = pgEnum("finding_severity", [
@@ -2905,15 +3289,12 @@ export const findingSourceEnum = pgEnum("finding_source", [
 export const documentVersionStatusEnum = pgEnum("document_version_status", [
   "draft",
   "published",
+  "authorized",
   "archived",
   "superseded",
 ]);
 
-export const documentChangeTypeEnum = pgEnum("document_change_type", [
-  "major",
-  "minor",
-  "patch",
-]);
+export const documentChangeTypeEnum = pgEnum("document_change_type", ["major", "minor", "patch"]);
 
 export const documentAcceptanceMethodEnum = pgEnum("document_acceptance_method", [
   "click_through",
@@ -2962,6 +3343,12 @@ export const aiAgentTypeEnum = pgEnum("ai_agent_type", [
   "multi_agent",
 ]);
 
+export const aiAgentSovereigntyStatusEnum = pgEnum("ai_agent_sovereignty_status", [
+  "compliant",
+  "warning",
+  "prohibited",
+]);
+
 export const aiAgentAccessScopeEnum = pgEnum("ai_agent_access_scope", [
   "full_system",
   "department",
@@ -2972,7 +3359,7 @@ export const aiAgentAccessScopeEnum = pgEnum("ai_agent_access_scope", [
 
 export const tenantDataExportStatusEnum = pgEnum("tenant_data_export_status", [
   "requested",
-  "aggregating", 
+  "aggregating",
   "packaging",
   "ready",
   "downloaded",
@@ -2980,30 +3367,38 @@ export const tenantDataExportStatusEnum = pgEnum("tenant_data_export_status", [
   "failed",
 ]);
 
-export const airdropCompliance = pgTable("airdrop_compliance", {
-  id: serial("id").primaryKey(),
-  airdrop_name: text("airdrop_name").notNull(),
-  token_name: text("token_name").notNull(),
-  token_symbol: text("token_symbol").notNull(),
-  chain: text("chain").notNull(),
-  distribution_type: text("distribution_type").notNull(),
-  total_recipients: integer("total_recipients").notNull(),
-  total_value: numeric("total_value").notNull(),
-  compliance_status: airdropComplianceStatusEnum("compliance_status").notNull().default("planning"),
-  kyc_verification: boolean("kyc_verification").notNull().default(false),
-  createdAt: timestamp("created_at").defaultNow(),
-});
-
+export const airdropCompliance = pgTable(
+  "airdrop_compliance",
+  {
+    id: serial("id").primaryKey(),
+    orgProfileId: varchar("org_profile_id", { length: 255 }),
+    airdrop_name: text("airdrop_name").notNull(),
+    token_name: text("token_name").notNull(),
+    token_symbol: text("token_symbol").notNull(),
+    chain: text("chain").notNull(),
+    distribution_type: text("distribution_type").notNull(),
+    total_recipients: integer("total_recipients").notNull(),
+    total_value: numeric("total_value").notNull(),
+    compliance_status: airdropComplianceStatusEnum("compliance_status")
+      .notNull()
+      .default("planning"),
+    kyc_verification: boolean("kyc_verification").notNull().default(false),
+    createdAt: timestamp("created_at").defaultNow(),
+  },
+  (table) => ({
+    orgProfileIdIdx: index("idx_airdrop_compliance_org_profile_id")
+      .on(table.orgProfileId)
+      .where(sql`org_profile_id IS NOT NULL`),
+  }),
+);
 
 export const insertAirdropComplianceSchema = createInsertSchema(airdropCompliance).omit({
   id: true,
   createdAt: true,
 });
 
-
 export type InsertAirdropCompliance = z.infer<typeof insertAirdropComplianceSchema>;
 export type AirdropCompliance = typeof airdropCompliance.$inferSelect;
-
 
 export const sessions = pgTable(
   "sessions",
@@ -3012,59 +3407,76 @@ export const sessions = pgTable(
     sess: jsonb("sess").notNull(),
     expire: timestamp("expire").notNull(),
   },
-  (table) => [index("IDX_session_expire").on(table.expire)]
+  (table) => [index("IDX_session_expire").on(table.expire)],
 );
 
 // User storage table (IMPORTANT: mandatory for Replit Auth)
 
 // User storage table (IMPORTANT: mandatory for Replit Auth)
-export const users = pgTable("users", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  email: varchar("email").unique(),
-  firstName: varchar("first_name"),
-  lastName: varchar("last_name"),
-  profileImageUrl: varchar("profile_image_url"),
-  role: userRoleEnum("role").default("viewer"),
-  department: varchar("department"),
-  orgProfileId: varchar("org_profile_id"), // Links user to their organization
-  status: userStatusEnum("status").default("active"), // User access status
-  lastLoginAt: timestamp("last_login_at"), // Track last login time
-  invitedById: varchar("invited_by_id"), // User who invited this user
-  deactivatedAt: timestamp("deactivated_at"), // When access was removed
-  deactivatedById: varchar("deactivated_by_id"), // Who removed access
-  // DSAR Verification fields (DSR-SOP-001 compliance)
-  totpSecret: varchar("totp_secret"), // Encrypted TOTP secret for 2FA
-  totpEnabled: boolean("totp_enabled").default(false), // Whether TOTP is enabled
-  totpBackupCodes: json("totp_backup_codes").$type<string[]>(), // Backup codes for account recovery
-  securityQuestions: json("security_questions").$type<Array<{ question: string; answerHash: string }>>(), // Security questions for DSAR verification
-  createdAt: timestamp("created_at").defaultNow(),
-  updatedAt: timestamp("updated_at").defaultNow(),
-}, (table) => [
-  index("users_org_profile_id_idx").on(table.orgProfileId),
-]);
+export const users = pgTable(
+  "users",
+  {
+    id: varchar("id")
+      .primaryKey()
+      .default(sql`gen_random_uuid()`),
+    email: varchar("email").unique(),
+    firstName: varchar("first_name"),
+    lastName: varchar("last_name"),
+    profileImageUrl: varchar("profile_image_url"),
+    role: userRoleEnum("role").default("viewer"),
+    department: varchar("department"),
+    orgProfileId: varchar("org_profile_id"), // Links user to their organization
+    status: userStatusEnum("status").default("active"), // User access status
+    lastLoginAt: timestamp("last_login_at"), // Track last login time
+    invitedById: varchar("invited_by_id"), // User who invited this user
+    deactivatedAt: timestamp("deactivated_at"), // When access was removed
+    deactivatedById: varchar("deactivated_by_id"), // Who removed access
+    // DSAR Verification fields (DSR-SOP-001 compliance)
+    totpSecret: varchar("totp_secret"), // Encrypted TOTP secret for 2FA
+    totpEnabled: boolean("totp_enabled").default(false), // Whether TOTP is enabled
+    totpBackupCodes: json("totp_backup_codes").$type<string[]>(), // Backup codes for account recovery
+    securityQuestions:
+      json("security_questions").$type<Array<{ question: string; answerHash: string }>>(), // Security questions for DSAR verification
+    hasSeenGriotOnboarding: boolean("has_seen_griot_onboarding").default(false), // Tracking for the premium Griot introduction
+    mfaEnabled: boolean("mfa_enabled").default(false), // Compliance record for MFA enrollment
+    createdAt: timestamp("created_at").defaultNow(),
+    updatedAt: timestamp("updated_at").defaultNow(),
+  },
+  (table) => [
+    index("users_org_profile_id_idx")
+      .on(table.orgProfileId)
+      .where(sql`org_profile_id IS NOT NULL`),
+  ],
+);
 
-
-export const demoAccessLinks = pgTable("demo_access_links", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  token: varchar("token").notNull().unique(),
-  label: varchar("label").notNull(),
-  prospectName: varchar("prospect_name").notNull(),
-  prospectEmail: varchar("prospect_email"),
-  createdByUserId: varchar("created_by_user_id").notNull(),
-  orgProfileId: varchar("org_profile_id"),
-  demoOrgProfileId: varchar("demo_org_profile_id"),
-  scenario: varchar("scenario"),
-  expiresAt: timestamp("expires_at").notNull(),
-  revokedAt: timestamp("revoked_at"),
-  lastAccessedAt: timestamp("last_accessed_at"),
-  accessCount: integer("access_count").default(0),
-  isActive: boolean("is_active").default(true),
-  createdAt: timestamp("created_at").defaultNow(),
-  updatedAt: timestamp("updated_at").defaultNow(),
-}, (table) => [
-  index("demo_access_links_org_profile_id_idx").on(table.orgProfileId),
-]);
-
+export const demoAccessLinks = pgTable(
+  "demo_access_links",
+  {
+    id: varchar("id")
+      .primaryKey()
+      .default(sql`gen_random_uuid()`),
+    token: varchar("token").notNull().unique(),
+    label: varchar("label").notNull(),
+    prospectName: varchar("prospect_name").notNull(),
+    prospectEmail: varchar("prospect_email"),
+    createdByUserId: varchar("created_by_user_id").notNull(),
+    orgProfileId: varchar("org_profile_id"),
+    demoOrgProfileId: varchar("demo_org_profile_id"),
+    scenario: varchar("scenario"),
+    expiresAt: timestamp("expires_at").notNull(),
+    revokedAt: timestamp("revoked_at"),
+    lastAccessedAt: timestamp("last_accessed_at"),
+    accessCount: integer("access_count").default(0),
+    isActive: boolean("is_active").default(true),
+    createdAt: timestamp("created_at").defaultNow(),
+    updatedAt: timestamp("updated_at").defaultNow(),
+  },
+  (table) => [
+    index("demo_access_links_org_profile_id_idx")
+      .on(table.orgProfileId)
+      .where(sql`org_profile_id IS NOT NULL`),
+  ],
+);
 
 export const insertDemoAccessLinkSchema = createInsertSchema(demoAccessLinks).omit({
   id: true,
@@ -3077,83 +3489,85 @@ export type DemoAccessLink = typeof demoAccessLinks.$inferSelect;
 // User Preferences - Database persistence for user settings
 
 // User Preferences - Database persistence for user settings
-export const userPreferences = pgTable("user_preferences", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  userId: varchar("user_id").notNull().references(() => users.id),
-  theme: varchar("theme").default("system"), // "light", "dark", or "system"
-  completedTours: text("completed_tours").array().default([]),
-  recentCommands: jsonb("recent_commands").default([]),
-  missionControlPreferences: jsonb("mission_control_prefs").$type<{
-    favorites: string[];
-    pinnedFeatures: string[];
-    expandedDomains: string[];
-    recentSearches: string[];
-    recent: Array<{ id: string; timestamp: number }>;
-    welcomeBannerDismissed: boolean;
-    quickStartTasks: Record<string, Array<{ id: string; label: string; completed: boolean }>>;
-  }>().default(sql`'{}'::jsonb`),
-  onboardingComplete: boolean("onboarding_complete").default(false),
-  workflowOrchestrations: jsonb("workflow_orchestrations").$type<{
-    activeWorkflows: any[];
-    completedWorkflows: any[];
-  }>().default(sql`'{"activeWorkflows":[],"completedWorkflows":[]}'::jsonb`),
-  appStorageData: jsonb("app_storage_data").$type<Record<string, any>>().default(sql`'{}'::jsonb`),
-  createdAt: timestamp("created_at").defaultNow(),
-  updatedAt: timestamp("updated_at").defaultNow(),
-}, (table) => ({
-  userIdIdx: index("user_prefs_user_id_idx").on(table.userId),
-  uniqueUser: unique("unique_user_prefs").on(table.userId),
-}));
-
+export const userPreferences = pgTable(
+  "user_preferences",
+  {
+    id: varchar("id")
+      .primaryKey()
+      .default(sql`gen_random_uuid()`),
+    userId: varchar("user_id")
+      .notNull()
+      .references(() => users.id),
+    theme: varchar("theme").default("system"), // "light", "dark", or "system"
+    completedTours: text("completed_tours").array().default([]),
+    recentCommands: jsonb("recent_commands").default([]),
+    missionControlPreferences: jsonb("mission_control_prefs")
+      .$type<{
+        favorites: string[];
+        pinnedFeatures: string[];
+        expandedDomains: string[];
+        recentSearches: string[];
+        recent: Array<{ id: string; timestamp: number }>;
+        welcomeBannerDismissed: boolean;
+        quickStartTasks: Record<string, Array<{ id: string; label: string; completed: boolean }>>;
+      }>()
+      .default(sql`'{}'::jsonb`),
+    onboardingComplete: boolean("onboarding_complete").default(false),
+    workflowOrchestrations: jsonb("workflow_orchestrations")
+      .$type<{
+        activeWorkflows: any[];
+        completedWorkflows: any[];
+      }>()
+      .default(sql`'{"activeWorkflows":[],"completedWorkflows":[]}'::jsonb`),
+    appStorageData: jsonb("app_storage_data")
+      .$type<Record<string, any>>()
+      .default(sql`'{}'::jsonb`),
+    createdAt: timestamp("created_at").defaultNow(),
+    updatedAt: timestamp("updated_at").defaultNow(),
+  },
+  (table) => ({
+    userIdIdx: index("user_prefs_user_id_idx").on(table.userId),
+    uniqueUser: unique("unique_user_prefs").on(table.userId),
+  }),
+);
 
 export type UserPreferences = typeof userPreferences.$inferSelect;
 export type InsertUserPreferences = typeof userPreferences.$inferInsert;
-export const insertUserPreferencesSchema = createInsertSchema(userPreferences).omit({ id: true, createdAt: true, updatedAt: true });
-
-// AWS Marketplace Subscriptions - Track customers who subscribed via AWS Marketplace
-
-// AWS Marketplace Subscriptions - Track customers who subscribed via AWS Marketplace
-export const marketplaceSubscriptions = pgTable("marketplace_subscriptions", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  userId: varchar("user_id").notNull().references(() => users.id),
-  awsCustomerIdentifier: varchar("aws_customer_identifier").notNull().unique(), // AWS Marketplace customer ID
-  awsAccountId: varchar("aws_account_id").notNull(), // AWS account ID of customer
-  productCode: varchar("product_code").notNull(), // AWS Marketplace product code
-  subscriptionStatus: varchar("subscription_status").notNull().default("active"), // active, inactive, cancelled
-  subscribedAt: timestamp("subscribed_at").notNull().defaultNow(),
-  unsubscribedAt: timestamp("unsubscribed_at"),
-  createdAt: timestamp("created_at").defaultNow(),
-  updatedAt: timestamp("updated_at").defaultNow(),
-}, (table) => ({
-  userIdIdx: index("marketplace_subs_user_id_idx").on(table.userId),
-  awsCustomerIdx: index("marketplace_subs_aws_customer_idx").on(table.awsCustomerIdentifier),
-}));
-
-
-export type MarketplaceSubscription = typeof marketplaceSubscriptions.$inferSelect;
-export type InsertMarketplaceSubscription = typeof marketplaceSubscriptions.$inferInsert;
+export const insertUserPreferencesSchema = createInsertSchema(userPreferences).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
 
 // Email Nurture Subscriptions - Track lead magnet downloads and nurture sequence progress
 
 // Email Nurture Subscriptions - Track lead magnet downloads and nurture sequence progress
-export const emailNurtureSubscriptions = pgTable("email_nurture_subscriptions", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  email: varchar("email").notNull(),
-  firstName: varchar("first_name"),
-  company: varchar("company"),
-  leadMagnet: varchar("lead_magnet").notNull(), // 'gdpr-checklist', 'crypto-shredding', 'mica-tool', 'soc2-prep'
-  currentSequenceNumber: integer("current_sequence_number").notNull().default(0), // 0-7 (0 = not started, 7 = completed)
-  subscribedAt: timestamp("subscribed_at").notNull().defaultNow(),
-  lastEmailSentAt: timestamp("last_email_sent_at"),
-  unsubscribedAt: timestamp("unsubscribed_at"),
-  completedAt: timestamp("completed_at"),
-  createdAt: timestamp("created_at").defaultNow(),
-  updatedAt: timestamp("updated_at").defaultNow(),
-}, (table) => ({
-  emailLeadMagnetIdx: index("email_nurture_email_lead_magnet_idx").on(table.email, table.leadMagnet),
-  uniqueEmailLeadMagnet: unique("unique_email_lead_magnet").on(table.email, table.leadMagnet),
-}));
-
+export const emailNurtureSubscriptions = pgTable(
+  "email_nurture_subscriptions",
+  {
+    id: varchar("id")
+      .primaryKey()
+      .default(sql`gen_random_uuid()`),
+    email: varchar("email").notNull(),
+    firstName: varchar("first_name"),
+    company: varchar("company"),
+    leadMagnet: varchar("lead_magnet").notNull(), // 'gdpr-checklist', 'crypto-shredding', 'mica-tool', 'soc2-prep'
+    currentSequenceNumber: integer("current_sequence_number").notNull().default(0), // 0-7 (0 = not started, 7 = completed)
+    subscribedAt: timestamp("subscribed_at").notNull().defaultNow(),
+    lastEmailSentAt: timestamp("last_email_sent_at"),
+    unsubscribedAt: timestamp("unsubscribed_at"),
+    completedAt: timestamp("completed_at"),
+    createdAt: timestamp("created_at").defaultNow(),
+    updatedAt: timestamp("updated_at").defaultNow(),
+  },
+  (table) => ({
+    emailLeadMagnetIdx: index("email_nurture_email_lead_magnet_idx").on(
+      table.email,
+      table.leadMagnet,
+    ),
+    uniqueEmailLeadMagnet: unique("unique_email_lead_magnet").on(table.email, table.leadMagnet),
+  }),
+);
 
 export type EmailNurtureSubscription = typeof emailNurtureSubscriptions.$inferSelect;
 export type InsertEmailNurtureSubscription = typeof emailNurtureSubscriptions.$inferInsert;
@@ -3164,7 +3578,9 @@ export type InsertEmailNurtureSubscription = typeof emailNurtureSubscriptions.$i
 // Platform Staff - Halogate Admin Portal IAM
 // Manages access for internal Halogate team members (separate from customer users)
 export const platformStaff = pgTable("platform_staff", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  id: varchar("id")
+    .primaryKey()
+    .default(sql`gen_random_uuid()`),
   email: varchar("email").notNull().unique(),
   firstName: varchar("first_name").notNull(),
   lastName: varchar("last_name").notNull(),
@@ -3175,6 +3591,32 @@ export const platformStaff = pgTable("platform_staff", {
   createdById: varchar("created_by_id"), // Staff member who created this account
 });
 
+export const platformStaffAuditLog = pgTable("platform_staff_audit_log", {
+  id: varchar("id")
+    .primaryKey()
+    .default(sql`gen_random_uuid()`),
+  targetStaffId: varchar("target_staff_id")
+    .notNull()
+    .references(() => platformStaff.id, { onDelete: "cascade" }),
+  performedById: varchar("performed_by_id").notNull(),
+  performedByEmail: varchar("performed_by_email").notNull(),
+  action: varchar("action").notNull(), // "role_changed" | "activated" | "deactivated" | "created"
+  previousValue: varchar("previous_value"),
+  newValue: varchar("new_value"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export type PlatformStaffAuditLog = typeof platformStaffAuditLog.$inferSelect;
+export type InsertPlatformStaffAuditLog = typeof platformStaffAuditLog.$inferInsert;
+
+export const governanceState = pgTable("governance_state", {
+  id: serial("id").primaryKey(),
+  isSealed: boolean("is_sealed").notNull().default(false),
+  rootHash: text("root_hash"),
+  epoch: text("epoch").notNull(),
+  sealedAt: timestamp("sealed_at"),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
 
 export const insertPlatformStaffSchema = createInsertSchema(platformStaff).omit({
   id: true,
@@ -3182,25 +3624,39 @@ export const insertPlatformStaffSchema = createInsertSchema(platformStaff).omit(
   lastLoginAt: true,
 });
 
-
 export type InsertPlatformStaff = z.infer<typeof insertPlatformStaffSchema>;
 export type PlatformStaff = typeof platformStaff.$inferSelect;
 export type PlatformStaffRole =
-  | "owner" | "operator" | "readonly"
-  | "operations_lead" | "support_agent"
-  | "partner_manager" | "partner_coordinator"
-  | "compliance_admin" | "compliance_analyst"
-  | "privacy_officer" | "privacy_analyst"
-  | "infosec" | "security_analyst"
-  | "engineering" | "engineering_support"
-  | "finance" | "finance_analyst"
-  | "hr_manager" | "hr_coordinator"
+  | "owner"
+  | "operator"
+  | "readonly"
+  | "operations_lead"
+  | "support_agent"
+  | "partner_manager"
+  | "partner_coordinator"
+  | "compliance_admin"
+  | "compliance_analyst"
+  | "privacy_officer"
+  | "privacy_analyst"
+  | "infosec"
+  | "security_analyst"
+  | "engineering"
+  | "engineering_support"
+  | "finance"
+  | "finance_analyst"
+  | "hr_manager"
+  | "hr_coordinator"
   | "auditor"
-  | "blockchain_lead" | "blockchain_support"
-  | "advisory_compliance_lead" | "advisory_compliance_support"
-  | "advisory_legal_lead" | "advisory_legal_support"
-  | "advisory_security_lead" | "advisory_security_support"
-  | "advisory_board_lead" | "advisory_board_support";
+  | "blockchain_lead"
+  | "blockchain_support"
+  | "advisory_compliance_lead"
+  | "advisory_compliance_support"
+  | "advisory_legal_lead"
+  | "advisory_legal_support"
+  | "advisory_security_lead"
+  | "advisory_security_support"
+  | "advisory_board_lead"
+  | "advisory_board_support";
 
 // ---------------------------------------------------------------------------
 // Platform Permission Sections
@@ -3214,32 +3670,124 @@ export type PlatformStaffRole =
 // Routes and UI elements are gated by these sections.
 // ---------------------------------------------------------------------------
 export const PLATFORM_PERMISSION_SECTIONS = {
-  operations_clients: { id: "operations.clients", label: "Client Management", description: "Organizations, onboarding, health dashboard, bulk operations" },
-  operations_support: { id: "operations.support", label: "Helpdesk & Support", description: "Support tickets, escalations, client communications" },
-  operations_health: { id: "operations.health", label: "Customer Health", description: "Customer health dashboard, tenant monitoring" },
-  partners_manage: { id: "partners.manage", label: "Partner Management", description: "Partner applications, partner directory, reseller management" },
-  partners_commissions: { id: "partners.commissions", label: "Commissions & Analytics", description: "Commission tracking, partner analytics, partner performance" },
-  compliance_frameworks: { id: "compliance.frameworks", label: "Frameworks & Controls", description: "Framework management, controls library, RCSA, SoA, policies" },
-  compliance_evidence: { id: "compliance.evidence", label: "Evidence & Questionnaires", description: "Evidence collection, questionnaires, control testing" },
-  compliance_audit: { id: "compliance.audit", label: "Audit & Governance", description: "Audit findings, audit log, audit packages, governance sign-off, pre-flight checks, mandatory rules" },
-  privacy_oversight: { id: "privacy.oversight", label: "Privacy Oversight", description: "DSAR oversight, DPIAs, breach notifications, data transfers, legal documents" },
-  privacy_operations: { id: "privacy.operations", label: "Privacy Operations", description: "DSAR execution, data inventory, consent management, evidence collection" },
-  security_kms: { id: "security.kms", label: "Key Management (KMS)", description: "Encryption key management, key rotation, custody oversight" },
-  security_iam: { id: "security.iam", label: "IAM & Access Control", description: "Access reviews, auth analytics, sanctions screening, security questionnaires" },
-  engineering_infra: { id: "engineering.infra", label: "Infrastructure", description: "Infrastructure monitoring, tenant health, throttle dashboard, chain evidence, bulk operations" },
-  engineering_monitoring: { id: "engineering.monitoring", label: "Monitoring", description: "Cache monitoring, AI monitoring, portal analytics" },
-  finance_billing: { id: "finance.billing", label: "Billing & Invoicing", description: "Billing dashboard, invoice management" },
-  finance_reporting: { id: "finance.reporting", label: "Financial Reporting", description: "Billing reports, commission reports (read-only)" },
-  hr_staff: { id: "hr.staff", label: "Staff Management", description: "Staff provisioning, access reviews, background checks" },
-  hr_training: { id: "hr.training", label: "Training & Onboarding", description: "Training administration, onboarding documentation" },
-  blockchain_operations: { id: "blockchain.operations", label: "Blockchain Operations", description: "On-chain anchoring, wallet management, smart contract oversight, network configuration" },
-  blockchain_monitoring: { id: "blockchain.monitoring", label: "Blockchain Monitoring", description: "Chain evidence monitoring, anchoring status, transaction verification, explorer views" },
-  platform_settings: { id: "platform.settings", label: "Platform Settings", description: "System configuration, platform settings, change management" },
-  platform_content: { id: "platform.content", label: "Content & Templates", description: "Template studio, template library, diagrams, API docs, ops manual" },
+  operations_clients: {
+    id: "operations.clients",
+    label: "Client Management",
+    description: "Organizations, onboarding, health dashboard, bulk operations",
+  },
+  operations_support: {
+    id: "operations.support",
+    label: "Helpdesk & Support",
+    description: "Support tickets, escalations, client communications",
+  },
+  operations_health: {
+    id: "operations.health",
+    label: "Customer Health",
+    description: "Customer health dashboard, tenant monitoring",
+  },
+  partners_manage: {
+    id: "partners.manage",
+    label: "Partner Management",
+    description: "Partner applications, partner directory, reseller management",
+  },
+  partners_commissions: {
+    id: "partners.commissions",
+    label: "Commissions & Analytics",
+    description: "Commission tracking, partner analytics, partner performance",
+  },
+  compliance_frameworks: {
+    id: "compliance.frameworks",
+    label: "Frameworks & Controls",
+    description: "Framework management, controls library, RCSA, SoA, policies",
+  },
+  compliance_evidence: {
+    id: "compliance.evidence",
+    label: "Evidence & Questionnaires",
+    description: "Evidence collection, questionnaires, control testing",
+  },
+  compliance_audit: {
+    id: "compliance.audit",
+    label: "Audit & Governance",
+    description:
+      "Audit findings, audit log, audit packages, governance sign-off, pre-flight checks, mandatory rules",
+  },
+  privacy_oversight: {
+    id: "privacy.oversight",
+    label: "Privacy Oversight",
+    description: "DSAR oversight, DPIAs, breach notifications, data transfers, legal documents",
+  },
+  privacy_operations: {
+    id: "privacy.operations",
+    label: "Privacy Operations",
+    description: "DSAR execution, data inventory, consent management, evidence collection",
+  },
+  security_kms: {
+    id: "security.kms",
+    label: "Key Management (KMS)",
+    description: "Encryption key management, key rotation, custody oversight",
+  },
+  security_iam: {
+    id: "security.iam",
+    label: "IAM & Access Control",
+    description: "Access reviews, auth analytics, sanctions screening, security questionnaires",
+  },
+  engineering_infra: {
+    id: "engineering.infra",
+    label: "Infrastructure",
+    description:
+      "Infrastructure monitoring, tenant health, throttle dashboard, chain evidence, bulk operations",
+  },
+  engineering_monitoring: {
+    id: "engineering.monitoring",
+    label: "Monitoring",
+    description: "Cache monitoring, AI monitoring, portal analytics",
+  },
+  finance_billing: {
+    id: "finance.billing",
+    label: "Billing & Invoicing",
+    description: "Billing dashboard, invoice management",
+  },
+  finance_reporting: {
+    id: "finance.reporting",
+    label: "Financial Reporting",
+    description: "Billing reports, commission reports (read-only)",
+  },
+  hr_staff: {
+    id: "hr.staff",
+    label: "Staff Management",
+    description: "Staff provisioning, access reviews, background checks",
+  },
+  hr_training: {
+    id: "hr.training",
+    label: "Training & Onboarding",
+    description: "Training administration, onboarding documentation",
+  },
+  blockchain_operations: {
+    id: "blockchain.operations",
+    label: "Blockchain Operations",
+    description:
+      "On-chain anchoring, wallet management, smart contract oversight, network configuration",
+  },
+  blockchain_monitoring: {
+    id: "blockchain.monitoring",
+    label: "Blockchain Monitoring",
+    description:
+      "Chain evidence monitoring, anchoring status, transaction verification, explorer views",
+  },
+  platform_settings: {
+    id: "platform.settings",
+    label: "Platform Settings",
+    description: "System configuration, platform settings, change management",
+  },
+  platform_content: {
+    id: "platform.content",
+    label: "Content & Templates",
+    description: "Template studio, template library, diagrams, API docs, ops manual",
+  },
 } as const;
 
-
-export type PlatformPermissionSection = typeof PLATFORM_PERMISSION_SECTIONS[keyof typeof PLATFORM_PERMISSION_SECTIONS]["id"];
+export type PlatformPermissionSection =
+  (typeof PLATFORM_PERMISSION_SECTIONS)[keyof typeof PLATFORM_PERMISSION_SECTIONS]["id"];
 
 // ---------------------------------------------------------------------------
 // Platform Staff Role Definitions
@@ -3263,235 +3811,419 @@ export interface PlatformRoleDefinition {
   sections: { sectionId: PlatformPermissionSection; access: "full" | "read" }[];
 }
 
-
 export const PLATFORM_ROLE_DEFINITIONS: Record<PlatformStaffRole, PlatformRoleDefinition> = {
   // ── Owner ────────────────────────────────────────────────────────────
   owner: {
-    id: "owner", label: "Owner", description: "Full platform access - primary account holder (CEO/Founder)",
-    domain: "Executive", reportsTo: null, isAdvisory: false, isDeprecated: false,
-    sections: Object.values(PLATFORM_PERMISSION_SECTIONS).map(s => ({ sectionId: s.id, access: "full" as const })),
+    id: "owner",
+    label: "Owner",
+    description: "Full platform access - primary account holder (CEO/Founder)",
+    domain: "Executive",
+    reportsTo: null,
+    isAdvisory: false,
+    isDeprecated: false,
+    sections: Object.values(PLATFORM_PERMISSION_SECTIONS).map((s) => ({
+      sectionId: s.id,
+      access: "full" as const,
+    })),
   },
   // ── Legacy (deprecated, mapped at runtime) ───────────────────────────
   operator: {
-    id: "operator", label: "Operator (Legacy)", description: "DEPRECATED - mapped to Operations Lead permissions at runtime",
-    domain: "Legacy", reportsTo: "owner", isAdvisory: false, isDeprecated: true,
+    id: "operator",
+    label: "Operator (Legacy)",
+    description: "DEPRECATED - mapped to Operations Lead permissions at runtime",
+    domain: "Legacy",
+    reportsTo: "owner",
+    isAdvisory: false,
+    isDeprecated: true,
     sections: [
-      { sectionId: "operations.clients", access: "full" }, { sectionId: "operations.support", access: "full" },
-      { sectionId: "operations.health", access: "read" }, { sectionId: "partners.manage", access: "full" },
-      { sectionId: "partners.commissions", access: "read" }, { sectionId: "finance.billing", access: "read" },
+      { sectionId: "operations.clients", access: "full" },
+      { sectionId: "operations.support", access: "full" },
+      { sectionId: "operations.health", access: "read" },
+      { sectionId: "partners.manage", access: "full" },
+      { sectionId: "partners.commissions", access: "read" },
+      { sectionId: "finance.billing", access: "read" },
     ],
   },
   readonly: {
-    id: "readonly", label: "Readonly (Legacy)", description: "DEPRECATED - mapped to Auditor permissions at runtime",
-    domain: "Legacy", reportsTo: null, isAdvisory: false, isDeprecated: true,
-    sections: Object.values(PLATFORM_PERMISSION_SECTIONS).map(s => ({ sectionId: s.id, access: "read" as const })),
+    id: "readonly",
+    label: "Readonly (Legacy)",
+    description: "DEPRECATED - mapped to Auditor permissions at runtime",
+    domain: "Legacy",
+    reportsTo: null,
+    isAdvisory: false,
+    isDeprecated: true,
+    sections: Object.values(PLATFORM_PERMISSION_SECTIONS).map((s) => ({
+      sectionId: s.id,
+      access: "read" as const,
+    })),
   },
   // ── Client Operations ────────────────────────────────────────────────
   operations_lead: {
-    id: "operations_lead", label: "Operations Lead", description: "Client management, onboarding, escalations, health dashboard",
-    domain: "Client Operations", reportsTo: "owner", isAdvisory: false, isDeprecated: false,
+    id: "operations_lead",
+    label: "Operations Lead",
+    description: "Client management, onboarding, escalations, health dashboard",
+    domain: "Client Operations",
+    reportsTo: "owner",
+    isAdvisory: false,
+    isDeprecated: false,
     sections: [
-      { sectionId: "operations.clients", access: "full" }, { sectionId: "operations.support", access: "full" },
-      { sectionId: "operations.health", access: "full" }, { sectionId: "platform.content", access: "read" },
+      { sectionId: "operations.clients", access: "full" },
+      { sectionId: "operations.support", access: "full" },
+      { sectionId: "operations.health", access: "full" },
+      { sectionId: "platform.content", access: "read" },
     ],
   },
   support_agent: {
-    id: "support_agent", label: "Support Agent", description: "Helpdesk, client communications (reports to Operations Lead)",
-    domain: "Client Operations", reportsTo: "operations_lead", isAdvisory: false, isDeprecated: false,
+    id: "support_agent",
+    label: "Support Agent",
+    description: "Helpdesk, client communications (reports to Operations Lead)",
+    domain: "Client Operations",
+    reportsTo: "operations_lead",
+    isAdvisory: false,
+    isDeprecated: false,
     sections: [
-      { sectionId: "operations.support", access: "full" }, { sectionId: "operations.health", access: "read" },
+      { sectionId: "operations.support", access: "full" },
+      { sectionId: "operations.health", access: "read" },
     ],
   },
   // ── Partners & Channel ───────────────────────────────────────────────
   partner_manager: {
-    id: "partner_manager", label: "Partner Manager", description: "Partners, resellers, commissions, partner analytics",
-    domain: "Partners & Channel", reportsTo: "owner", isAdvisory: false, isDeprecated: false,
+    id: "partner_manager",
+    label: "Partner Manager",
+    description: "Partners, resellers, commissions, partner analytics",
+    domain: "Partners & Channel",
+    reportsTo: "owner",
+    isAdvisory: false,
+    isDeprecated: false,
     sections: [
-      { sectionId: "partners.manage", access: "full" }, { sectionId: "partners.commissions", access: "full" },
+      { sectionId: "partners.manage", access: "full" },
+      { sectionId: "partners.commissions", access: "full" },
     ],
   },
   partner_coordinator: {
-    id: "partner_coordinator", label: "Partner Coordinator", description: "Partner applications, analytics - no commission edits (reports to Partner Manager)",
-    domain: "Partners & Channel", reportsTo: "partner_manager", isAdvisory: false, isDeprecated: false,
+    id: "partner_coordinator",
+    label: "Partner Coordinator",
+    description:
+      "Partner applications, analytics - no commission edits (reports to Partner Manager)",
+    domain: "Partners & Channel",
+    reportsTo: "partner_manager",
+    isAdvisory: false,
+    isDeprecated: false,
     sections: [
-      { sectionId: "partners.manage", access: "full" }, { sectionId: "partners.commissions", access: "read" },
+      { sectionId: "partners.manage", access: "full" },
+      { sectionId: "partners.commissions", access: "read" },
     ],
   },
   // ── Compliance ───────────────────────────────────────────────────────
   compliance_admin: {
-    id: "compliance_admin", label: "Compliance Admin", description: "Frameworks, controls, RCSA, SoA, policies, audit governance",
-    domain: "Compliance", reportsTo: "owner", isAdvisory: false, isDeprecated: false,
+    id: "compliance_admin",
+    label: "Compliance Admin",
+    description: "Frameworks, controls, RCSA, SoA, policies, audit governance",
+    domain: "Compliance",
+    reportsTo: "owner",
+    isAdvisory: false,
+    isDeprecated: false,
     sections: [
-      { sectionId: "compliance.frameworks", access: "full" }, { sectionId: "compliance.evidence", access: "full" },
-      { sectionId: "compliance.audit", access: "full" }, { sectionId: "platform.content", access: "read" },
+      { sectionId: "compliance.frameworks", access: "full" },
+      { sectionId: "compliance.evidence", access: "full" },
+      { sectionId: "compliance.audit", access: "full" },
+      { sectionId: "platform.content", access: "read" },
     ],
   },
   compliance_analyst: {
-    id: "compliance_analyst", label: "Compliance Analyst", description: "Evidence collection, questionnaires, control testing (reports to Compliance Admin)",
-    domain: "Compliance", reportsTo: "compliance_admin", isAdvisory: false, isDeprecated: false,
+    id: "compliance_analyst",
+    label: "Compliance Analyst",
+    description:
+      "Evidence collection, questionnaires, control testing (reports to Compliance Admin)",
+    domain: "Compliance",
+    reportsTo: "compliance_admin",
+    isAdvisory: false,
+    isDeprecated: false,
     sections: [
-      { sectionId: "compliance.frameworks", access: "read" }, { sectionId: "compliance.evidence", access: "full" },
+      { sectionId: "compliance.frameworks", access: "read" },
+      { sectionId: "compliance.evidence", access: "full" },
       { sectionId: "compliance.audit", access: "read" },
     ],
   },
   // ── Privacy ──────────────────────────────────────────────────────────
   privacy_officer: {
-    id: "privacy_officer", label: "Privacy Officer", description: "DSAR oversight, DPIAs, breach notifications, data transfers, legal docs",
-    domain: "Privacy", reportsTo: "owner", isAdvisory: false, isDeprecated: false,
+    id: "privacy_officer",
+    label: "Privacy Officer",
+    description: "DSAR oversight, DPIAs, breach notifications, data transfers, legal docs",
+    domain: "Privacy",
+    reportsTo: "owner",
+    isAdvisory: false,
+    isDeprecated: false,
     sections: [
-      { sectionId: "privacy.oversight", access: "full" }, { sectionId: "privacy.operations", access: "full" },
+      { sectionId: "privacy.oversight", access: "full" },
+      { sectionId: "privacy.operations", access: "full" },
     ],
   },
   privacy_analyst: {
-    id: "privacy_analyst", label: "Privacy Analyst", description: "DSAR execution, data inventory, consent, evidence (reports to Privacy Officer)",
-    domain: "Privacy", reportsTo: "privacy_officer", isAdvisory: false, isDeprecated: false,
+    id: "privacy_analyst",
+    label: "Privacy Analyst",
+    description: "DSAR execution, data inventory, consent, evidence (reports to Privacy Officer)",
+    domain: "Privacy",
+    reportsTo: "privacy_officer",
+    isAdvisory: false,
+    isDeprecated: false,
     sections: [
-      { sectionId: "privacy.oversight", access: "read" }, { sectionId: "privacy.operations", access: "full" },
+      { sectionId: "privacy.oversight", access: "read" },
+      { sectionId: "privacy.operations", access: "full" },
     ],
   },
   // ── Information Security ─────────────────────────────────────────────
   infosec: {
-    id: "infosec", label: "Information Security", description: "KMS, IAM, access reviews, sanctions, auth analytics, custody oversight",
-    domain: "Information Security", reportsTo: "owner", isAdvisory: false, isDeprecated: false,
+    id: "infosec",
+    label: "Information Security",
+    description: "KMS, IAM, access reviews, sanctions, auth analytics, custody oversight",
+    domain: "Information Security",
+    reportsTo: "owner",
+    isAdvisory: false,
+    isDeprecated: false,
     sections: [
-      { sectionId: "security.kms", access: "full" }, { sectionId: "security.iam", access: "full" },
-    ],
-  },
-  security_analyst: {
-    id: "security_analyst", label: "Security Analyst", description: "Access reviews, auth analytics, security questionnaires - no KMS (reports to Information Security)",
-    domain: "Information Security", reportsTo: "infosec", isAdvisory: false, isDeprecated: false,
-    sections: [
+      { sectionId: "security.kms", access: "full" },
       { sectionId: "security.iam", access: "full" },
     ],
   },
+  security_analyst: {
+    id: "security_analyst",
+    label: "Security Analyst",
+    description:
+      "Access reviews, auth analytics, security questionnaires - no KMS (reports to Information Security)",
+    domain: "Information Security",
+    reportsTo: "infosec",
+    isAdvisory: false,
+    isDeprecated: false,
+    sections: [{ sectionId: "security.iam", access: "full" }],
+  },
   // ── Engineering ──────────────────────────────────────────────────────
   engineering: {
-    id: "engineering", label: "Engineering", description: "Infrastructure, cache, AI monitoring, tenant health, throttle, chain evidence",
-    domain: "Engineering", reportsTo: "owner", isAdvisory: false, isDeprecated: false,
+    id: "engineering",
+    label: "Engineering",
+    description: "Infrastructure, cache, AI monitoring, tenant health, throttle, chain evidence",
+    domain: "Engineering",
+    reportsTo: "owner",
+    isAdvisory: false,
+    isDeprecated: false,
     sections: [
-      { sectionId: "engineering.infra", access: "full" }, { sectionId: "engineering.monitoring", access: "full" },
+      { sectionId: "engineering.infra", access: "full" },
+      { sectionId: "engineering.monitoring", access: "full" },
     ],
   },
   engineering_support: {
-    id: "engineering_support", label: "Engineering Support", description: "Monitoring dashboards, cache view - no throttle/bulk ops (reports to Engineering)",
-    domain: "Engineering", reportsTo: "engineering", isAdvisory: false, isDeprecated: false,
+    id: "engineering_support",
+    label: "Engineering Support",
+    description:
+      "Monitoring dashboards, cache view - no throttle/bulk ops (reports to Engineering)",
+    domain: "Engineering",
+    reportsTo: "engineering",
+    isAdvisory: false,
+    isDeprecated: false,
     sections: [
-      { sectionId: "engineering.monitoring", access: "full" }, { sectionId: "engineering.infra", access: "read" },
+      { sectionId: "engineering.monitoring", access: "full" },
+      { sectionId: "engineering.infra", access: "read" },
     ],
   },
   // ── Finance ──────────────────────────────────────────────────────────
   finance: {
-    id: "finance", label: "Finance", description: "Billing dashboard, commissions, invoice management",
-    domain: "Finance", reportsTo: "owner", isAdvisory: false, isDeprecated: false,
+    id: "finance",
+    label: "Finance",
+    description: "Billing dashboard, commissions, invoice management",
+    domain: "Finance",
+    reportsTo: "owner",
+    isAdvisory: false,
+    isDeprecated: false,
     sections: [
-      { sectionId: "finance.billing", access: "full" }, { sectionId: "finance.reporting", access: "full" },
+      { sectionId: "finance.billing", access: "full" },
+      { sectionId: "finance.reporting", access: "full" },
     ],
   },
   finance_analyst: {
-    id: "finance_analyst", label: "Finance Analyst", description: "Billing view, reports - no modifications (reports to Finance)",
-    domain: "Finance", reportsTo: "finance", isAdvisory: false, isDeprecated: false,
+    id: "finance_analyst",
+    label: "Finance Analyst",
+    description: "Billing view, reports - no modifications (reports to Finance)",
+    domain: "Finance",
+    reportsTo: "finance",
+    isAdvisory: false,
+    isDeprecated: false,
     sections: [
-      { sectionId: "finance.billing", access: "read" }, { sectionId: "finance.reporting", access: "read" },
+      { sectionId: "finance.billing", access: "read" },
+      { sectionId: "finance.reporting", access: "read" },
     ],
   },
   // ── HR ───────────────────────────────────────────────────────────────
   hr_manager: {
-    id: "hr_manager", label: "HR Manager", description: "Staff management, access reviews, training, background checks",
-    domain: "Human Resources", reportsTo: "owner", isAdvisory: false, isDeprecated: false,
+    id: "hr_manager",
+    label: "HR Manager",
+    description: "Staff management, access reviews, training, background checks",
+    domain: "Human Resources",
+    reportsTo: "owner",
+    isAdvisory: false,
+    isDeprecated: false,
     sections: [
-      { sectionId: "hr.staff", access: "full" }, { sectionId: "hr.training", access: "full" },
-    ],
-  },
-  hr_coordinator: {
-    id: "hr_coordinator", label: "HR Coordinator", description: "Training admin, onboarding docs - no staff provisioning (reports to HR Manager)",
-    domain: "Human Resources", reportsTo: "hr_manager", isAdvisory: false, isDeprecated: false,
-    sections: [
+      { sectionId: "hr.staff", access: "full" },
       { sectionId: "hr.training", access: "full" },
     ],
   },
+  hr_coordinator: {
+    id: "hr_coordinator",
+    label: "HR Coordinator",
+    description: "Training admin, onboarding docs - no staff provisioning (reports to HR Manager)",
+    domain: "Human Resources",
+    reportsTo: "hr_manager",
+    isAdvisory: false,
+    isDeprecated: false,
+    sections: [{ sectionId: "hr.training", access: "full" }],
+  },
   // ── Audit ────────────────────────────────────────────────────────────
   auditor: {
-    id: "auditor", label: "Auditor", description: "Read-only across all sections for formal assessment (independent)",
-    domain: "Audit", reportsTo: null, isAdvisory: false, isDeprecated: false,
-    sections: Object.values(PLATFORM_PERMISSION_SECTIONS).map(s => ({ sectionId: s.id, access: "read" as const })),
+    id: "auditor",
+    label: "Auditor",
+    description: "Read-only across all sections for formal assessment (independent)",
+    domain: "Audit",
+    reportsTo: null,
+    isAdvisory: false,
+    isDeprecated: false,
+    sections: Object.values(PLATFORM_PERMISSION_SECTIONS).map((s) => ({
+      sectionId: s.id,
+      access: "read" as const,
+    })),
   },
   // ── Blockchain ───────────────────────────────────────────────────────
   blockchain_lead: {
-    id: "blockchain_lead", label: "Blockchain Lead", description: "On-chain anchoring, wallet management, smart contract oversight, network configuration, chain evidence",
-    domain: "Blockchain", reportsTo: "owner", isAdvisory: false, isDeprecated: false,
+    id: "blockchain_lead",
+    label: "Blockchain Lead",
+    description:
+      "On-chain anchoring, wallet management, smart contract oversight, network configuration, chain evidence",
+    domain: "Blockchain",
+    reportsTo: "owner",
+    isAdvisory: false,
+    isDeprecated: false,
     sections: [
-      { sectionId: "blockchain.operations", access: "full" }, { sectionId: "blockchain.monitoring", access: "full" },
+      { sectionId: "blockchain.operations", access: "full" },
+      { sectionId: "blockchain.monitoring", access: "full" },
     ],
   },
   blockchain_support: {
-    id: "blockchain_support", label: "Blockchain Support", description: "Chain evidence monitoring, anchoring status, transaction verification (reports to Blockchain Lead)",
-    domain: "Blockchain", reportsTo: "blockchain_lead", isAdvisory: false, isDeprecated: false,
+    id: "blockchain_support",
+    label: "Blockchain Support",
+    description:
+      "Chain evidence monitoring, anchoring status, transaction verification (reports to Blockchain Lead)",
+    domain: "Blockchain",
+    reportsTo: "blockchain_lead",
+    isAdvisory: false,
+    isDeprecated: false,
     sections: [
-      { sectionId: "blockchain.operations", access: "read" }, { sectionId: "blockchain.monitoring", access: "full" },
+      { sectionId: "blockchain.operations", access: "read" },
+      { sectionId: "blockchain.monitoring", access: "full" },
     ],
   },
   // ── Advisory - Compliance ────────────────────────────────────────────
   advisory_compliance_lead: {
-    id: "advisory_compliance_lead", label: "Compliance Advisor (Lead)", description: "Senior compliance advisor - frameworks, controls, SoA, policies, audit findings",
-    domain: "Advisory - Compliance", reportsTo: null, isAdvisory: true, isDeprecated: false,
+    id: "advisory_compliance_lead",
+    label: "Compliance Advisor (Lead)",
+    description: "Senior compliance advisor - frameworks, controls, SoA, policies, audit findings",
+    domain: "Advisory - Compliance",
+    reportsTo: null,
+    isAdvisory: true,
+    isDeprecated: false,
     sections: [
-      { sectionId: "compliance.frameworks", access: "read" }, { sectionId: "compliance.evidence", access: "read" },
+      { sectionId: "compliance.frameworks", access: "read" },
+      { sectionId: "compliance.evidence", access: "read" },
       { sectionId: "compliance.audit", access: "read" },
     ],
   },
   advisory_compliance_support: {
-    id: "advisory_compliance_support", label: "Compliance Advisor (Support)", description: "Junior compliance advisor - frameworks, controls, questionnaires",
-    domain: "Advisory - Compliance", reportsTo: "advisory_compliance_lead", isAdvisory: true, isDeprecated: false,
+    id: "advisory_compliance_support",
+    label: "Compliance Advisor (Support)",
+    description: "Junior compliance advisor - frameworks, controls, questionnaires",
+    domain: "Advisory - Compliance",
+    reportsTo: "advisory_compliance_lead",
+    isAdvisory: true,
+    isDeprecated: false,
     sections: [
-      { sectionId: "compliance.frameworks", access: "read" }, { sectionId: "compliance.evidence", access: "read" },
+      { sectionId: "compliance.frameworks", access: "read" },
+      { sectionId: "compliance.evidence", access: "read" },
     ],
   },
   // ── Advisory - Legal ─────────────────────────────────────────────────
   advisory_legal_lead: {
-    id: "advisory_legal_lead", label: "Legal Advisor (Lead)", description: "Senior legal advisor - privacy operations, DSAR status, breach logs, data transfers, legal docs",
-    domain: "Advisory - Legal", reportsTo: null, isAdvisory: true, isDeprecated: false,
+    id: "advisory_legal_lead",
+    label: "Legal Advisor (Lead)",
+    description:
+      "Senior legal advisor - privacy operations, DSAR status, breach logs, data transfers, legal docs",
+    domain: "Advisory - Legal",
+    reportsTo: null,
+    isAdvisory: true,
+    isDeprecated: false,
     sections: [
-      { sectionId: "privacy.oversight", access: "read" }, { sectionId: "privacy.operations", access: "read" },
+      { sectionId: "privacy.oversight", access: "read" },
+      { sectionId: "privacy.operations", access: "read" },
     ],
   },
   advisory_legal_support: {
-    id: "advisory_legal_support", label: "Legal Advisor (Support)", description: "Junior legal advisor - privacy status, legal docs review",
-    domain: "Advisory - Legal", reportsTo: "advisory_legal_lead", isAdvisory: true, isDeprecated: false,
-    sections: [
-      { sectionId: "privacy.oversight", access: "read" },
-    ],
+    id: "advisory_legal_support",
+    label: "Legal Advisor (Support)",
+    description: "Junior legal advisor - privacy status, legal docs review",
+    domain: "Advisory - Legal",
+    reportsTo: "advisory_legal_lead",
+    isAdvisory: true,
+    isDeprecated: false,
+    sections: [{ sectionId: "privacy.oversight", access: "read" }],
   },
   // ── Advisory - Security ──────────────────────────────────────────────
   advisory_security_lead: {
-    id: "advisory_security_lead", label: "Security Advisor (Lead)", description: "Senior security advisor (vCISO) - access reviews, auth analytics, KMS status, sanctions, infra health",
-    domain: "Advisory - Security", reportsTo: null, isAdvisory: true, isDeprecated: false,
+    id: "advisory_security_lead",
+    label: "Security Advisor (Lead)",
+    description:
+      "Senior security advisor (vCISO) - access reviews, auth analytics, KMS status, sanctions, infra health",
+    domain: "Advisory - Security",
+    reportsTo: null,
+    isAdvisory: true,
+    isDeprecated: false,
     sections: [
-      { sectionId: "security.iam", access: "read" }, { sectionId: "security.kms", access: "read" },
+      { sectionId: "security.iam", access: "read" },
+      { sectionId: "security.kms", access: "read" },
       { sectionId: "engineering.infra", access: "read" },
     ],
   },
   advisory_security_support: {
-    id: "advisory_security_support", label: "Security Advisor (Support)", description: "Junior security advisor - access reviews, auth analytics, security questionnaires",
-    domain: "Advisory - Security", reportsTo: "advisory_security_lead", isAdvisory: true, isDeprecated: false,
-    sections: [
-      { sectionId: "security.iam", access: "read" },
-    ],
+    id: "advisory_security_support",
+    label: "Security Advisor (Support)",
+    description:
+      "Junior security advisor - access reviews, auth analytics, security questionnaires",
+    domain: "Advisory - Security",
+    reportsTo: "advisory_security_lead",
+    isAdvisory: true,
+    isDeprecated: false,
+    sections: [{ sectionId: "security.iam", access: "read" }],
   },
   // ── Advisory - Board/Strategic ───────────────────────────────────────
   advisory_board_lead: {
-    id: "advisory_board_lead", label: "Board Advisor (Lead)", description: "Board advisor - executive dashboards, customer health, billing summary, partner analytics",
-    domain: "Advisory - Board", reportsTo: null, isAdvisory: true, isDeprecated: false,
+    id: "advisory_board_lead",
+    label: "Board Advisor (Lead)",
+    description:
+      "Board advisor - executive dashboards, customer health, billing summary, partner analytics",
+    domain: "Advisory - Board",
+    reportsTo: null,
+    isAdvisory: true,
+    isDeprecated: false,
     sections: [
-      { sectionId: "operations.health", access: "read" }, { sectionId: "finance.reporting", access: "read" },
+      { sectionId: "operations.health", access: "read" },
+      { sectionId: "finance.reporting", access: "read" },
       { sectionId: "partners.commissions", access: "read" },
     ],
   },
   advisory_board_support: {
-    id: "advisory_board_support", label: "Board Advisor (Support)", description: "Strategic advisor - executive dashboards, customer health",
-    domain: "Advisory - Board", reportsTo: "advisory_board_lead", isAdvisory: true, isDeprecated: false,
-    sections: [
-      { sectionId: "operations.health", access: "read" },
-    ],
+    id: "advisory_board_support",
+    label: "Board Advisor (Support)",
+    description: "Strategic advisor - executive dashboards, customer health",
+    domain: "Advisory - Board",
+    reportsTo: "advisory_board_lead",
+    isAdvisory: true,
+    isDeprecated: false,
+    sections: [{ sectionId: "operations.health", access: "read" }],
   },
 };
 
@@ -3499,44 +4231,61 @@ export const PLATFORM_ROLE_DEFINITIONS: Record<PlatformStaffRole, PlatformRoleDe
 // Helper Functions for Permission Checking
 // ---------------------------------------------------------------------------
 
-// ---------------------------------------------------------------------------
-// Helper Functions for Permission Checking
-// ---------------------------------------------------------------------------
-export function getStaffPermissions(role: PlatformStaffRole): PlatformRoleDefinition {
-  return PLATFORM_ROLE_DEFINITIONS[role];
+/** Maps deprecated roles to their modern equivalents at the shared level
+ *  so every caller gets consistent behaviour regardless of code path. */
+export function resolveEffectiveStaffRole(role: PlatformStaffRole): PlatformStaffRole {
+  if (role === "operator") return "operations_lead";
+  if (role === "readonly") return "auditor";
+  return role;
 }
 
+export function getStaffPermissions(role: PlatformStaffRole): PlatformRoleDefinition {
+  return PLATFORM_ROLE_DEFINITIONS[resolveEffectiveStaffRole(role)];
+}
 
-export function hasPermissionSection(role: PlatformStaffRole, sectionId: PlatformPermissionSection, requiredAccess: "read" | "full" = "read"): boolean {
-  const def = PLATFORM_ROLE_DEFINITIONS[role];
+export function hasPermissionSection(
+  role: PlatformStaffRole,
+  sectionId: PlatformPermissionSection,
+  requiredAccess: "read" | "full" = "read",
+): boolean {
+  const effective = resolveEffectiveStaffRole(role);
+  if (effective === "owner") return true;
+  const def = PLATFORM_ROLE_DEFINITIONS[effective];
   if (!def) return false;
-  const section = def.sections.find(s => s.sectionId === sectionId);
+  const section = def.sections.find((s) => s.sectionId === sectionId);
   if (!section) return false;
   if (requiredAccess === "read") return true;
   return section.access === "full";
 }
 
-
-export function getAccessibleSections(role: PlatformStaffRole): { sectionId: PlatformPermissionSection; access: "full" | "read" }[] {
-  return PLATFORM_ROLE_DEFINITIONS[role]?.sections || [];
+export function getAccessibleSections(
+  role: PlatformStaffRole,
+): { sectionId: PlatformPermissionSection; access: "full" | "read" }[] {
+  return PLATFORM_ROLE_DEFINITIONS[resolveEffectiveStaffRole(role)]?.sections || [];
 }
-
 
 export function getRolesByDomain(domain: string): PlatformRoleDefinition[] {
-  return Object.values(PLATFORM_ROLE_DEFINITIONS).filter(r => r.domain === domain && !r.isDeprecated);
+  return Object.values(PLATFORM_ROLE_DEFINITIONS).filter(
+    (r) => r.domain === domain && !r.isDeprecated,
+  );
 }
-
 
 export function getActiveRoles(): PlatformRoleDefinition[] {
-  return Object.values(PLATFORM_ROLE_DEFINITIONS).filter(r => !r.isDeprecated);
+  return Object.values(PLATFORM_ROLE_DEFINITIONS).filter((r) => !r.isDeprecated);
 }
 
-
-export function getOrgChart(): { role: PlatformRoleDefinition; reports: PlatformRoleDefinition[] }[] {
-  const topLevel = Object.values(PLATFORM_ROLE_DEFINITIONS).filter(r => !r.isDeprecated && r.reportsTo === null);
-  return topLevel.map(role => ({
+export function getOrgChart(): {
+  role: PlatformRoleDefinition;
+  reports: PlatformRoleDefinition[];
+}[] {
+  const topLevel = Object.values(PLATFORM_ROLE_DEFINITIONS).filter(
+    (r) => !r.isDeprecated && r.reportsTo === null,
+  );
+  return topLevel.map((role) => ({
     role,
-    reports: Object.values(PLATFORM_ROLE_DEFINITIONS).filter(r => !r.isDeprecated && r.reportsTo === role.id),
+    reports: Object.values(PLATFORM_ROLE_DEFINITIONS).filter(
+      (r) => !r.isDeprecated && r.reportsTo === role.id,
+    ),
   }));
 }
 
@@ -3545,46 +4294,37 @@ export function getOrgChart(): { role: PlatformRoleDefinition; reports: Platform
 
 // Backward compatibility: legacy PLATFORM_STAFF_PERMISSIONS shape
 // Used by existing code that references the old 7-boolean structure
-export const PLATFORM_STAFF_PERMISSIONS: Record<string, {
-  canManageStaff: boolean;
-  canManageClients: boolean;
-  canAccessBilling: boolean;
-  canAccessKMS: boolean;
-  canModifySettings: boolean;
-  canViewHealthDashboard: boolean;
-  canManageResellers: boolean;
-  description: string;
-}> = Object.fromEntries(
+export const PLATFORM_STAFF_PERMISSIONS: Record<
+  string,
+  {
+    canManageStaff: boolean;
+    canManageClients: boolean;
+    canAccessBilling: boolean;
+    canAccessKMS: boolean;
+    canModifySettings: boolean;
+    canViewHealthDashboard: boolean;
+    canManageResellers: boolean;
+    description: string;
+  }
+> = Object.fromEntries(
   Object.entries(PLATFORM_ROLE_DEFINITIONS).map(([roleId, def]) => {
     const has = (sid: PlatformPermissionSection, acc: "full" | "read" = "full") =>
-      def.sections.some(s => s.sectionId === sid && (acc === "read" || s.access === "full"));
-    return [roleId, {
-      canManageStaff: has("hr.staff"),
-      canManageClients: has("operations.clients"),
-      canAccessBilling: has("finance.billing"),
-      canAccessKMS: has("security.kms"),
-      canModifySettings: has("platform.settings"),
-      canViewHealthDashboard: has("operations.health", "read"),
-      canManageResellers: has("partners.manage"),
-      description: def.description,
-    }];
-  })
-);
-
-
-// Relations
-export const usersRelations = relations(users, ({ many }) => ({
-  marketplaceSubscriptions: many(marketplaceSubscriptions),
-}));
-
-
-export const marketplaceSubscriptionsRelations = relations(marketplaceSubscriptions, ({ one }) => ({
-  user: one(users, {
-    fields: [marketplaceSubscriptions.userId],
-    references: [users.id],
+      def.sections.some((s) => s.sectionId === sid && (acc === "read" || s.access === "full"));
+    return [
+      roleId,
+      {
+        canManageStaff: has("hr.staff"),
+        canManageClients: has("operations.clients"),
+        canAccessBilling: has("finance.billing"),
+        canAccessKMS: has("security.kms"),
+        canModifySettings: has("platform.settings"),
+        canViewHealthDashboard: has("operations.health", "read"),
+        canManageResellers: has("partners.manage"),
+        description: def.description,
+      },
+    ];
   }),
-}));
-
+);
 
 // Insert Schemas
 export const insertUserSchema = createInsertSchema(users).omit({
@@ -3593,9 +4333,14 @@ export const insertUserSchema = createInsertSchema(users).omit({
   updatedAt: true,
 });
 
-
 // Types
 export type UpsertUser = typeof users.$inferInsert;
-export type User = typeof users.$inferSelect;
+export type User = typeof users.$inferSelect & {
+  orgProfile?: {
+    id: string;
+    name: string;
+    industry: string;
+    regulationsToComply?: string[];
+  };
+};
 export type InsertUser = z.infer<typeof insertUserSchema>;
-

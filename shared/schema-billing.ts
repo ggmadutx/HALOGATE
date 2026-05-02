@@ -218,6 +218,23 @@ export const billingEvents = pgTable("billing_events", {
   createdAtIdx: index("billing_events_created_at_idx").on(table.createdAt),
 }));
 
+// Paddle webhook events - idempotency tracking for Paddle payment webhooks
+export const paddleWebhookEvents = pgTable("paddle_webhook_events", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  paddleEventId: varchar("paddle_event_id", { length: 255 }).notNull().unique(),
+  eventType: varchar("event_type", { length: 100 }).notNull(),
+  payload: jsonb("payload").notNull(),
+  status: varchar("status", { length: 50 }).default("processing").notNull(),
+  errorMessage: text("error_message"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+}, (table) => ({
+  paddleEventIdIdx: index("paddle_webhook_events_paddle_event_id_idx").on(table.paddleEventId),
+  eventTypeIdx: index("paddle_webhook_events_event_type_idx").on(table.eventType),
+  statusIdx: index("paddle_webhook_events_status_idx").on(table.status),
+  createdAtIdx: index("paddle_webhook_events_created_at_idx").on(table.createdAt),
+}));
+
 // Export types
 export type BillingAccount = typeof billingAccounts.$inferSelect;
 export type NewBillingAccount = typeof billingAccounts.$inferInsert;
@@ -227,3 +244,5 @@ export type PaymentTransaction = typeof paymentTransactions.$inferSelect;
 export type NewPaymentTransaction = typeof paymentTransactions.$inferInsert;
 export type BillingEvent = typeof billingEvents.$inferSelect;
 export type NewBillingEvent = typeof billingEvents.$inferInsert;
+export type PaddleWebhookEvent = typeof paddleWebhookEvents.$inferSelect;
+export type NewPaddleWebhookEvent = typeof paddleWebhookEvents.$inferInsert;
