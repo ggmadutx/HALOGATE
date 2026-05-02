@@ -902,7 +902,7 @@ export async function getValidationHistory(organizationId: string): Promise<Arra
 
 export async function getCarfReports(organizationId: string): Promise<CarfReport[]> {
   return await db.select().from(carfReports)
-    .where(eq(carfReports.organizationId, organizationId))
+    .where(eq(carfReports.orgProfileId, organizationId))
     .orderBy(desc(carfReports.createdAt));
 }
 

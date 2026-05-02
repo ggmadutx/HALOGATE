@@ -387,7 +387,7 @@ class PriorityActionService {
       // Check for open/unresolved audit findings
       const auditFindings = await db.query.auditLogs.findMany({
         where: (auditLog, { and, eq, like, or }) => and(
-          eq(auditLog.entityType, 'audit_finding'),
+          eq(auditLog.resourceType, 'audit_finding'),
           or(
             like(auditLog.action, '%FINDING_CREATED%'),
             like(auditLog.action, '%FINDING_IDENTIFIED%')
@@ -513,7 +513,7 @@ class PriorityActionService {
         where: (auditLog, { and, like, or, gte }) => and(
           or(
             like(auditLog.action, '%TRAINING%'),
-            like(auditLog.entityType, '%training%')
+            like(auditLog.resourceType, '%training%')
           ),
           gte(auditLog.createdAt, new Date(Date.now() - 180 * 24 * 60 * 60 * 1000)) // Last 180 days
         ),
