@@ -723,6 +723,9 @@ export const billingAccounts = pgTable(
     stripeCustomerId: varchar("stripe_customer_id", { length: 255 }),
     stripeSubscriptionId: varchar("stripe_subscription_id", { length: 255 }),
     stripeSubscriptionStatus: varchar("stripe_subscription_status", { length: 50 }),
+    paddleCustomerId: varchar("paddle_customer_id", { length: 255 }),
+    paddleSubscriptionId: varchar("paddle_subscription_id", { length: 255 }),
+    paddleSubscriptionStatus: varchar("paddle_subscription_status", { length: 50 }),
     enclaveLocation: varchar("enclave_location", { length: 50 }).default("DALLAS"), // DALLAS, LAGOS, LONDON
 
     createdAt: timestamp("created_at").defaultNow(),
