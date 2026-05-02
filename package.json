@@ -73,8 +73,6 @@
     "@jridgewell/trace-mapping": "^0.3.25",
     "@node-rs/argon2": "^2.0.2",
     "@octokit/rest": "^22.0.1",
-    "@paddle/paddle-js": "^1.6.2",
-    "@paddle/paddle-node-sdk": "^3.6.0",
     "@radix-ui/react-accordion": "^1.2.4",
     "@radix-ui/react-alert-dialog": "^1.1.7",
     "@radix-ui/react-avatar": "^1.1.4",

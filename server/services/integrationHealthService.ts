@@ -78,12 +78,6 @@ class IntegrationHealthService {
         check: this.checkPolygonRpc.bind(this),
       },
       {
-        serviceName: "paddle",
-        serviceCategory: "payment",
-        displayName: "Paddle Payments",
-        check: this.checkPaddle.bind(this),
-      },
-      {
         serviceName: "sentry",
         serviceCategory: "monitoring",
         displayName: "Sentry Error Tracking",
@@ -186,14 +180,6 @@ class IntegrationHealthService {
     } catch (error) {
       return { status: "down", latencyMs: Date.now() - start, error: error instanceof Error ? error.message : "RPC connection failed" };
     }
-  }
-
-  private async checkPaddle(): Promise<HealthProbeResult> {
-    const start = Date.now();
-    if (process.env.PADDLE_API_KEY) {
-      return { status: "healthy", latencyMs: Date.now() - start };
-    }
-    return { status: "degraded", latencyMs: Date.now() - start, error: "Paddle API key not configured" };
   }
 
   private async checkSentry(): Promise<HealthProbeResult> {

@@ -27,7 +27,6 @@ import { seedCustomerExperienceData } from "./seeds/customerExperienceSeed";
 import { seedHelpCenterData } from "./seeds/helpCenterSeed";
 import { seedRegulatoryUpdatesOnStartup } from "./seeds/regulatoryUpdatesSeed";
 import { registerBillingRoutes } from "./routes/billingRoutes";
-import { registerPaddleWebhookRoutes } from "./routes/paddleWebhookRoutes";
 import { registerSecurityQuestionnaireRoutes } from "./routes/securityQuestionnaire";
 import signatureRoutes from "./routes/signatureRoutes";
 import signNowRoutes from "./routes/signNowRoutes";
@@ -142,7 +141,6 @@ import complaintRoutes from "./routes/complaintRoutes";
 import retentionRoutes from "./routes/retentionRoutes";
 import correctionRoutes from "./routes/correctionRoutes";
 import tenantDataExportRoutes from "./routes/tenantDataExports";
-import billingRoutes from "./routes/billing";
 import macieRoutes from "./routes/macieRoutes";
 import nitroEnclavesRoutes from "./routes/nitroEnclavesRoutes";
 import partnerMdfRoutes from "./routes/partner-mdf";
@@ -1163,24 +1161,6 @@ export async function registerRoutes(
     }
   }));
 
-  app.get("/api/billing/paddle-config", asyncHandler(async (req: Request, res: Response) => {
-    const clientToken = process.env.PADDLE_CLIENT_TOKEN;
-    const environment = process.env.PADDLE_ENVIRONMENT || "sandbox";
-    const priceMapJson = process.env.PADDLE_PRICE_MAP;
-    let priceMap: Record<string, string> = {};
-    if (priceMapJson) {
-      try { priceMap = JSON.parse(priceMapJson); } catch {}
-    }
-    res.json({
-      configured: !!clientToken,
-      clientToken: clientToken || null,
-      environment,
-      priceMap,
-    });
-  }));
-
-  registerPaddleWebhookRoutes(app);
-
   registerBillingRoutes(app, isAuthenticated);
 
   app.use(signatureRoutes);
@@ -1470,8 +1450,6 @@ export async function registerRoutes(
   app.use("/api/retention-schedules", retentionRoutes);
   app.use("/api/correction-propagations", correctionRoutes);
   app.use("/api/tenant-exports", isAuthenticated, tenantDataExportRoutes);
-
-  app.use("/api/billing", isAuthenticated, billingRoutes);
 
   // ============================================================================
   // AWS Macie Routes - PII Discovery for S3 Storage

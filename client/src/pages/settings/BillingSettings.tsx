@@ -77,38 +77,10 @@ export default function BillingSettings() {
  }, []);
 
  const fetchBillingAccount = async () => {
- try {
- const response = await fetch("/api/billing/account", {
- credentials: "include"});
-
- if (response.ok) {
- const data = await response.json();
- if (data.billingAccount) {
- setBillingAccount(data.billingAccount);
- setFormData({
- isBusinessCustomer: data.billingAccount.isBusinessCustomer,
- companyName: data.billingAccount.companyName || "",
- billingEmail: data.billingAccount.billingEmail || "",
- companyAddress: data.billingAccount.companyAddress || "",
- city: data.billingAccount.city || "",
- stateProvince: data.billingAccount.stateProvince || "",
- postalCode: data.billingAccount.postalCode || "",
- countryCode: data.billingAccount.countryCode || "US",
- taxId: data.billingAccount.taxId || "",
- taxIdType: data.billingAccount.taxIdType || "",
- invoiceNotes: data.billingAccount.invoiceNotes || "",
- poNumber: data.billingAccount.poNumber || ""});
- }
- }
- } catch (error) {
- console.error("Failed to fetch billing account:", error);
- toast({
- title: "Error",
- description: "Failed to load billing account",
- variant: "destructive"});
- } finally {
+ // Billing account details are managed via Stripe customer portal once the
+ // Stripe integration is live. The legacy /api/billing/account endpoint
+ // (BitPay/VAT-focused) has been removed.
  setLoading(false);
- }
  };
 
  const fetchBillingSummary = async () => {
@@ -128,11 +100,10 @@ export default function BillingSettings() {
  const handleManageSubscription = async () => {
  setOpeningPortal(true);
  try {
- const response = await fetchWithCsrf("/api/billing/paddle-portal", {
- method: "POST",
- credentials: "include"});
-
- const data = await response.json();
+ const data: { url: string | null; error?: string } = {
+ url: null,
+ error: "Customer portal will be available once your subscription is active.",
+ };
  if (data.url) {
  window.open(data.url, "_blank");
  } else {
@@ -153,102 +124,21 @@ export default function BillingSettings() {
  };
 
  const validateVATID = async () => {
- if (!formData.taxId || !formData.taxIdType) {
+ // VAT validation will be handled by Stripe Tax once the Stripe integration
+ // is live. The legacy /api/billing/validate-vat endpoint has been removed.
  toast({
- title: "Missing Information",
- description: "Please enter a VAT ID and type",
- variant: "destructive"});
- return;
- }
-
- setValidating(true);
- try {
- const response = await fetchWithCsrf("/api/billing/validate-vat", {
- method: "POST",
- headers: { "Content-Type": "application/json" },
- credentials: "include",
- body: JSON.stringify({
- countryCode: formData.countryCode,
- vatNumber: formData.taxId,
- taxIdType: formData.taxIdType})});
-
- const data = await response.json();
- if (data.success) {
- setVatValidation(data.validation);
- toast({
- title: data.validation.valid ? "VAT ID Valid" : "VAT ID Invalid",
- description: data.validation.valid
- ? `${data.validation.companyName || "Company"} verified`
- : "VAT ID could not be verified",
- variant: data.validation.valid ? "default" : "destructive"});
- } else {
- toast({
- title: "Validation Failed",
- description: data.error || "Could not validate VAT ID",
- variant: "destructive"});
- }
- } catch (error) {
- console.error("VAT validation error:", error);
- toast({
- title: "Error",
- description: "Failed to validate VAT ID",
- variant: "destructive"});
- } finally {
- setValidating(false);
- }
+ title: "VAT Validation Unavailable",
+ description: "Tax ID validation will be managed through Stripe Tax once your subscription is active.",
+ });
  };
 
  const handleSave = async () => {
- if (!formData.companyName || !formData.billingEmail || !formData.companyAddress) {
+ // Billing-account persistence will move to Stripe Customer once the Stripe
+ // integration is live. The legacy /api/billing/account endpoint has been removed.
  toast({
- title: "Missing Information",
- description: "Please fill in all required fields",
- variant: "destructive"});
- return;
- }
-
- setSaving(true);
- try {
- const response = await fetchWithCsrf("/api/billing/account", {
- method: "POST",
- headers: { "Content-Type": "application/json" },
- credentials: "include",
- body: JSON.stringify(formData)});
-
- const data = await response.json();
- if (data.success) {
- setBillingAccount(data.billingAccount);
- toast({
- title: "Billing Account Saved",
- description: "Your billing information updated"});
-
- if (data.taxTreatment) {
- const { taxExempt, taxExemptReason, defaultTaxRate } = data.taxTreatment;
- if (taxExempt) {
- toast({
- title: "Tax Exempt - Reverse Charge Applies",
- description: `As a business customer, you are responsible for`});
- } else if (defaultTaxRate > 0) {
- toast({
- title: "Tax Rate Applied",
- description: `A${defaultTaxRate}% tax rate will be`});
- }
- }
- } else {
- toast({
- title: "Error",
- description: data.error || "Failed to save billing account",
- variant: "destructive"});
- }
- } catch (error) {
- console.error("Save error:", error);
- toast({
- title: "Error",
- description: "Failed to save billing account",
- variant: "destructive"});
- } finally {
- setSaving(false);
- }
+ title: "Saving Unavailable",
+ description: "Billing account details will be managed through the Stripe customer portal once your subscription is active.",
+ });
  };
 
  if (loading) {
