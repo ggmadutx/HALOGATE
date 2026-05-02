@@ -11,7 +11,7 @@
  *   4. Cross-border data bridge controls (EU adequacy ↔ Africa)
  */
 
-import { ComplianceControl } from "./types";
+import { ComplianceControl } from "../types";
 
 // ---------------------------------------------------------------------------
 // 1. Mauritius FSC — Virtual Asset and Initial Token Offering Services (VAITOS) Act 2021

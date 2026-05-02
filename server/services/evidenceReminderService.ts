@@ -5,7 +5,7 @@
  * Checks evidence at configured intervals (30, 14, 7, 1 days before expiration).
  */
 
-import { db } from "../../db/index";
+import { db } from "../db";
 import { evidenceLibrary, notifications } from "../../shared/schema";
 import { and, lte, gte, eq, sql, isNotNull } from "drizzle-orm";
 import { logger } from "../logger";

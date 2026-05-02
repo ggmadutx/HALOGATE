@@ -9,7 +9,7 @@
 
 import Parser from 'rss-parser';
 import { db } from '../db';
-import { auditLog } from '../db/schema';
+import { auditLogs as auditLog } from '@shared/schema';
 import { logger } from "../logger";
 
 const parser = new Parser();

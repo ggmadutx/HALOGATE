@@ -26,8 +26,8 @@ def restore(ref, path):
     return True
 
 def main():
-    theirs = load_tree_files("MERGE_HEAD")
-    ours = load_tree_files("HEAD")
+    theirs = load_tree_files("0de67366c152c73ca81fb468c1d0335e5a27db5a")
+    ours = load_tree_files("87d59ff5acaca879f1bf106adbb6a976acfe6b3b")
     targets = [l.strip() for l in open("/tmp/missing_targets.txt") if l.strip()]
     EXTS = ["", ".ts", ".tsx", ".js", ".jsx", "/index.ts", "/index.tsx", "/index.js"]
     restored, not_found = 0, []
@@ -43,7 +43,7 @@ def main():
         # Try to find in theirs first, then ours
         found_path = None
         found_ref = None
-        for ref, files in [("MERGE_HEAD", theirs), ("HEAD", ours)]:
+        for ref, files in [("0de67366c152c73ca81fb468c1d0335e5a27db5a", theirs), ("87d59ff5acaca879f1bf106adbb6a976acfe6b3b", ours)]:
             for ext in EXTS:
                 cand = base + ext
                 if cand in files:

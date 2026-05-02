@@ -8,7 +8,7 @@
  */
 
 import { db } from '../db';
-import { users, auditLog } from '../db/schema';
+import { users, auditLogs as auditLog } from '@shared/schema';
 import { eq, sql } from 'drizzle-orm';
 import crypto from 'crypto';
 import { logger } from "../logger";
@@ -875,7 +875,7 @@ async function checkIfHighValueAccount(email: string): Promise<boolean> {
     // Risk Factor 5: Recent suspicious activity
     let hasSuspiciousActivity = false;
     try {
-      const { auditLog } = await import('../db/schema');
+      const { auditLogs: auditLog } = await import('@shared/schema');
       const recentLogs = await db
         .select()
         .from(auditLog)
