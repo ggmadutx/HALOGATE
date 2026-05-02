@@ -1,38 +1,45 @@
 import express, { type Express } from "express";
 import fs from "fs";
-import path from "path";
+import path, { dirname } from "path";
+import { fileURLToPath } from "url";
 import { logger } from "./logger";
+
+let __dirname = "";
+try {
+  const __filename = fileURLToPath(import.meta.url);
+  __dirname = dirname(__filename);
+} catch (e) {
+  // In CommonJS, __dirname is already defined
+}
 
 export function serveStatic(app: Express) {
   logger.info("[Static] Initializing static file serving...");
-  logger.info("[Static] __dirname:", __dirname);
   logger.info("[Static] process.cwd():", process.cwd());
-  
-  // Try multiple paths for the public directory (handles different deployment environments)
+
   const possiblePaths = [
-    path.resolve(__dirname, "public"),           // Standard: dist/public from dist/index.mjs
-    path.resolve(process.cwd(), "dist/public"),  // AWS App Runner: /app/dist/public
-    path.resolve(process.cwd(), "public"),       // Fallback: /app/public
+    path.resolve(__dirname, "public"),
+    path.resolve(__dirname, "..", "public"),
+    path.resolve(process.cwd(), "dist/public"),
+    path.resolve(process.cwd(), "public"),
   ];
-  
+
   let distPath: string | null = null;
   for (const tryPath of possiblePaths) {
     const indexPath = path.join(tryPath, "index.html");
     const exists = fs.existsSync(tryPath);
     const hasIndex = fs.existsSync(indexPath);
     logger.info(`[Static] Checking ${tryPath}: exists=${exists}, hasIndex=${hasIndex}`);
-    
+
     if (exists && hasIndex) {
       distPath = tryPath;
-      logger.info(`[Static] ✓ Using static files from: ${distPath}`);
+      logger.info(`[Static] Using static files from: ${distPath}`);
       break;
     }
   }
-  
+
   if (!distPath) {
     logger.error("[Static] Could not find public directory with index.html");
     logger.error("[Static] Tried paths:", possiblePaths);
-    // List directory contents for debugging
     try {
       const cwd = process.cwd();
       logger.error("[Static] Contents of", cwd, ":", fs.readdirSync(cwd));
@@ -48,10 +55,11 @@ export function serveStatic(app: Express) {
     );
   }
 
+  const indexHtml = fs.readFileSync(path.join(distPath, "index.html"), "utf-8");
+
   app.use(express.static(distPath));
 
-  // fall through to index.html if the file doesn't exist
   app.use("*", (_req, res) => {
-    res.sendFile(path.resolve(distPath!, "index.html"));
+    res.type("html").send(indexHtml);
   });
 }

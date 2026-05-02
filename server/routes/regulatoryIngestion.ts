@@ -206,7 +206,7 @@ export function registerRegulatoryIngestionRoutes(app: Express): void {
     ripAuthBypass,
     requireRole(...ADMIN_ROLES),
     asyncHandler(async (req: Request, res: Response) => {
-      const { distributedMeshService } = await import("../services/DistributedMeshService");
+      const { distributedMeshService } = await import("../services/distributedMeshService");
       const pulse = await distributedMeshService.getMeshPulse();
       res.json({
         signals: pulse,

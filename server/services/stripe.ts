@@ -664,7 +664,7 @@ export class StripeService {
           .update(billingAccounts)
           .set({ lastPaymentDate: new Date(), balance: "0.00", updatedAt: new Date() })
           .where(eq(billingAccounts.orgProfileId, orgProfileId));
-        const { partnerRevenueService } = await import("./PartnerRevenueService");
+        const { partnerRevenueService } = await import("./partnerRevenueService");
         await partnerRevenueService.recordRevenueEvent(orgProfileId, (obj.amount_paid || 0) / 100);
         logger.info("[Stripe] Invoice paid — local records updated & partner revenue recorded", {
           orgProfileId,
