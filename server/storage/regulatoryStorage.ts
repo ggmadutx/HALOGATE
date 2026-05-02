@@ -834,7 +834,7 @@ export async function aggregateTransactionsByUser(reportId: string): Promise<Map
 
 export async function getExecutiveProfiles(organizationId: string): Promise<ExecutiveProfile[]> {
   return await db.select().from(executiveProfiles)
-    .where(eq(executiveProfiles.organizationId, organizationId))
+    .where(eq(executiveProfiles.orgProfileId, organizationId))
     .orderBy(desc(executiveProfiles.createdAt));
 }
 
@@ -908,7 +908,7 @@ export async function createComplianceAttestation(data: InsertComplianceAttestat
 
 export async function getExecutiveLiabilityProfiles(organizationId: string): Promise<ExecutiveLiabilityProfile[]> {
   return await db.select().from(executiveLiabilityProfiles)
-    .where(eq(executiveLiabilityProfiles.organizationId, organizationId))
+    .where(eq(executiveLiabilityProfiles.orgProfileId, organizationId))
     .orderBy(desc(executiveLiabilityProfiles.createdAt));
 }
 
@@ -933,7 +933,7 @@ export async function updateExecutiveLiabilityProfile(id: string, data: Partial<
 
 export async function getExecutivesByOrg(organizationId: string): Promise<ExecutiveLiabilityProfile[]> {
   return await db.select().from(executiveLiabilityProfiles)
-    .where(eq(executiveLiabilityProfiles.organizationId, organizationId))
+    .where(eq(executiveLiabilityProfiles.orgProfileId, organizationId))
     .orderBy(executiveLiabilityProfiles.role);
 }
 
@@ -1112,7 +1112,7 @@ export async function upsertTravelRuleProtocolStats(protocol: string, orgId: num
 
 export async function getNcaPassportApplications(organizationId: string): Promise<NcaPassportApplication[]> {
   return await db.select().from(ncaPassportApplications)
-    .where(eq(ncaPassportApplications.organizationId, organizationId))
+    .where(eq(ncaPassportApplications.orgProfileId, organizationId))
     .orderBy(desc(ncaPassportApplications.createdAt));
 }
 
@@ -1314,15 +1314,19 @@ export async function getByokClientKeyByArn(keyArn: string): Promise<ByokClientK
 }
 
 export async function getByokClientKeysByOrganization(organizationId: number): Promise<ByokClientKey[]> {
+  // FIXME: param type is number but schema column org_profile_id is varchar.
+  // Coordinated number→string migration required across IStorage + all callers.
+  // Tracked in .local/AGENT_WORKFLOW.md Open Threads.
   return await db.select().from(byokClientKeys)
-    .where(eq(byokClientKeys.organizationId, organizationId))
+    .where(eq(byokClientKeys.orgProfileId, organizationId as any))
     .orderBy(desc(byokClientKeys.registeredAt));
 }
 
 export async function getActiveByokKey(organizationId: number): Promise<ByokClientKey | undefined> {
+  // FIXME: see note on getByokClientKeysByOrganization above.
   const [key] = await db.select().from(byokClientKeys)
     .where(and(
-      eq(byokClientKeys.organizationId, organizationId),
+      eq(byokClientKeys.orgProfileId, organizationId as any),
       eq(byokClientKeys.status, "active")
     ));
   return key;
@@ -1359,8 +1363,10 @@ export async function getSovereignReport(id: number): Promise<SovereignReport | 
 }
 
 export async function getSovereignReportsByOrganization(organizationId: number): Promise<SovereignReport[]> {
+  // FIXME: param type is number but schema column org_profile_id is varchar.
+  // Coordinated number→string migration required across IStorage + all callers.
   return await db.select().from(sovereignReports)
-    .where(eq(sovereignReports.organizationId, organizationId))
+    .where(eq(sovereignReports.orgProfileId, organizationId as any))
     .orderBy(desc(sovereignReports.createdAt));
 }
 
@@ -1413,7 +1419,7 @@ export async function getReportSignaturesByReport(reportId: number, organization
       .innerJoin(sovereignReports, eq(reportSignatures.reportId, sovereignReports.id))
       .where(and(
         eq(reportSignatures.reportId, reportId),
-        eq(sovereignReports.organizationId, organizationId)
+        eq(sovereignReports.orgProfileId, organizationId as any)
       ))
       .orderBy(desc(reportSignatures.signedAt));
   }
@@ -1445,8 +1451,8 @@ export async function getEsmaTaxonomyMappings(organizationId?: number): Promise<
   if (organizationId) {
     return await db.select().from(esmaTaxonomyMappings)
       .where(or(
-        eq(esmaTaxonomyMappings.organizationId, organizationId),
-        isNull(esmaTaxonomyMappings.organizationId)
+        eq(esmaTaxonomyMappings.orgProfileId, organizationId as any),
+        isNull(esmaTaxonomyMappings.orgProfileId)
       ));
   }
   return await db.select().from(esmaTaxonomyMappings);

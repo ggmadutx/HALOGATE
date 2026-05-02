@@ -167,9 +167,11 @@ class FeatureAnalyticsService {
    */
   private async getAuditStats(orgId: string): Promise<FeatureStats> {
     try {
+      // SECURITY (tenant isolation): controlEvidence MUST be filtered by org.
+      // Schema defines orgProfileId on control_evidence; without this where
+      // clause, every tenant sees every other tenant's evidence.
       const orgEvidence = await db.query.controlEvidence.findMany({
-        // Note: controlEvidence might need join with controls to filter by org
-        // For now, returning all evidence - this should be refined
+        where: (e, { eq }) => eq(e.orgProfileId, orgId),
       });
 
       const activeItems = orgEvidence.length;
