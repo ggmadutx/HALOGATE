@@ -10,32 +10,22 @@ const viteLogger = createLogger();
 
 export async function setupVite(server: Server, app: Express) {
   // In Replit, HMR must use the public domain (not localhost) and WSS protocol
-  const isReplit = !!process.env.REPL_ID;
+  const isReplit = !!(process.env.REPL_ID || process.env.REPLIT_DOMAINS);
   
   // Build HMR config based on environment
   let hmrConfig: any;
   if (isReplit) {
-    // In Replit, get the primary domain from REPL_DOMAINS
-    const replDomains = process.env.REPL_DOMAINS;
-    
-    if (replDomains) {
-      // REPL_DOMAINS is a comma-separated list, use the first one
-      const domain = replDomains.split(",")[0].trim();
-      console.log(`[Vite] Using HMR domain: ${domain}`);
-      hmrConfig = {
-        host: domain,
-        path: "/vite-hmr",
-        protocol: "wss" as const,
-        port: 443,
-      };
-    } else {
-      // Fallback: Use WSS without explicit host (let browser auto-detect)
-      console.log("[Vite] REPL_DOMAINS not available, using auto-detected HMR");
-      hmrConfig = {
-        path: "/vite-hmr",
-        protocol: "wss" as const,
-      };
-    }
+    // Attach Vite's HMR ws to the existing HTTP server (port 5000) so
+    // the upgrade flows through the same proxy as regular HTTP. Tell the
+    // browser to connect via the public HTTPS proxy on 443. No custom
+    // host/path — Vite handles host-header checks itself when the ws is
+    // bound to the server we pass in.
+    console.log("[Vite] HMR attached to HTTP server, browser via wss:443");
+    hmrConfig = {
+      server,
+      clientPort: 443,
+      protocol: "wss" as const,
+    };
   } else {
     // Local development
     hmrConfig = { server, path: "/vite-hmr" };
