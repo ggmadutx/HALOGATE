@@ -115,6 +115,7 @@ export async function withTenantRLS<T>(
   bypassRLS = false,
   role?: string,
 ): Promise<T> {
+  process.stdout.write(">>>> ENTERING withTenantRLS for " + orgProfileId + "\n");
   if (!orgProfileId && !bypassRLS) {
     throw new Error(
       "Critical Security Violation: Execution attempted without an active organization ID.",
@@ -125,26 +126,39 @@ export async function withTenantRLS<T>(
     if (bypassRLS) {
       // In bypass mode, we set a flag that the RLS policy will respect
       await tx.execute(sql`SELECT set_config('app.bypass_rls', 'true', true)`);
-      // We also set current_tenant to a dummy value to avoid RLS null checks failing if applicable
       await tx.execute(sql`SELECT set_config('app.current_tenant', 'BYPASS', true)`);
-      // Default role to superuser in bypass mode
       await tx.execute(sql`SELECT set_config('app.current_role', 'halogate_admin', true)`);
+      
+      if (process.env.NODE_ENV === "test") {
+        const result = await tx.execute(sql`SELECT current_setting('app.bypass_rls', true) as bypass`);
+        const bypass = result.rows[0]?.bypass;
+        process.stdout.write(`[Security] RLS Bypass enabled: ${bypass}\n`);
+      }
     } else {
-      // Inject the organization context strictly within this transaction boundary (is_local = true)
+      // Inject the organization context strictly within this transaction boundary
       await tx.execute(sql`SELECT set_config('app.current_org_id', ${String(orgProfileId)}, true)`);
-      // Also set app.current_tenant for backward compatibility if needed
       await tx.execute(sql`SELECT set_config('app.current_tenant', ${String(orgProfileId)}, true)`);
-      // Ensure bypass is disabled for this transaction
       await tx.execute(sql`SELECT set_config('app.bypass_rls', 'false', true)`);
       
-      // Set the session role if provided, otherwise default to 'standard_user'
-      if (role) {
-        await tx.execute(sql`SELECT set_config('app.current_role', ${role}, true)`);
-      } else {
-        await tx.execute(sql`SELECT set_config('app.current_role', 'standard_user', true)`);
+      const sessionRole = role || 'standard_user';
+      await tx.execute(sql`SELECT set_config('app.current_role', ${sessionRole}, true)`);
+      
+      if (process.env.NODE_ENV === "test") {
+        const result = await tx.execute(sql`
+          SELECT 
+            current_setting('app.current_org_id', true) as "orgId",
+            current_setting('app.bypass_rls', true) as bypass
+        `);
+        const { orgId, bypass } = result.rows[0] || {};
+        process.stdout.write(`[Security] RLS Context - Org: ${orgId}, Bypass: ${bypass}\n`);
       }
     }
-    return await callback(tx);
+    try {
+      return await callback(tx);
+    } catch (err) {
+      process.stdout.write(`[Security] Callback Error: ${err.message}\n`);
+      throw err;
+    }
   });
 }
 

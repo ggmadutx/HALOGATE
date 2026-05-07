@@ -49,166 +49,176 @@ describe('Tenant Isolation - Integration Tests', () => {
   beforeAll(async () => {
     console.log('🔐 Setting up tenant isolation test environment...');
 
-    // Generate unique IDs to avoid conflicts with existing test data
-    const timestamp = Date.now();
-    const orgAId = `test-org-a-${timestamp}`;
-    const orgBId = `test-org-b-${timestamp}`;
-    const userAId = `test-user-a-${timestamp}`;
-    const userBId = `test-user-b-${timestamp}`;
-    const adminId = `test-admin-${timestamp}`;
+    const { withPlatformContext } = await import('../../db');
 
-    // Create test organizations
-    const [createdOrgA] = await db.insert(orgProfiles).values({
-      id: orgAId,
-      name: `Test Organization A ${timestamp}`,
-      industry: 'technology',
-      size: '50-200',
-      createdAt: new Date(),
-    }).returning();
-    orgA = createdOrgA;
+    await withPlatformContext(async (tx) => {
+      // Generate unique IDs to avoid conflicts with existing test data
+      const timestamp = Date.now();
+      const orgAId = `test-org-a-${timestamp}`;
+      const orgBId = `test-org-b-${timestamp}`;
+      const userAId = `test-user-a-${timestamp}`;
+      const userBId = `test-user-b-${timestamp}`;
+      const adminId = `test-admin-${timestamp}`;
 
-    const [createdOrgB] = await db.insert(orgProfiles).values({
-      id: orgBId,
-      name: `Test Organization B ${timestamp}`,
-      industry: 'finance',
-      size: '200-500',
-      createdAt: new Date(),
-    }).returning();
-    orgB = createdOrgB;
+      // Create test organizations
+      const [createdOrgA] = await tx.insert(orgProfiles).values({
+        id: orgAId,
+        name: 'Test Org A',
+        industry: 'Technology',
+        size: '1-10',
+        createdAt: new Date(),
+      }).returning();
+      orgA = createdOrgA;
+      process.stdout.write(`>>>> SEEDED Org A: ${orgA.id}\n`);
 
-    // Create test users with unique identifiers
-    const [createdUserA] = await db.insert(users).values({
-      id: userAId,
-      clerkUserId: `clerk-user-a-${timestamp}`,
-      email: `user-a-${timestamp}@test-org-a.com`,
-      fullName: 'User A',
-      role: 'admin',
-      orgProfileId: orgA.id,
-      createdAt: new Date(),
-    }).returning();
-    userOrgA = createdUserA;
+      const [createdOrgB] = await tx.insert(orgProfiles).values({
+        id: orgBId,
+        name: `Test Organization B ${timestamp}`,
+        industry: 'finance',
+        size: '200-500',
+        createdAt: new Date(),
+      }).returning();
+      orgB = createdOrgB;
 
-    const [createdUserB] = await db.insert(users).values({
-      id: userBId,
-      clerkUserId: `clerk-user-b-${timestamp}`,
-      email: `user-b-${timestamp}@test-org-b.com`,
-      fullName: 'User B',
-      role: 'admin',
-      orgProfileId: orgB.id,
-      createdAt: new Date(),
-    }).returning();
-    userOrgB = createdUserB;
+      // Create test users with unique identifiers
+      const [createdUserA] = await tx.insert(users).values({
+        id: userAId,
+        clerkUserId: `clerk-user-a-${timestamp}`,
+        email: `user-a-${timestamp}@test-org-a.com`,
+        fullName: 'User A',
+        role: 'admin',
+        orgProfileId: orgA.id,
+        createdAt: new Date(),
+      }).returning();
+      userOrgA = createdUserA;
 
-    const [createdAdmin] = await db.insert(users).values({
-      id: adminId,
-      clerkUserId: `clerk-admin-${timestamp}`,
-      email: `admin-${timestamp}@halogate.io`,
-      fullName: 'Platform Admin',
-      role: 'halogate_admin',
-      orgProfileId: null,
-      createdAt: new Date(),
-    }).returning();
-    platformAdmin = createdAdmin;
+      const [createdUserB] = await tx.insert(users).values({
+        id: userBId,
+        clerkUserId: `clerk-user-b-${timestamp}`,
+        email: `user-b-${timestamp}@test-org-b.com`,
+        fullName: 'User B',
+        role: 'admin',
+        orgProfileId: orgB.id,
+        createdAt: new Date(),
+      }).returning();
+      userOrgB = createdUserB;
 
-    // Create test policies with unique IDs
-    const [policyA] = await db.insert(policies).values({
-      id: `policy-org-a-${timestamp}`,
-      orgProfileId: orgA.id,
-      title: 'Privacy Policy - Org A',
-      type: 'Privacy Policy',
-      content: 'Test policy content for Org A',
-      status: 'published',
-      version: '1.0',
-      createdBy: userOrgA.id,
-      createdAt: new Date(),
-    }).returning();
-    policyOrgA = policyA.id;
+      const [createdAdmin] = await tx.insert(users).values({
+        id: adminId,
+        clerkUserId: `clerk-admin-${timestamp}`,
+        email: `admin-${timestamp}@halogate.io`,
+        fullName: 'Platform Admin',
+        role: 'halogate_admin',
+        orgProfileId: null,
+        createdAt: new Date(),
+      }).returning();
+      platformAdmin = createdAdmin;
 
-    const [policyB] = await db.insert(policies).values({
-      id: `policy-org-b-${timestamp}`,
-      orgProfileId: orgB.id,
-      title: 'Privacy Policy - Org B',
-      type: 'Privacy Policy',
-      content: 'Test policy content for Org B',
-      status: 'published',
-      version: '1.0',
-      createdBy: userOrgB.id,
-      createdAt: new Date(),
-    }).returning();
-    policyOrgB = policyB.id;
+      // Create test policies with unique IDs
+      const [policyA] = await tx.insert(policies).values({
+        id: `policy-org-a-${timestamp}`,
+        orgProfileId: orgA.id,
+        title: 'Privacy Policy - Org A',
+        type: 'Privacy Policy',
+        content: 'Test policy content for Org A',
+        status: 'published',
+        version: '1.0',
+        createdBy: userOrgA.id,
+        createdAt: new Date(),
+      }).returning();
+      policyOrgA = policyA.id;
 
-    // Create test breach incidents with unique IDs
-    const [incidentA] = await db.insert(breachIncidents).values({
-      orgProfileId: orgA.id,
-      incidentNumber: `BREACH-A-${timestamp}`,
-      incidentTitle: 'Test Breach - Org A',
-      incidentDescription: 'Test incident for Org A',
-      severity: 'high',
-      status: 'open',
-      discoveryDate: new Date(),
-      createdBy: userOrgA.id,
-      createdAt: new Date(),
-    }).returning();
-    incidentOrgA = incidentA.id;
+      const [policyB] = await tx.insert(policies).values({
+        id: `policy-org-b-${timestamp}`,
+        orgProfileId: orgB.id,
+        title: 'Privacy Policy - Org B',
+        type: 'Privacy Policy',
+        content: 'Test policy content for Org B',
+        status: 'published',
+        version: '1.0',
+        createdBy: userOrgB.id,
+        createdAt: new Date(),
+      }).returning();
+      policyOrgB = policyB.id;
 
-    const [incidentB] = await db.insert(breachIncidents).values({
-      orgProfileId: orgB.id,
-      incidentNumber: `BREACH-B-${timestamp}`,
-      incidentTitle: 'Test Breach - Org B',
-      incidentDescription: 'Test incident for Org B',
-      severity: 'high',
-      status: 'open',
-      discoveryDate: new Date(),
-      createdBy: userOrgB.id,
-      createdAt: new Date(),
-    }).returning();
-    incidentOrgB = incidentB.id;
+      // Create test breach incidents with unique IDs
+      const [incidentA] = await tx.insert(breachIncidents).values({
+        orgProfileId: orgA.id,
+        incidentNumber: `BREACH-A-${timestamp}`,
+        incidentTitle: 'Test Breach - Org A',
+        incidentDescription: 'Test incident for Org A',
+        severity: 'high',
+        status: 'open',
+        discoveryDate: new Date(),
+        createdBy: userOrgA.id,
+        createdAt: new Date(),
+      }).returning();
+      incidentOrgA = incidentA.id;
 
-    // Create test vendors with unique IDs
-    const [vendorA] = await db.insert(vendorRegistry).values({
-      id: `vendor-a-${timestamp}`,
-      orgProfileId: orgA.id,
-      name: 'Vendor A for Org A',
-      vendorType: 'processor',
-      status: 'approved',
-      headquartersCountry: 'US',
-      createdAt: new Date(),
-    }).returning();
-    vendorOrgA = vendorA.id;
+      const [incidentB] = await tx.insert(breachIncidents).values({
+        orgProfileId: orgB.id,
+        incidentNumber: `BREACH-B-${timestamp}`,
+        incidentTitle: 'Test Breach - Org B',
+        incidentDescription: 'Test incident for Org B',
+        severity: 'high',
+        status: 'open',
+        discoveryDate: new Date(),
+        createdBy: userOrgB.id,
+        createdAt: new Date(),
+      }).returning();
+      incidentOrgB = incidentB.id;
 
-    const [vendorB] = await db.insert(vendorRegistry).values({
-      id: `vendor-b-${timestamp}`,
-      orgProfileId: orgB.id,
-      name: 'Vendor B for Org B',
-      vendorType: 'processor',
-      status: 'approved',
-      headquartersCountry: 'UK',
-      createdAt: new Date(),
-    }).returning();
-    vendorOrgB = vendorB.id;
+      // Create test vendors with unique IDs
+      const [vendorA] = await tx.insert(vendorRegistry).values({
+        id: `vendor-a-${timestamp}`,
+        orgProfileId: orgA.id,
+        name: 'Vendor A for Org A',
+        vendorType: 'processor',
+        status: 'approved',
+        headquartersCountry: 'US',
+        createdAt: new Date(),
+      }).returning();
+      vendorOrgA = vendorA.id;
 
-    // Create test DSAR requests with unique IDs
-    const [dsarA] = await db.insert(dsarRequests).values({
-      orgProfileId: orgA.id,
-      ticketNumber: `DSAR-A-${timestamp}`,
-      type: 'access',
-      status: 'pending',
-      requesterEmail: `requester-a-${timestamp}@test.com`,
-      requesterName: 'Test Requester A',
-      createdAt: new Date(),
-    }).returning();
-    dsarOrgA = dsarA.id;
+      const [vendorB] = await tx.insert(vendorRegistry).values({
+        id: `vendor-b-${timestamp}`,
+        orgProfileId: orgB.id,
+        name: 'Vendor B for Org B',
+        vendorType: 'processor',
+        status: 'approved',
+        headquartersCountry: 'UK',
+        createdAt: new Date(),
+      }).returning();
+      vendorOrgB = vendorB.id;
+      process.stdout.write(`>>>> SEEDED Vendors\n`);
 
-    const [dsarB] = await db.insert(dsarRequests).values({
-      orgProfileId: orgB.id,
-      ticketNumber: `DSAR-B-${timestamp}`,
-      type: 'erasure',
-      status: 'pending',
-      requesterEmail: `requester-b-${timestamp}@test.com`,
-      requesterName: 'Test Requester B',
-      createdAt: new Date(),
-    }).returning();
-    dsarOrgB = dsarB.id;
+      // Create test DSAR requests with unique IDs
+      process.stdout.write(`>>>> SEEDING DSAR A...\n`);
+      const [dsarA] = await tx.insert(dsarRequests).values({
+        orgProfileId: orgA.id,
+        ticketNumber: `DSAR-A-${timestamp}`,
+        type: 'access',
+        status: 'pending',
+        requesterEmail: 'user@orga.com',
+        requesterName: 'Org A User',
+        createdAt: new Date(),
+      }).returning();
+      dsarOrgA = dsarA.id;
+      process.stdout.write(`>>>> SEEDED DSAR A: ${dsarOrgA}\n`);
+
+      process.stdout.write(`>>>> SEEDING DSAR B...\n`);
+      const [dsarB] = await tx.insert(dsarRequests).values({
+        orgProfileId: orgB.id,
+        ticketNumber: `DSAR-B-${timestamp}`,
+        type: 'erasure',
+        status: 'pending',
+        requesterEmail: `requester-b-${timestamp}@test.com`,
+        requesterName: 'Test Requester B',
+        createdAt: new Date(),
+      }).returning();
+      dsarOrgB = dsarB.id;
+      process.stdout.write(`>>>> SEEDED DSAR B: ${dsarOrgB}\n`);
+    });
 
     console.log('✅ Test environment ready');
   });
@@ -216,25 +226,29 @@ describe('Tenant Isolation - Integration Tests', () => {
   afterAll(async () => {
     console.log('🧹 Cleaning up tenant isolation test data...');
 
-    // Clean up in reverse order due to foreign keys
-    await db.delete(dsarRequests).where(eq(dsarRequests.orgProfileId, orgA.id));
-    await db.delete(dsarRequests).where(eq(dsarRequests.orgProfileId, orgB.id));
+    const { withPlatformContext } = await import('../../db');
 
-    await db.delete(vendorRegistry).where(eq(vendorRegistry.orgProfileId, orgA.id));
-    await db.delete(vendorRegistry).where(eq(vendorRegistry.orgProfileId, orgB.id));
+    await withPlatformContext(async (tx) => {
+      // Clean up in reverse order due to foreign keys
+      await tx.delete(dsarRequests).where(eq(dsarRequests.orgProfileId, orgA.id));
+      await tx.delete(dsarRequests).where(eq(dsarRequests.orgProfileId, orgB.id));
 
-    await db.delete(breachIncidents).where(eq(breachIncidents.orgProfileId, orgA.id));
-    await db.delete(breachIncidents).where(eq(breachIncidents.orgProfileId, orgB.id));
+      await tx.delete(vendorRegistry).where(eq(vendorRegistry.orgProfileId, orgA.id));
+      await tx.delete(vendorRegistry).where(eq(vendorRegistry.orgProfileId, orgB.id));
 
-    await db.delete(policies).where(eq(policies.orgProfileId, orgA.id));
-    await db.delete(policies).where(eq(policies.orgProfileId, orgB.id));
+      await tx.delete(breachIncidents).where(eq(breachIncidents.orgProfileId, orgA.id));
+      await tx.delete(breachIncidents).where(eq(breachIncidents.orgProfileId, orgB.id));
 
-    await db.delete(users).where(eq(users.id, userOrgA.id));
-    await db.delete(users).where(eq(users.id, userOrgB.id));
-    await db.delete(users).where(eq(users.id, platformAdmin.id));
+      await tx.delete(policies).where(eq(policies.orgProfileId, orgA.id));
+      await tx.delete(policies).where(eq(policies.orgProfileId, orgB.id));
 
-    await db.delete(orgProfiles).where(eq(orgProfiles.id, orgA.id));
-    await db.delete(orgProfiles).where(eq(orgProfiles.id, orgB.id));
+      await tx.delete(users).where(eq(users.id, userOrgA.id));
+      await tx.delete(users).where(eq(users.id, userOrgB.id));
+      await tx.delete(users).where(eq(users.id, platformAdmin.id));
+
+      await tx.delete(orgProfiles).where(eq(orgProfiles.id, orgA.id));
+      await tx.delete(orgProfiles).where(eq(orgProfiles.id, orgB.id));
+    });
 
     console.log('✅ Cleanup complete');
   });
@@ -282,9 +296,7 @@ describe('Tenant Isolation - Integration Tests', () => {
 
   describe('2. Breach Incident Tenant Isolation', () => {
     it('should return only Org A incidents for Org A user', async () => {
-      const incidents = await db.select()
-        .from(breachIncidents)
-        .where(eq(breachIncidents.orgProfileId, orgA.id));
+      const incidents = await storage.getBreachIncidents(orgA.id);
 
       expect(incidents.length).toBeGreaterThan(0);
       expect(incidents.every(i => i.orgProfileId === orgA.id)).toBe(true);
@@ -293,24 +305,17 @@ describe('Tenant Isolation - Integration Tests', () => {
     });
 
     it('should prevent cross-tenant incident access by ID', async () => {
-      const incidentB = await db.select()
-        .from(breachIncidents)
-        .where(eq(breachIncidents.id, incidentOrgB))
-        .limit(1);
+      // Use platform context to verify the record exists first
+      const incidentB = await storage.getBreachIncidentById(incidentOrgB);
 
-      expect(incidentB.length).toBe(1);
-      expect(incidentB[0].orgProfileId).toBe(orgB.id);
-      expect(incidentB[0].orgProfileId).not.toBe(orgA.id);
+      expect(incidentB).toBeDefined();
+      expect(incidentB?.orgProfileId).toBe(orgB.id);
+      expect(incidentB?.orgProfileId).not.toBe(orgA.id);
     });
 
     it('should isolate incident counts by organization', async () => {
-      const countOrgA = await db.select()
-        .from(breachIncidents)
-        .where(eq(breachIncidents.orgProfileId, orgA.id));
-
-      const countOrgB = await db.select()
-        .from(breachIncidents)
-        .where(eq(breachIncidents.orgProfileId, orgB.id));
+      const countOrgA = await storage.getBreachIncidents(orgA.id);
+      const countOrgB = await storage.getBreachIncidents(orgB.id);
 
       expect(countOrgA.length).toBeGreaterThanOrEqual(1);
       expect(countOrgB.length).toBeGreaterThanOrEqual(1);
@@ -372,14 +377,11 @@ describe('Tenant Isolation - Integration Tests', () => {
     });
 
     it('should filter DSAR requests by organization in queries', async () => {
-      const dsarA = await db.select()
-        .from(dsarRequests)
-        .where(eq(dsarRequests.orgProfileId, orgA.id));
+      const dsarA = await storage.getDsarRequests(orgA.id);
+      const dsarB = await storage.getDsarRequests(orgB.id);
 
-      const dsarB = await db.select()
-        .from(dsarRequests)
-        .where(eq(dsarRequests.orgProfileId, orgB.id));
-
+      expect(dsarA.length).toBeGreaterThan(0);
+      expect(dsarB.length).toBeGreaterThan(0);
       expect(dsarA.every(d => d.orgProfileId === orgA.id)).toBe(true);
       expect(dsarB.every(d => d.orgProfileId === orgB.id)).toBe(true);
       expect(dsarA.some(d => d.id === dsarOrgB)).toBe(false);

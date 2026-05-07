@@ -55,8 +55,6 @@ import {
   type DataProcessingAgreement,
   type DataProtectionImpactAssessment,
   type DataSource,
-  type DsarRequest,
-  type DsarResponseTemplate,
   type EncryptionKey,
   type ImplementationMilestone,
   type InsertBiometricConsent,
@@ -73,8 +71,6 @@ import {
   type InsertDataProcessingAgreement,
   type InsertDataProtectionImpactAssessment,
   type InsertDataSource,
-  type InsertDsarRequest,
-  type InsertDsarResponseTemplate,
   type InsertEncryptionKey,
   type InsertImplementationMilestone,
   type InsertPermissionAudit,
@@ -117,118 +113,6 @@ import {
   type TransferImpactAssessment,
 } from "@shared/schema";
 
-export async function getDsarRequests(orgProfileId?: string): Promise<DsarRequest[]> {
-  // SECURITY FIX: Require orgProfileId for tenant isolation
-  if (orgProfileId) {
-    return db.select().from(dsarRequests)
-      .where(eq(dsarRequests.orgProfileId, orgProfileId))
-      .orderBy(desc(dsarRequests.createdAt));
-  }
-
-  // If no orgProfileId provided, this should only be used by platform admins
-  logger.debug('[Security] getDsarRequests() called without orgProfileId - should only be used by platform admins');
-  return db.select().from(dsarRequests).orderBy(desc(dsarRequests.createdAt)).limit(200);
-}
-
-export async function getDsarRequest(id: string, orgProfileId?: string): Promise<DsarRequest | undefined> {
-  // SECURITY FIX: Add tenant validation
-  if (orgProfileId) {
-    const [dsar] = await db.select().from(dsarRequests)
-      .where(and(
-        eq(dsarRequests.id, id),
-        eq(dsarRequests.orgProfileId, orgProfileId)
-      ));
-    return dsar;
-  }
-
-  // If no orgProfileId provided, this should only be used by platform admins
-  logger.debug('[Security] getDsarRequest() called without orgProfileId - should only be used by platform admins');
-  const [dsar] = await db.select().from(dsarRequests).where(eq(dsarRequests.id, id));
-  return dsar;
-}
-
-export async function createDsarRequest(dsar: InsertDsarRequest & { ticketNumber: string }): Promise<DsarRequest> {
-  const [created] = await db.insert(dsarRequests).values(dsar).returning();
-  return created;
-}
-
-export async function updateDsarRequest(id: string, data: Partial<DsarRequest>): Promise<DsarRequest | undefined> {
-  const [updated] = await db
-    .update(dsarRequests)
-    .set({ ...data, updatedAt: new Date() })
-    .where(eq(dsarRequests.id, id))
-    .returning();
-  
-  if (updated && data.status === 'completed') {
-    emitPlatformEvent(PLATFORM_EVENTS.DSAR_COMPLETED, updated.orgProfileId || 'default', {
-      id: updated.id,
-      ticketNumber: updated.ticketNumber,
-      type: updated.type,
-      requesterEmail: updated.requesterEmail,
-      status: 'completed',
-    });
-  }
-  
-  return updated;
-}
-
-export async function getDsarResponseTemplates(orgProfileId?: string): Promise<DsarResponseTemplate[]> {
-  if (orgProfileId) {
-    return db.select().from(dsarResponseTemplates)
-      .where(eq(dsarResponseTemplates.orgProfileId, orgProfileId))
-      .orderBy(desc(dsarResponseTemplates.createdAt));
-  }
-
-  // Platform admin or legacy call: no filter
-  logger.debug('[Security] getDsarResponseTemplates() called without orgProfileId - should only be used by platform admins');
-  return db.select().from(dsarResponseTemplates)
-    .orderBy(desc(dsarResponseTemplates.createdAt));
-}
-
-export async function getDsarResponseTemplate(id: string): Promise<DsarResponseTemplate | undefined> {
-  const [template] = await db.select().from(dsarResponseTemplates).where(eq(dsarResponseTemplates.id, id));
-  return template;
-}
-
-export async function getDsarResponseTemplatesByType(type: string, orgProfileId?: string): Promise<DsarResponseTemplate[]> {
-  if (orgProfileId) {
-    return db.select().from(dsarResponseTemplates)
-      .where(and(
-        eq(dsarResponseTemplates.type, type as any),
-        eq(dsarResponseTemplates.orgProfileId, orgProfileId)
-      ))
-      .orderBy(desc(dsarResponseTemplates.createdAt));
-  }
-
-  // Platform admin or legacy call: no org filter
-  logger.debug('[Security] getDsarResponseTemplatesByType() called without orgProfileId - should only be used by platform admins');
-  return db.select().from(dsarResponseTemplates)
-    .where(eq(dsarResponseTemplates.type, type as any))
-    .orderBy(desc(dsarResponseTemplates.createdAt));
-}
-
-export async function getDefaultDsarResponseTemplate(type: string): Promise<DsarResponseTemplate | undefined> {
-  const [template] = await db.select().from(dsarResponseTemplates).where(and(eq(dsarResponseTemplates.type, type as any), eq(dsarResponseTemplates.isDefault, true)));
-  return template;
-}
-
-export async function createDsarResponseTemplate(template: InsertDsarResponseTemplate): Promise<DsarResponseTemplate> {
-  const [created] = await db.insert(dsarResponseTemplates).values(template).returning();
-  return created;
-}
-
-export async function updateDsarResponseTemplate(id: string, data: Partial<DsarResponseTemplate>): Promise<DsarResponseTemplate | undefined> {
-  const [updated] = await db
-    .update(dsarResponseTemplates)
-    .set({ ...data, updatedAt: new Date() })
-    .where(eq(dsarResponseTemplates.id, id))
-    .returning();
-  return updated;
-}
-
-export async function deleteDsarResponseTemplate(id: string): Promise<void> {
-  await db.delete(dsarResponseTemplates).where(eq(dsarResponseTemplates.id, id));
-}
 
 export async function getDataInventory(orgProfileId?: string): Promise<DataInventoryItem[]> {
   if (orgProfileId) {

@@ -1,5 +1,5 @@
-import { db } from "../db";
-import { eq, desc, and } from "drizzle-orm";
+import { db, withTenantRLS, withPlatformContext } from "../db";
+import { eq, desc, and, sql } from "drizzle-orm";
 import { emitPlatformEvent, PLATFORM_EVENTS } from "../events/events";
 import { logger } from "../logger";
 import { createDsarSubmissionTask } from "../services/phase2AutomationService";
@@ -20,94 +20,116 @@ import {
 
 export async function getDsarRequests(orgProfileId?: string): Promise<DsarRequest[]> {
   if (orgProfileId) {
-    return db.select().from(dsarRequests)
-      .where(eq(dsarRequests.orgProfileId, orgProfileId))
-      .orderBy(desc(dsarRequests.createdAt));
+    return withTenantRLS(orgProfileId, async (tx) => {
+      return tx.select().from(dsarRequests)
+        .where(eq(dsarRequests.orgProfileId, orgProfileId))
+        .orderBy(desc(dsarRequests.createdAt));
+    });
   }
   logger.debug('[Security] getDsarRequests() called without orgProfileId - should only be used by platform admins');
-  return db.select().from(dsarRequests).orderBy(desc(dsarRequests.createdAt));
+  return withPlatformContext(async (tx) => {
+    return tx.select().from(dsarRequests).orderBy(desc(dsarRequests.createdAt));
+  });
 }
 
 export async function getDsarRequest(id: string, orgProfileId?: string): Promise<DsarRequest | undefined> {
   if (orgProfileId) {
-    const [dsar] = await db.select().from(dsarRequests)
-      .where(and(
-        eq(dsarRequests.id, id),
-        eq(dsarRequests.orgProfileId, orgProfileId)
-      ));
-    return dsar;
+    return withTenantRLS(orgProfileId, async (tx) => {
+      const [dsar] = await tx.select().from(dsarRequests)
+        .where(and(
+          eq(dsarRequests.id, id),
+          eq(dsarRequests.orgProfileId, orgProfileId)
+        ));
+      return dsar;
+    });
   }
   logger.debug('[Security] getDsarRequest() called without orgProfileId - should only be used by platform admins');
-  const [dsar] = await db.select().from(dsarRequests).where(eq(dsarRequests.id, id));
-  return dsar;
+  return withPlatformContext(async (tx) => {
+    const [dsar] = await tx.select().from(dsarRequests).where(eq(dsarRequests.id, id));
+    return dsar;
+  });
 }
 
 export async function createDsarRequest(dsar: InsertDsarRequest & { ticketNumber: string }): Promise<DsarRequest> {
-  const [created] = await db.insert(dsarRequests).values(dsar).returning();
+  return withTenantRLS(dsar.orgProfileId, async (tx) => {
+    const [created] = await tx.insert(dsarRequests).values(dsar).returning();
 
-  // Wire: DSAR → Lifecycle Tasks — auto-create a processing task so the
-  // compliance team has a tracked work item from the moment of submission.
-  createDsarSubmissionTask({
-    id: created.id,
-    ticketNumber: created.ticketNumber,
-    orgProfileId: created.orgProfileId,
-    type: created.type,
-    requesterEmail: created.requesterEmail,
-    deadlineDate: created.deadlineDate,
-  }).catch(err => logger.warn("[AutomationWarn] DSAR submission task creation failed:", err));
+    // Wire: DSAR → Lifecycle Tasks — auto-create a processing task so the
+    // compliance team has a tracked work item from the moment of submission.
+    createDsarSubmissionTask({
+      id: created.id,
+      ticketNumber: created.ticketNumber,
+      orgProfileId: created.orgProfileId,
+      type: created.type,
+      requesterEmail: created.requesterEmail,
+      deadlineDate: created.deadlineDate,
+    }).catch(err => logger.warn("[AutomationWarn] DSAR submission task creation failed:", err));
 
-  return created;
+    return created;
+  });
 }
 
 export async function updateDsarRequest(id: string, data: Partial<DsarRequest>): Promise<DsarRequest | undefined> {
-  const [updated] = await db
-    .update(dsarRequests)
-    .set({ ...data, updatedAt: new Date() })
-    .where(eq(dsarRequests.id, id))
-    .returning();
-  
-  if (updated && data.status === 'completed') {
-    emitPlatformEvent(PLATFORM_EVENTS.DSAR_COMPLETED, updated.orgProfileId || 'default', {
-      id: updated.id,
-      ticketNumber: updated.ticketNumber,
-      type: updated.type,
-      requesterEmail: updated.requesterEmail,
-      status: 'completed',
-    });
-  }
-  
-  return updated;
+  return withPlatformContext(async (tx) => {
+    const [updated] = await tx
+      .update(dsarRequests)
+      .set({ ...data, updatedAt: new Date() })
+      .where(eq(dsarRequests.id, id))
+      .returning();
+    
+    if (updated && data.status === 'completed') {
+      emitPlatformEvent(PLATFORM_EVENTS.DSAR_COMPLETED, updated.orgProfileId || 'default', {
+        id: updated.id,
+        ticketNumber: updated.ticketNumber,
+        type: updated.type,
+        requesterEmail: updated.requesterEmail,
+        status: 'completed',
+      });
+    }
+    
+    return updated;
+  });
 }
 
 export async function getDsarResponseTemplates(orgProfileId?: string): Promise<DsarResponseTemplate[]> {
   if (orgProfileId) {
-    return db.select().from(dsarResponseTemplates)
-      .where(eq(dsarResponseTemplates.orgProfileId, orgProfileId))
-      .orderBy(desc(dsarResponseTemplates.createdAt));
+    return withTenantRLS(orgProfileId, async (tx) => {
+      return tx.select().from(dsarResponseTemplates)
+        .where(eq(dsarResponseTemplates.orgProfileId, orgProfileId))
+        .orderBy(desc(dsarResponseTemplates.createdAt));
+    });
   }
   logger.debug('[Security] getDsarResponseTemplates() called without orgProfileId - should only be used by platform admins');
-  return db.select().from(dsarResponseTemplates)
-    .orderBy(desc(dsarResponseTemplates.createdAt));
+  return withPlatformContext(async (tx) => {
+    return tx.select().from(dsarResponseTemplates)
+      .orderBy(desc(dsarResponseTemplates.createdAt));
+  });
 }
 
 export async function getDsarResponseTemplate(id: string): Promise<DsarResponseTemplate | undefined> {
-  const [template] = await db.select().from(dsarResponseTemplates).where(eq(dsarResponseTemplates.id, id));
-  return template;
+  return withPlatformContext(async (tx) => {
+    const [template] = await tx.select().from(dsarResponseTemplates).where(eq(dsarResponseTemplates.id, id));
+    return template;
+  });
 }
 
 export async function getDsarResponseTemplatesByType(type: string, orgProfileId?: string): Promise<DsarResponseTemplate[]> {
   if (orgProfileId) {
-    return db.select().from(dsarResponseTemplates)
-      .where(and(
-        eq(dsarResponseTemplates.type, type as any),
-        eq(dsarResponseTemplates.orgProfileId, orgProfileId)
-      ))
-      .orderBy(desc(dsarResponseTemplates.createdAt));
+    return withTenantRLS(orgProfileId, async (tx) => {
+      return tx.select().from(dsarResponseTemplates)
+        .where(and(
+          eq(dsarResponseTemplates.type, type as any),
+          eq(dsarResponseTemplates.orgProfileId, orgProfileId)
+        ))
+        .orderBy(desc(dsarResponseTemplates.createdAt));
+    });
   }
   logger.debug('[Security] getDsarResponseTemplatesByType() called without orgProfileId - should only be used by platform admins');
-  return db.select().from(dsarResponseTemplates)
-    .where(eq(dsarResponseTemplates.type, type as any))
-    .orderBy(desc(dsarResponseTemplates.createdAt));
+  return withPlatformContext(async (tx) => {
+    return tx.select().from(dsarResponseTemplates)
+      .where(eq(dsarResponseTemplates.type, type as any))
+      .orderBy(desc(dsarResponseTemplates.createdAt));
+  });
 }
 
 export async function getDefaultDsarResponseTemplate(type: string): Promise<DsarResponseTemplate | undefined> {
@@ -116,66 +138,86 @@ export async function getDefaultDsarResponseTemplate(type: string): Promise<Dsar
 }
 
 export async function createDsarResponseTemplate(template: InsertDsarResponseTemplate): Promise<DsarResponseTemplate> {
-  const [created] = await db.insert(dsarResponseTemplates).values(template).returning();
-  return created;
+  return withTenantRLS(template.orgProfileId, async (tx) => {
+    const [created] = await tx.insert(dsarResponseTemplates).values(template).returning();
+    return created;
+  });
 }
 
 export async function updateDsarResponseTemplate(id: string, data: Partial<DsarResponseTemplate>): Promise<DsarResponseTemplate | undefined> {
-  const [updated] = await db
-    .update(dsarResponseTemplates)
-    .set({ ...data, updatedAt: new Date() })
-    .where(eq(dsarResponseTemplates.id, id))
-    .returning();
-  return updated;
+  return withPlatformContext(async (tx) => {
+    const [updated] = await tx
+      .update(dsarResponseTemplates)
+      .set({ ...data, updatedAt: new Date() })
+      .where(eq(dsarResponseTemplates.id, id))
+      .returning();
+    return updated;
+  });
 }
 
 export async function deleteDsarResponseTemplate(id: string): Promise<void> {
-  await db.delete(dsarResponseTemplates).where(eq(dsarResponseTemplates.id, id));
+  return withPlatformContext(async (tx) => {
+    await tx.delete(dsarResponseTemplates).where(eq(dsarResponseTemplates.id, id));
+  });
 }
 
 export async function getPublicDsarRequests(orgProfileId: string): Promise<PublicDsarRequest[]> {
-  return db.select().from(publicDsarRequests)
-    .where(eq(publicDsarRequests.orgProfileId, orgProfileId))
-    .orderBy(desc(publicDsarRequests.createdAt));
+  return withTenantRLS(orgProfileId, async (tx) => {
+    return tx.select().from(publicDsarRequests)
+      .where(eq(publicDsarRequests.orgProfileId, orgProfileId))
+      .orderBy(desc(publicDsarRequests.createdAt));
+  });
 }
 
 export async function getPublicDsarRequest(id: string): Promise<PublicDsarRequest | undefined> {
-  const [request] = await db.select().from(publicDsarRequests).where(eq(publicDsarRequests.id, id));
-  return request;
+  return withPlatformContext(async (tx) => {
+    const [request] = await tx.select().from(publicDsarRequests).where(eq(publicDsarRequests.id, id));
+    return request;
+  });
 }
 
 export async function getPublicDsarRequestByTrackingCode(trackingCode: string): Promise<PublicDsarRequest | undefined> {
-  const [request] = await db.select().from(publicDsarRequests).where(eq(publicDsarRequests.trackingCode, trackingCode));
-  return request;
+  return withPlatformContext(async (tx) => {
+    const [request] = await tx.select().from(publicDsarRequests).where(eq(publicDsarRequests.trackingCode, trackingCode));
+    return request;
+  });
 }
 
 export async function createPublicDsarRequest(request: InsertPublicDsarRequest): Promise<PublicDsarRequest> {
-  const [created] = await db.insert(publicDsarRequests).values(request).returning();
-  return created;
+  return withTenantRLS(request.orgProfileId, async (tx) => {
+    const [created] = await tx.insert(publicDsarRequests).values(request).returning();
+    return created;
+  });
 }
 
 export async function updatePublicDsarRequest(id: string, data: Partial<PublicDsarRequest>): Promise<PublicDsarRequest | undefined> {
-  const [updated] = await db
-    .update(publicDsarRequests)
-    .set({ ...data, updatedAt: new Date() })
-    .where(eq(publicDsarRequests.id, id))
-    .returning();
-  return updated;
+  return withPlatformContext(async (tx) => {
+    const [updated] = await tx
+      .update(publicDsarRequests)
+      .set({ ...data, updatedAt: new Date() })
+      .where(eq(publicDsarRequests.id, id))
+      .returning();
+    return updated;
+  });
 }
 
 export async function getDsarSlaConfig(orgProfileId: string): Promise<DsarSlaConfig | undefined> {
-  const [config] = await db.select().from(dsarSlaConfig).where(eq(dsarSlaConfig.orgProfileId, orgProfileId));
-  return config;
+  return withTenantRLS(orgProfileId, async (tx) => {
+    const [config] = await tx.select().from(dsarSlaConfig).where(eq(dsarSlaConfig.orgProfileId, orgProfileId));
+    return config;
+  });
 }
 
 export async function upsertDsarSlaConfig(config: InsertDsarSlaConfig): Promise<DsarSlaConfig> {
-  const [result] = await db
-    .insert(dsarSlaConfig)
-    .values(config)
-    .onConflictDoUpdate({
-      target: dsarSlaConfig.orgProfileId,
-      set: { ...config, updatedAt: new Date() },
-    })
-    .returning();
-  return result;
+  return withTenantRLS(config.orgProfileId, async (tx) => {
+    const [result] = await tx
+      .insert(dsarSlaConfig)
+      .values(config)
+      .onConflictDoUpdate({
+        target: dsarSlaConfig.orgProfileId,
+        set: { ...config, updatedAt: new Date() },
+      })
+      .returning();
+    return result;
+  });
 }
