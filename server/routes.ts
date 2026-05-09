@@ -69,7 +69,7 @@ import { registerPlatformOperationsRoutes } from "./routes/platformOperations";
 import { registerVerticalPresetRoutes } from "./routes/verticalPresets";
 import { registerUserProfileRoutes } from "./routes/userProfile";
 import { registerAutonomousAgentRoutes } from "./routes/autonomousAgents";
-import { registerResellerClientManagementRoutes } from "./routes/resellerClientManagement";
+// [V2 VAULT] import { registerResellerClientManagementRoutes } from "./routes/resellerClientManagement";
 import { registerLevel2ComplianceRoutes } from "./routes/level2Compliance";
 import { registerPersistentTravelRuleDemoRoutes } from "./routes/travelRuleDemo";
 import { registerDoraResilienceDemoRoutes } from "./routes/doraResilience";
@@ -77,7 +77,7 @@ import { registerDoraResilienceModuleRoutes } from "./routes/doraResilienceRoute
 import { registerDoraCompletionRoutes } from "./routes/doraCompletionRoutes";
 import { seedDoraCompletionData } from "./seeds/doraCompletionSeed";
 import { registerMicaCompletionRoutes } from "./routes/micaCompletionRoutes";
-import { registerResellerPipelineRoutes } from "./routes/resellerPipeline";
+// [V2 VAULT] import { registerResellerPipelineRoutes } from "./routes/resellerPipeline";
 import { registerAwsServiceRoutes } from "./routes/awsServices";
 import { registerMicaPersistentDemoRoutes } from "./routes/micaPersistentDemo";
 import { registerHelpdeskRoutes } from "./routes/helpdesk";
@@ -86,7 +86,7 @@ import { registerCompliancePostureRoutes } from "./routes/compliancePostureRoute
 import { registerChaosEngineeringRoutes } from "./routes/chaosEngineering";
 import { registerAutomationGapResolutionRoutes } from "./routes/automationGapResolution";
 import { registerAutomationImpactRoutes } from "./routes/automationImpactRoutes";
-import { registerPartnerActionRoutes } from "./routes/partnerActionRoutes";
+// [V2 VAULT] import { registerPartnerActionRoutes } from "./routes/partnerActionRoutes";
 import { registerAdminQuickActionsRoutes } from "./routes/adminQuickActionsRoutes";
 import { registerPublicApiRoutes } from "./routes/publicApi";
 import { registerCaspEsmaRoutes } from "./routes/caspEsmaRoutes";
@@ -143,10 +143,10 @@ import correctionRoutes from "./routes/correctionRoutes";
 import tenantDataExportRoutes from "./routes/tenantDataExports";
 import macieRoutes from "./routes/macieRoutes";
 import nitroEnclavesRoutes from "./routes/nitroEnclavesRoutes";
-import partnerMdfRoutes from "./routes/partner-mdf";
-import partnerOnboardingRoutes from "./routes/partner-onboarding";
-import partnerDemoRoutes from "./routes/partner-demo";
-import partnerExportRoutes from "./routes/partnerExportRoutes";
+// [V2 VAULT] import partnerMdfRoutes from "./routes/partner-mdf";
+// [V2 VAULT] import partnerOnboardingRoutes from "./routes/partner-onboarding";
+// [V2 VAULT] import partnerDemoRoutes from "./routes/partner-demo";
+// [V2 VAULT] import partnerExportRoutes from "./routes/partnerExportRoutes";
 import demoAccessRoutes from "./routes/demoAccessRoutes";
 import publicLeadsRoutes from "./routes/public-leads";
 import { registerInterconnectednessRoutes } from "./routes/interconnectedness";
@@ -197,8 +197,8 @@ import { registerAiTemplateRoutes } from "./routes/aiTemplates";
 import { registerAiAgentGovernanceRoutes } from "./routes/aiAgentGovernance";
 import { registerAiValidationRoutes } from "./routes/aiValidation";
 import { registerAdminOperationsRoutes } from "./routes/admin-operations/index";
-import { registerResellerOperationsRoutes } from "./routes/reseller-operations/index";
-import { registerPartnerCoachRoutes } from "./routes/partner-coach";
+// [V2 VAULT] import { registerResellerOperationsRoutes } from "./routes/reseller-operations/index";
+// [V2 VAULT] import { registerPartnerCoachRoutes } from "./routes/partner-coach";
 import { registerSeedManagementRoutes } from "./routes/seedManagement";
 import * as carfService from "./services/carfService";
 import { carfTaxService } from "./services/carfTaxService";
@@ -237,7 +237,7 @@ import { registerCustomerExperienceRoutes } from "./routes/customerExperienceRou
 import { registerRiskAssessmentRoutes } from "./routes/riskAssessment";
 import { registerInternalAuditRoutes } from "./routes/internalAudit";
 import { registerInternalAuditManagementRoutes } from "./routes/internalAuditManagementRoutes";
-import { registerSecurityTrainingRoutes } from "./routes/securityTraining";
+// [V2 VAULT] import { registerSecurityTrainingRoutes } from "./routes/securityTraining";
 import { registerPhysicalSecurityRoutes } from "./routes/physicalSecurity";
 import { registerAuditCertificationRoutes } from "./routes/auditCertificationRoutes";
 import { registerAuditPhase2Routes } from "./routes/auditPhase2Routes";
@@ -272,11 +272,11 @@ import { registerErasureCertificateRoutes } from "./routes/erasureCertificateRou
 import { registerTestnetAnchorRoutes } from "./routes/testnetAnchorRoutes";
 import autonomousAgentRoutes from "./routes/autonomousAgentRoutes";
 import publicScannerRouter from "./routes/publicScanner";
-import awsMarketplaceRouter from "./routes/awsMarketplaceRoutes";
+// [V2 VAULT] import awsMarketplaceRouter from "./routes/awsMarketplaceRoutes";
 import emailNurtureRouter from "./routes/emailNurtureRoutes";
 import whitepaperCommentsRouter from "./routes/whitepaperComments";
 import securityScanRouter from "./routes/securityScan";
-import zkProofRoutes from "./routes/zkProofRoutes";
+// [V2 VAULT] import zkProofRoutes from "./routes/zkProofRoutes";
 import predictiveAgentRoutes from "./routes/predictiveAgentRoutes";
 import integrationConnectorsRoutes from "./routes/integrationConnectorsRoutes";
 import { initializeChainConnector } from "./services/chainConnector";
@@ -443,7 +443,8 @@ import { orgProfiles, billingAccounts, invoices, invoiceLineItems, payments, inv
 import { micaWhitePapers, micaMarketingReviews, travelRuleTransfers, travelRuleVaspConnections, caspLicenses, caspFitProper, marketAbuseAlerts, insiderLists, sarFilings, analyticsProviders, aggregatedWalletScores, defiProtocolsMonitored, defiTransactions, nftCollectionsMonitored, nftHighValueTransactions, stablecoinReserves, stablecoinReserveAssets, multiChainNetworks, sandboxApplications, sandboxEngagements, daoGovernanceTracked, daoProposals, cryptoTaxReports, userTaxRecords, copilotConversations, copilotRecommendations, regulatoryPredictions, legislativeTrends, evidenceCollectors, automatedEvidence, consortiumMembership, consortiumThreatIntel, certifiedAuditors, auditorTrainingModules, regulatoryLiaisons, regulatoryEngagements, insertMicaWhitePaperSchema, insertMicaMarketingReviewSchema, insertTravelRuleTransferSchema, insertTravelRuleVaspConnectionSchema, insertCaspLicenseSchema, insertCaspFitProperSchema, insertMarketAbuseAlertSchema, insertInsiderListSchema, insertSarFilingSchema, insertAnalyticsProviderSchema, insertAggregatedWalletScoreSchema, insertDefiProtocolMonitoredSchema, insertNftCollectionMonitoredSchema, insertStablecoinReserveSchema, insertMultiChainNetworkSchema, insertSandboxApplicationSchema, insertDaoGovernanceTrackedSchema, insertDaoProposalSchema, insertCryptoTaxReportSchema, insertCopilotConversationSchema, insertEvidenceCollectorSchema, insertConsortiumMembershipSchema, insertConsortiumThreatIntelSchema, insertRegulatoryLiaisonSchema, insertRegulatoryEngagementSchema } from "@shared/schema";
 import { policyTemplates as policyTemplatesTable, policyVersionHistory, policyDrafts, policyDraftApprovals, insertPolicyTemplateSchema, insertPolicyVersionHistorySchema, insertPolicyDraftSchema, insertPolicyDraftApprovalSchema, complianceControls, insertComplianceControlSchema } from "@shared/schema";
 import { insertResellerManagedClientSchema, insertResellerOnboardingProgressSchema, insertResellerGovernanceConfigSchema, insertResellerClientHealthSnapshotSchema, insertResellerAuditorAccessSchema, insertResellerAuditorActivitySchema, insertJourneyProgressSchema, insertJourneyStepCompletionSchema } from "@shared/schema";
-import { insertMdfRequestSchema, insertPartnerSpecializationSchema, insertQbrSessionSchema, insertPartnerMdfBudgetSchema, insertPartnerQbrTemplateSchema, insertPartnerQbrReportSchema, partnerQbrTemplates, partnerQbrReports } from "@shared/schema";
+// [V2 VAULT] Partner/MDF/QBR schemas — vaulted with partner.ts
+// import { insertMdfRequestSchema, insertPartnerSpecializationSchema, insertQbrSessionSchema, insertPartnerMdfBudgetSchema, insertPartnerQbrTemplateSchema, insertPartnerQbrReportSchema, partnerQbrTemplates, partnerQbrReports } from "@shared/schema";
 import PDFDocument from "pdfkit";
 import { drawHalogateHeader, drawCertificateBorder, drawCertificateFooter, HALOGATE_COLORS } from "./documents/pdfBranding";
 import { blockchainCustomerConnections, blockchainConnectionEvents, blockchainConnectionAuditLog, insertBlockchainCustomerConnectionSchema } from "@shared/schema";
@@ -459,7 +460,7 @@ import { logger } from "./logger";
 import { registerDpaDatasetMonitoringRoutes } from "./routes/monitoringRoutes";
 import { registerDsarMonitoringRoutes } from "./routes/dsarMonitoringRoutes";
 import { registerPdfReportRoutes } from "./routes/pdfReportRoutes";
-import { registerPartnerPortalRoutes } from "./routes/partnerPortalRoutes";
+// [V2 VAULT] import { registerPartnerPortalRoutes } from "./routes/partnerPortalRoutes";
 import { registerPrivacyPortalRoutes } from "./routes/privacyPortalRoutes";
 import { registerEvidenceLibraryRoutes } from "./routes/evidenceLibraryRoutes";
 import { registerRegulatoryEndpoints } from "./routes/regulatoryEndpoints";
@@ -867,19 +868,17 @@ export async function registerRoutes(
   // Register Seed Management routes
   registerSeedManagementRoutes(app);
   // Register Reseller Operations routes
-  registerResellerOperationsRoutes(app);
+  // [V2 VAULT] registerResellerOperationsRoutes(app);
 
-  // Register Partner Coach Mode routes
-  registerPartnerCoachRoutes(app);
+  // [V2 VAULT] registerPartnerCoachRoutes(app);
 
-  // Register Partner Data Export routes (managed services integration)
-  app.use("/api/partner/exports", isAuthenticated, partnerExportRoutes);
+  // [V2 VAULT] app.use("/api/partner/exports", isAuthenticated, partnerExportRoutes);
 
-  // Register Partner Channel Phase 2 routes (MDF, Onboarding, Demo Environments)
-  app.use("/api/partner-mdf", isAuthenticated, partnerMdfRoutes);
-  app.use("/api/partner-onboarding", isAuthenticated, partnerOnboardingRoutes);
+  // [V2 VAULT] Partner Channel Phase 2 routes (MDF, Onboarding, Demo Environments)
+  // [V2 VAULT] app.use("/api/partner-mdf", isAuthenticated, partnerMdfRoutes);
+  // [V2 VAULT] app.use("/api/partner-onboarding", isAuthenticated, partnerOnboardingRoutes);
   app.use("/api/leads", createRateLimit({ windowMs: 60000, max: 10 }), publicLeadsRoutes);
-  app.use("/api/partner-demo", createRateLimit({ windowMs: 60000, max: 5 }), partnerDemoRoutes);
+  // [V2 VAULT] app.use("/api/partner-demo", createRateLimit({ windowMs: 60000, max: 5 }), partnerDemoRoutes);
   app.use("/api/demo-access", createRateLimit({ windowMs: 60000, max: 5 }), demoAccessRoutes);
 
   // Register Gap Implementation routes (SOX, Change Mgmt, Vuln Mgmt, TPRM, etc.)
@@ -937,7 +936,7 @@ export async function registerRoutes(
   app.use("/api/chain", isAuthenticated, chainConnectorRouter);
   // Public Data Risk Scanner (no auth required - lead generation)
   app.use("/api/public", publicScannerRouter);
-  app.use("/marketplace", awsMarketplaceRouter);
+  // [V2 VAULT] app.use("/marketplace", awsMarketplaceRouter);
   app.use("/api/nurture", createRateLimit({ windowMs: 60000, max: 5 }), emailNurtureRouter);
   app.use("/api/whitepaper", createRateLimit({ windowMs: 60000, max: 10 }), whitepaperCommentsRouter);
   registerChainEvidenceRoutes(app);
@@ -947,7 +946,7 @@ export async function registerRoutes(
   registerErasureCertificateRoutes(app);
   registerTestnetAnchorRoutes(app);
   app.use("/api/chain-agents", isAuthenticated, autonomousAgentRoutes);
-  app.use("/api/zk/proofs", isAuthenticated, zkProofRoutes);
+  // [V2 VAULT] app.use("/api/zk/proofs", isAuthenticated, zkProofRoutes);
   app.use("/api/predictive-agent", isAuthenticated, predictiveAgentRoutes);
   app.use("/api/integrations/hub", isAuthenticated, integrationConnectorsRoutes);
   app.use("/api/security", isAuthenticated, securityScanRouter);
@@ -1461,7 +1460,7 @@ export async function registerRoutes(
   registerDpaDatasetMonitoringRoutes(app);
   registerDsarMonitoringRoutes(app);
   registerPdfReportRoutes(app);
-  registerPartnerPortalRoutes(app);
+  // [V2 VAULT] registerPartnerPortalRoutes(app);
   registerSecurityQuestionnaireRoutes(app);
   registerPrivacyPortalRoutes(app);
   registerEvidenceLibraryRoutes(app);
@@ -1504,7 +1503,7 @@ export async function registerRoutes(
   registerVerticalPresetRoutes(app);
   registerUserProfileRoutes(app);
   registerAutonomousAgentRoutes(app);
-  registerResellerClientManagementRoutes(app);
+  // [V2 VAULT] registerResellerClientManagementRoutes(app);
 
   registerLevel2ComplianceRoutes(app);
   registerPersistentTravelRuleDemoRoutes(app);
@@ -1512,7 +1511,7 @@ export async function registerRoutes(
   registerDoraResilienceModuleRoutes(app);
   registerDoraCompletionRoutes(app);
   registerMicaCompletionRoutes(app);
-  registerResellerPipelineRoutes(app);
+  // [V2 VAULT] registerResellerPipelineRoutes(app);
   registerAwsServiceRoutes(app);
   registerMicaPersistentDemoRoutes(app);
   registerHelpdeskRoutes(app);
@@ -1521,7 +1520,7 @@ export async function registerRoutes(
   registerChaosEngineeringRoutes(app);
   registerAutomationGapResolutionRoutes(app);
   registerAutomationImpactRoutes(app);
-  registerPartnerActionRoutes(app);
+  // [V2 VAULT] registerPartnerActionRoutes(app);
   registerAdminQuickActionsRoutes(app);
   await registerPublicApiRoutes(app);
   registerInterconnectednessRoutes(app);
@@ -2063,7 +2062,7 @@ export async function registerRoutes(
   registerCustomerExperienceRoutes(app);
   registerRiskAssessmentRoutes(app);
   registerInternalAuditRoutes(app);
-  registerSecurityTrainingRoutes(app);
+  // [V2 VAULT] registerSecurityTrainingRoutes(app);
   registerPhysicalSecurityRoutes(app);
   registerAuditCertificationRoutes(app);
   registerAuditPhase2Routes(app);
