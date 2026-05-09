@@ -2785,134 +2785,136 @@ export async function createVendor(vendor: InsertVendorRegistryEntry): Promise<V
 }
 
 export async function updateVendor(id: string, data: Partial<VendorRegistryEntry>): Promise<VendorRegistryEntry | undefined> {
-  // HIGH PRIORITY FIX: Validate vendor onboarding workflow before approval
-  const [existing] = await db
-    .select()
-    .from(vendorRegistry)
-    .where(eq(vendorRegistry.id, id))
-    .limit(1);
+    return await withPlatformContext(async (tx) => {
+      // HIGH PRIORITY FIX: Validate vendor onboarding workflow before approval
+      const [existing] = await tx
+        .select()
+        .from(vendorRegistry)
+        .where(eq(vendorRegistry.id, id))
+        .limit(1);
 
-  if (!existing) {
-    throw new Error("Vendor not found");
-  }
-
-  // If attempting to approve vendor, ensure risk assessment is complete
-  if (data.status === "approved" && existing.status !== "approved") {
-    // Validate risk assessment has been completed
-    if (!existing.lastRiskAssessmentAt) {
-      throw new Error(
-        "Cannot approve vendor without completed risk assessment. " +
-        "Please complete risk assessment before approving vendor."
-      );
-    }
-
-    // Ensure risk level is assigned
-    if (!existing.riskLevel) {
-      throw new Error(
-        "Cannot approve vendor without assigned risk level. " +
-        "Please complete risk assessment and assign appropriate risk level."
-      );
-    }
-
-    // For high/critical risk vendors, require additional validations
-    if (existing.riskLevel === "high" || existing.riskLevel === "critical") {
-      // Ensure security review is recent (within last 90 days)
-      const daysSinceAssessment = existing.lastRiskAssessmentAt
-        ? (new Date().getTime() - existing.lastRiskAssessmentAt.getTime()) / (1000 * 60 * 60 * 24)
-        : 999;
-
-      if (daysSinceAssessment > 90) {
-        throw new Error(
-          `Cannot approve ${existing.riskLevel} risk vendor with stale risk assessment ` +
-          `(${Math.round(daysSinceAssessment)} days old). Please update risk assessment (must be within 90 days).`
-        );
+      if (!existing) {
+        throw new Error("Vendor not found");
       }
 
-      // Require certifications for high/critical risk vendors
-      if (!existing.certifications || existing.certifications.length === 0) {
-        logger.warn(
-          `[Vendor Warning] Approving ${existing.riskLevel} risk vendor ${existing.name} ` +
-          "without documented security certifications. Consider requiring ISO 27001, SOC 2, or equivalent."
-        );
+      // If attempting to approve vendor, ensure risk assessment is complete
+      if (data.status === "approved" && existing.status !== "approved") {
+        // Validate risk assessment has been completed
+        if (!existing.lastRiskAssessmentAt) {
+          throw new Error(
+            "Cannot approve vendor without completed risk assessment. " +
+            "Please complete risk assessment before approving vendor."
+          );
+        }
+
+        // Ensure risk level is assigned
+        if (!existing.riskLevel) {
+          throw new Error(
+            "Cannot approve vendor without assigned risk level. " +
+            "Please complete risk assessment and assign appropriate risk level."
+          );
+        }
+
+        // For high/critical risk vendors, require additional validations
+        if (existing.riskLevel === "high" || existing.riskLevel === "critical") {
+          // Ensure security review is recent (within last 90 days)
+          const daysSinceAssessment = existing.lastRiskAssessmentAt
+            ? (new Date().getTime() - existing.lastRiskAssessmentAt.getTime()) / (1000 * 60 * 60 * 24)
+            : 999;
+
+          if (daysSinceAssessment > 90) {
+            throw new Error(
+              `Cannot approve ${existing.riskLevel} risk vendor with stale risk assessment ` +
+              `(${Math.round(daysSinceAssessment)} days old). Please update risk assessment (must be within 90 days).`
+            );
+          }
+
+          // Require certifications for high/critical risk vendors
+          if (!existing.certifications || existing.certifications.length === 0) {
+            logger.warn(
+              `[Vendor Warning] Approving ${existing.riskLevel} risk vendor ${existing.name} ` +
+              "without documented security certifications. Consider requiring ISO 27001, SOC 2, or equivalent."
+            );
+          }
+        }
+
+        // Set onboardedAt timestamp
+        if (!data.onboardedAt) {
+          data.onboardedAt = new Date();
+        }
+
+        logger.info(`[Vendor] Approved vendor: ${existing.name} (Risk: ${existing.riskLevel})`);
       }
-    }
 
-    // Set onboardedAt timestamp
-    if (!data.onboardedAt) {
-      data.onboardedAt = new Date();
-    }
+      // CRITICAL FIX: Validate termination workflow with active dependency checks
+      if (data.status === "terminated" && existing.status !== "terminated") {
+        // Check for active Data Processing Agreements
+        const activeDPAs = await tx
+          .select()
+          .from(dataProcessingAgreements)
+          .where(
+            and(
+              eq(dataProcessingAgreements.vendorId, id),
+              or(
+                eq(dataProcessingAgreements.status, "signed"),
+                eq(dataProcessingAgreements.status, "draft"),
+                eq(dataProcessingAgreements.status, "sent")
+              )
+            )
+          );
 
-    logger.info(`[Vendor] Approved vendor: ${existing.name} (Risk: ${existing.riskLevel})`);
-  }
+        if (activeDPAs.length > 0) {
+          throw new Error(
+            `Cannot terminate vendor: ${activeDPAs.length} active DPA(s) must be terminated first. ` +
+            `GDPR Article 28 requires valid processing agreements for all data processing activities.`
+          );
+        }
 
-  // CRITICAL FIX: Validate termination workflow with active dependency checks
-  if (data.status === "terminated" && existing.status !== "terminated") {
-    // Check for active Data Processing Agreements
-    const activeDPAs = await db
-      .select()
-      .from(dataProcessingAgreements)
-      .where(
-        and(
-          eq(dataProcessingAgreements.vendorId, id),
-          or(
-            eq(dataProcessingAgreements.status, "signed"),
-            eq(dataProcessingAgreements.status, "draft"),
-            eq(dataProcessingAgreements.status, "sent")
-          )
-        )
-      );
+        // Check for active data flow connections
+        const activeFlows = await tx
+          .select()
+          .from(dataFlowConnections)
+          .where(
+            and(
+              or(
+                eq(dataFlowConnections.sourceId, id),
+                eq(dataFlowConnections.targetId, id)
+              ),
+              eq(dataFlowConnections.isActive, true)
+            )
+          );
 
-    if (activeDPAs.length > 0) {
-      throw new Error(
-        `Cannot terminate vendor: ${activeDPAs.length} active DPA(s) must be terminated first. ` +
-        `GDPR Article 28 requires valid processing agreements for all data processing activities.`
-      );
-    }
+        if (activeFlows.length > 0) {
+          throw new Error(
+            `Cannot terminate vendor: ${activeFlows.length} active data flow(s) must be disabled first. ` +
+            `All data transfers to/from this vendor must cease before termination.`
+          );
+        }
 
-    // Check for active data flow connections
-    const activeFlows = await db
-      .select()
-      .from(dataFlowConnections)
-      .where(
-        and(
-          or(
-            eq(dataFlowConnections.sourceId, id),
-            eq(dataFlowConnections.targetId, id)
-          ),
-          eq(dataFlowConnections.isActive, true)
-        )
-      );
+        // Require documented termination reason (minimum 20 characters for meaningful explanation)
+        if (!data.terminationReason || data.terminationReason.trim().length < 20) {
+          throw new Error(
+            "Cannot terminate vendor: termination reason is required (minimum 20 characters). " +
+            "Please document the reason for vendor termination for audit trail."
+          );
+        }
 
-    if (activeFlows.length > 0) {
-      throw new Error(
-        `Cannot terminate vendor: ${activeFlows.length} active data flow(s) must be disabled first. ` +
-        `All data transfers to/from this vendor must cease before termination.`
-      );
-    }
+        if (!data.terminatedAt) {
+          data.terminatedAt = new Date();
+        }
 
-    // Require documented termination reason (minimum 20 characters for meaningful explanation)
-    if (!data.terminationReason || data.terminationReason.trim().length < 20) {
-      throw new Error(
-        "Cannot terminate vendor: termination reason is required (minimum 20 characters). " +
-        "Please document the reason for vendor termination for audit trail."
-      );
-    }
+        logger.info(`[Vendor] Terminated vendor: ${existing.name} - Reason: ${data.terminationReason}`);
+        logger.info(`[Vendor] - Verified no active DPAs or data flows`);
+      }
 
-    if (!data.terminatedAt) {
-      data.terminatedAt = new Date();
-    }
+      const [updated] = await tx
+        .update(vendorRegistry)
+        .set({ ...data, updatedAt: new Date() })
+        .where(eq(vendorRegistry.id, id))
+        .returning();
 
-    logger.info(`[Vendor] Terminated vendor: ${existing.name} - Reason: ${data.terminationReason}`);
-    logger.info(`[Vendor] - Verified no active DPAs or data flows`);
-  }
-
-  const [updated] = await db
-    .update(vendorRegistry)
-    .set({ ...data, updatedAt: new Date() })
-    .where(eq(vendorRegistry.id, id))
-    .returning();
-
-  return updated;
+      return await updated;
+    });
 }
 
 export async function getModuleVendors(orgProfileId: string): Promise<ModuleVendor[]> {
@@ -3624,6 +3626,21 @@ export async function seedRegulatoryCrossReferences(): Promise<void> {
     if (existing.length > 0) {
       return;
     }
+
+    logger.info("  ⚖️ Seeding regulatory cross-references...");
+    const { regulatoryCrossReferenceSeedData } = await import("../seeds/enterpriseSeedData");
+
+    // Batch into groups of 50 to stay within parameter limits
+    const BATCH_SIZE = 50;
+    let totalSeeded = 0;
+
+    for (let i = 0; i < regulatoryCrossReferenceSeedData.length; i += BATCH_SIZE) {
+      const batch = regulatoryCrossReferenceSeedData.slice(i, i + BATCH_SIZE);
+      await tx.insert(regulatoryCrossReferences).values(batch).onConflictDoNothing();
+      totalSeeded += batch.length;
+    }
+
+    logger.info(`  ✅ Seeded ${totalSeeded} regulatory cross-references`);
   });
 }
 
@@ -4035,12 +4052,14 @@ export async function linkPolicyToControl(
   notes?: string,
   createdBy?: string
 ): Promise<PolicyControlMapping> {
-  const [mapping] = await db
-    .insert(policyControlMappings)
-    .values({ orgProfileId, policyId, controlId, mappingType, notes, createdBy })
-    .onConflictDoNothing()
-    .returning();
-  return mapping;
+    return await withTenantRLS(orgProfileId, async (tx) => {
+      const [mapping] = await tx
+        .insert(policyControlMappings)
+        .values({ orgProfileId, policyId, controlId, mappingType, notes, createdBy })
+        .onConflictDoNothing()
+        .returning();
+      return await mapping;
+    });
 }
 
 export async function unlinkPolicyFromControl(
@@ -4048,38 +4067,44 @@ export async function unlinkPolicyFromControl(
   policyId: string,
   controlId: string
 ): Promise<void> {
-  await db
-    .delete(policyControlMappings)
-    .where(
-      and(
-        eq(policyControlMappings.orgProfileId, orgProfileId),
-        eq(policyControlMappings.policyId, policyId),
-        eq(policyControlMappings.controlId, controlId)
-      )
-    );
+    return await withTenantRLS(orgProfileId, async (tx) => {
+      await tx
+        .delete(policyControlMappings)
+        .where(
+          and(
+            eq(policyControlMappings.orgProfileId, orgProfileId),
+            eq(policyControlMappings.policyId, policyId),
+            eq(policyControlMappings.controlId, controlId)
+          )
+        );
+    });
 }
 
 export async function getPolicyControls(orgProfileId: string, policyId: string): Promise<PolicyControlMapping[]> {
-  return db
-    .select()
-    .from(policyControlMappings)
-    .where(
-      and(
-        eq(policyControlMappings.orgProfileId, orgProfileId),
-        eq(policyControlMappings.policyId, policyId)
-      )
-    );
+    return await withTenantRLS(orgProfileId, async (tx) => {
+      return await tx
+        .select()
+        .from(policyControlMappings)
+        .where(
+          and(
+            eq(policyControlMappings.orgProfileId, orgProfileId),
+            eq(policyControlMappings.policyId, policyId)
+          )
+        );
+    });
 }
 
 export async function getControlPolicies(orgProfileId: string, controlId: string): Promise<PolicyControlMapping[]> {
-  return db
-    .select()
-    .from(policyControlMappings)
-    .where(
-      and(
-        eq(policyControlMappings.orgProfileId, orgProfileId),
-        eq(policyControlMappings.controlId, controlId)
-      )
-    );
+    return await withTenantRLS(orgProfileId, async (tx) => {
+      return await tx
+        .select()
+        .from(policyControlMappings)
+        .where(
+          and(
+            eq(policyControlMappings.orgProfileId, orgProfileId),
+            eq(policyControlMappings.controlId, controlId)
+          )
+        );
+    });
 }
 

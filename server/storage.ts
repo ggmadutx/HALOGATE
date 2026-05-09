@@ -829,7 +829,7 @@ export interface IStorage {
   // Roadmap Tasks
   getRoadmapTasks(orgProfileId?: string): Promise<RoadmapTask[]>;
   createRoadmapTask(task: InsertRoadmapTask): Promise<RoadmapTask>;
-  updateRoadmapTask(id: string, data: Partial<RoadmapTask>): Promise<RoadmapTask | undefined>;
+  updateRoadmapTask(id: string, orgProfileId: string, data: Partial<RoadmapTask>): Promise<RoadmapTask | undefined>;
 
   // Incidents
   getIncidents(): Promise<Incident[]>;

@@ -2718,11 +2718,20 @@ QUIZ TOPICS:
   app.patch("/api/roadmap/:id", isAuthenticated, validateBody(roadmapUpdateSchema), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { id } = req.params;
+      const user = req.user as any;
+      const userId = user?.claims?.sub;
+      const dbUser = await storage.getUser(userId);
+      const orgProfileId = dbUser?.orgProfileId;
+
+      if (!orgProfileId) {
+        return res.status(403).json({ error: "No organization associated with user" });
+      }
+
       const updateData = req.body;
       if (updateData.isCompleted) {
         updateData.completedAt = new Date();
       }
-      const updated = await storage.updateRoadmapTask(id, updateData);
+      const updated = await storage.updateRoadmapTask(id, orgProfileId.toString(), updateData);
       if (!updated) {
         return res.status(404).json({ error: "Task not found" });
       }

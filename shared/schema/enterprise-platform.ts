@@ -109,7 +109,7 @@ import {
   vulnStatusEnum,
   walletRiskLevelEnum,
 } from "./core";
-import { resellerPartners } from "./partner";
+
 import { aiContentFeedback, aiPromptTemplates } from "./regulatory";
 import { orgProfiles } from "./enterprise-org";
 import { thirdPartyVendors, vendorQuestionnaires } from "./enterprise-compliance";
@@ -167,7 +167,7 @@ export const supportTickets = pgTable(
     assignedToUserId: varchar("assigned_to_user_id").references(() => users.id),
 
     // Reseller relationship (if ticket from reseller's client)
-    resellerPartnerId: varchar("reseller_partner_id").references(() => resellerPartners.id),
+    resellerPartnerId: varchar("reseller_partner_id"),
 
     // SLA Tracking
     slaResponseDeadline: timestamp("sla_response_deadline"),

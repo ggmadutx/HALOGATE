@@ -267,11 +267,13 @@ export async function createRoadmapTask(task: InsertRoadmapTask): Promise<Roadma
   });
 }
 
-export async function updateRoadmapTask(id: string, data: Partial<RoadmapTask>): Promise<RoadmapTask | undefined> {
-  const [updated] = await db
-    .update(roadmapTasks)
-    .set({ ...data, updatedAt: new Date() })
-    .where(eq(roadmapTasks.id, id))
-    .returning();
-  return updated;
+export async function updateRoadmapTask(id: string, orgProfileId: string, data: Partial<RoadmapTask>): Promise<RoadmapTask | undefined> {
+  return withTenantRLS(orgProfileId, async (tx) => {
+    const [updated] = await tx
+      .update(roadmapTasks)
+      .set({ ...data, updatedAt: new Date() })
+      .where(and(eq(roadmapTasks.id, id), eq(roadmapTasks.orgProfileId, orgProfileId)))
+      .returning();
+    return updated;
+  });
 }

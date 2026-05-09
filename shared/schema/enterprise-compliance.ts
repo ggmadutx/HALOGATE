@@ -75,7 +75,7 @@ import {
   vendorAssessmentTypeEnum,
   vendorQuestionnaireStatusEnum,
 } from "./core";
-import { resellerEscalations } from "./partner";
+
 import { orgProfiles } from "./enterprise-org";
 
 // Third-Party Risk Management Enums
@@ -2640,9 +2640,7 @@ export const escalationAssignments = pgTable(
     id: varchar("id")
       .primaryKey()
       .default(sql`gen_random_uuid()`),
-    escalationId: varchar("escalation_id")
-      .notNull()
-      .references(() => resellerEscalations.id),
+    escalationId: varchar("escalation_id").notNull(),
 
     // Queue assignment
     assignedQueue: adminQueueEnum("assigned_queue").notNull(),

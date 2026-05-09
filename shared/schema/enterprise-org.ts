@@ -32,7 +32,7 @@ import {
   subscriptionTierEnum,
   users,
 } from "./core";
-import { resellerClientSubmissions, resellerPartners } from "./partner";
+
 
 export const pricingInquiries = pgTable(
   "pricing_inquiries",
@@ -128,10 +128,8 @@ export const orgProfiles = pgTable("org_profiles", {
   onboardingCompletedAt: timestamp("onboarding_completed_at"),
 
   // Reseller Partner Linkage
-  resellerPartnerId: varchar("reseller_partner_id").references(() => resellerPartners.id),
-  resellerSubmissionId: varchar("reseller_submission_id").references(
-    () => resellerClientSubmissions.id,
-  ),
+  resellerPartnerId: varchar("reseller_partner_id"),
+  resellerSubmissionId: varchar("reseller_submission_id"),
   provisionedViaReseller: boolean("provisioned_via_reseller").default(false),
 
   // Program Generation

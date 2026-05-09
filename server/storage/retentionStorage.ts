@@ -1,4 +1,4 @@
-import { db } from "../db";
+import { db, withTenantRLS, withPlatformContext } from "../db";
 import { eq, desc, and, lt } from "drizzle-orm";
 import { logger } from "../logger";
 import {
@@ -8,43 +8,75 @@ import {
 } from "@shared/schema";
 
 export async function getRetentionSchedules(orgProfileId?: string): Promise<RetentionSchedule[]> {
-  if (orgProfileId) {
-    return db.select().from(retentionSchedules)
-      .where(eq(retentionSchedules.orgProfileId, orgProfileId))
-      .orderBy(desc(retentionSchedules.createdAt));
-  }
-  logger.debug('[Security] getRetentionSchedules() called without orgProfileId - should only be used by platform admins');
-  return db.select().from(retentionSchedules).orderBy(desc(retentionSchedules.createdAt));
+    if (orgProfileId) {
+      return await withTenantRLS(orgProfileId, async (tx) => {
+        if (orgProfileId) {
+        return await tx.select().from(retentionSchedules)
+          .where(eq(retentionSchedules.orgProfileId, orgProfileId))
+          .orderBy(desc(retentionSchedules.createdAt));
+      }
+      logger.debug('[Security] getRetentionSchedules() called without orgProfileId - should only be used by platform admins');
+      return await tx.select().from(retentionSchedules).orderBy(desc(retentionSchedules.createdAt));
+      });
+    }
+    return await withPlatformContext(async (tx) => {
+      if (orgProfileId) {
+        return await tx.select().from(retentionSchedules)
+          .where(eq(retentionSchedules.orgProfileId, orgProfileId))
+          .orderBy(desc(retentionSchedules.createdAt));
+      }
+      logger.debug('[Security] getRetentionSchedules() called without orgProfileId - should only be used by platform admins');
+      return await tx.select().from(retentionSchedules).orderBy(desc(retentionSchedules.createdAt));
+    });
 }
 
 export async function getRetentionSchedule(id: string, orgProfileId?: string): Promise<RetentionSchedule | undefined> {
-  if (orgProfileId) {
-    const [schedule] = await db.select().from(retentionSchedules)
-      .where(and(eq(retentionSchedules.id, id), eq(retentionSchedules.orgProfileId, orgProfileId)));
-    return schedule;
-  }
-  const [schedule] = await db.select().from(retentionSchedules).where(eq(retentionSchedules.id, id));
-  return schedule;
+    if (orgProfileId) {
+      return await withTenantRLS(orgProfileId, async (tx) => {
+        if (orgProfileId) {
+        const [schedule] = await tx.select().from(retentionSchedules)
+          .where(and(eq(retentionSchedules.id, id), eq(retentionSchedules.orgProfileId, orgProfileId)));
+        return await schedule;
+      }
+      const [schedule] = await tx.select().from(retentionSchedules).where(eq(retentionSchedules.id, id));
+      return await schedule;
+      });
+    }
+    return await withPlatformContext(async (tx) => {
+      if (orgProfileId) {
+        const [schedule] = await tx.select().from(retentionSchedules)
+          .where(and(eq(retentionSchedules.id, id), eq(retentionSchedules.orgProfileId, orgProfileId)));
+        return await schedule;
+      }
+      const [schedule] = await tx.select().from(retentionSchedules).where(eq(retentionSchedules.id, id));
+      return await schedule;
+    });
 }
 
 export async function createRetentionSchedule(data: InsertRetentionSchedule): Promise<RetentionSchedule> {
-  const [created] = await db.insert(retentionSchedules).values(data).returning();
-  return created;
+    return await withPlatformContext(async (tx) => {
+      const [created] = await tx.insert(retentionSchedules).values(data).returning();
+      return await created;
+    });
 }
 
 export async function updateRetentionSchedule(id: string, data: Partial<RetentionSchedule>): Promise<RetentionSchedule | undefined> {
-  const [updated] = await db.update(retentionSchedules)
-    .set({ ...data, updatedAt: new Date() })
-    .where(eq(retentionSchedules.id, id))
-    .returning();
-  return updated;
+    return await withPlatformContext(async (tx) => {
+      const [updated] = await tx.update(retentionSchedules)
+        .set({ ...data, updatedAt: new Date() })
+        .where(eq(retentionSchedules.id, id))
+        .returning();
+      return await updated;
+    });
 }
 
 export async function getOverdueReviews(orgProfileId: string): Promise<RetentionSchedule[]> {
-  return db.select().from(retentionSchedules)
-    .where(and(
-      eq(retentionSchedules.orgProfileId, orgProfileId),
-      lt(retentionSchedules.nextReviewDate, new Date())
-    ))
-    .orderBy(retentionSchedules.nextReviewDate);
+    return await withTenantRLS(orgProfileId, async (tx) => {
+      return await tx.select().from(retentionSchedules)
+        .where(and(
+          eq(retentionSchedules.orgProfileId, orgProfileId),
+          lt(retentionSchedules.nextReviewDate, new Date())
+        ))
+        .orderBy(retentionSchedules.nextReviewDate);
+    });
 }

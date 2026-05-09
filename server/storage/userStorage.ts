@@ -28,44 +28,46 @@ export async function getUserByEmail(email: string): Promise<User | undefined> {
 }
 
 export async function upsertUser(userData: UpsertUser): Promise<User> {
-  // First try to find existing user by email
-  if (userData.email) {
-    const [existingUser] = await db.select().from(users).where(eq(users.email, userData.email));
-    if (existingUser) {
-      // Update existing user by email. Only include fields that were
-      // explicitly provided in `userData` so callers (e.g. OIDC profile
-      // refresh) cannot accidentally clobber server-managed fields like
-      // `role` or `orgProfileId` by passing partial data.
-      const updateSet: Record<string, unknown> = { updatedAt: new Date() };
-      if (userData.firstName !== undefined) updateSet.firstName = userData.firstName;
-      if (userData.lastName !== undefined) updateSet.lastName = userData.lastName;
-      if (userData.profileImageUrl !== undefined) updateSet.profileImageUrl = userData.profileImageUrl;
-      if (userData.role !== undefined) updateSet.role = userData.role;
-      if (userData.orgProfileId !== undefined) updateSet.orgProfileId = userData.orgProfileId;
-      const [updated] = await db
-        .update(users)
-        .set(updateSet)
-        .where(eq(users.email, userData.email))
-        .returning();
-      return updated;
-    }
-  }
+    return await withPlatformContext(async (tx) => {
+      // First try to find existing user by email
+      if (userData.email) {
+        const [existingUser] = await tx.select().from(users).where(eq(users.email, userData.email));
+        if (existingUser) {
+          // Update existing user by email. Only include fields that were
+          // explicitly provided in `userData` so callers (e.g. OIDC profile
+          // refresh) cannot accidentally clobber server-managed fields like
+          // `role` or `orgProfileId` by passing partial data.
+          const updateSet: Record<string, unknown> = { updatedAt: new Date() };
+          if (userData.firstName !== undefined) updateSet.firstName = userData.firstName;
+          if (userData.lastName !== undefined) updateSet.lastName = userData.lastName;
+          if (userData.profileImageUrl !== undefined) updateSet.profileImageUrl = userData.profileImageUrl;
+          if (userData.role !== undefined) updateSet.role = userData.role;
+          if (userData.orgProfileId !== undefined) updateSet.orgProfileId = userData.orgProfileId;
+          const [updated] = await tx
+            .update(users)
+            .set(updateSet)
+            .where(eq(users.email, userData.email))
+            .returning();
+          return await updated;
+        }
+      }
 
-  // Insert new user (with conflict on id for edge cases)
-  return withPlatformContext(async (tx) => {
-    const [user] = await tx
-      .insert(users)
-      .values(userData)
-      .onConflictDoUpdate({
-        target: users.id,
-        set: {
-          ...userData,
-          updatedAt: new Date(),
-        },
-      })
-      .returning();
-    return user;
-  });
+      // Insert new user (with conflict on id for edge cases)
+      return await withPlatformContext(async (tx) => {
+        const [user] = await tx
+          .insert(users)
+          .values(userData)
+          .onConflictDoUpdate({
+            target: users.id,
+            set: {
+              ...userData,
+              updatedAt: new Date(),
+            },
+          })
+          .returning();
+        return await user;
+      });
+    });
 }
 
 export async function getAllUsers(orgProfileId?: string): Promise<User[]> {

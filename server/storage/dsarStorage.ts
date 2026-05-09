@@ -133,8 +133,10 @@ export async function getDsarResponseTemplatesByType(type: string, orgProfileId?
 }
 
 export async function getDefaultDsarResponseTemplate(type: string): Promise<DsarResponseTemplate | undefined> {
-  const [template] = await db.select().from(dsarResponseTemplates).where(and(eq(dsarResponseTemplates.type, type as any), eq(dsarResponseTemplates.isDefault, true)));
-  return template;
+    return await withPlatformContext(async (tx) => {
+      const [template] = await tx.select().from(dsarResponseTemplates).where(and(eq(dsarResponseTemplates.type, type as any), eq(dsarResponseTemplates.isDefault, true)));
+      return await template;
+    });
 }
 
 export async function createDsarResponseTemplate(template: InsertDsarResponseTemplate): Promise<DsarResponseTemplate> {

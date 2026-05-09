@@ -55,10 +55,10 @@ import {
   templateContentSourceEnum,
   templateDocStatusEnum,
   users,
+  dataFlowDestinationTypeEnum,
+  dataFlowTypeEnum,
 } from "./core";
 import { orgProfiles } from "./enterprise";
-import { resellerPartners } from "./partner";
-import { policies } from "./training";
 
 // Enums
 
@@ -1858,7 +1858,7 @@ export const customerPolicyDeployments = pgTable(
     orgProfileId: varchar("org_profile_id")
       .references(() => orgProfiles.id)
       .notNull(),
-    policyId: varchar("policy_id").references(() => policies.id), // The created customer policy
+    policyId: varchar("policy_id"), // The created customer policy (reference to vaulted training module)
     deployedAt: timestamp("deployed_at").defaultNow(),
     deployedBy: varchar("deployed_by"), // Admin user who deployed
     deploymentType: varchar("deployment_type").default("manual"), // manual, auto, bulk
@@ -2113,133 +2113,7 @@ export const insertPredictionModelSchema = createInsertSchema(predictionModels).
 export type InsertPredictionModel = z.infer<typeof insertPredictionModelSchema>;
 export type PredictionModel = typeof predictionModels.$inferSelect;
 
-// =====================================================
-// Reseller Domain - Client Management & Data Persistence
-// =====================================================
 
-// =====================================================
-// Reseller Domain - Client Management & Data Persistence
-// =====================================================
-
-export const resellerManagedClients = pgTable(
-  "reseller_managed_clients",
-  {
-    id: varchar("id")
-      .primaryKey()
-      .default(sql`gen_random_uuid()`),
-    resellerId: varchar("reseller_id")
-      .references(() => resellerPartners.id)
-      .notNull(),
-    clientName: varchar("client_name", { length: 255 }).notNull(),
-    clientType: varchar("client_type", { length: 100 }),
-    industry: varchar("industry", { length: 100 }),
-    primaryContactName: varchar("primary_contact_name", { length: 255 }),
-    primaryContactEmail: varchar("primary_contact_email", { length: 255 }),
-    status: varchar("status", { length: 50 }).default("onboarding"),
-    selectedFrameworks: text("selected_frameworks").array(),
-    seatCount: integer("seat_count").default(1),
-    userCapTotal: integer("user_cap_total").default(100),
-    userCapEmployees: integer("user_cap_employees").default(0),
-    userCapResellerStaff: integer("user_cap_reseller_staff").default(0),
-    monthlyFee: integer("monthly_fee").default(5000),
-    contractStartDate: timestamp("contract_start_date"),
-    contractEndDate: timestamp("contract_end_date"),
-    notes: text("notes"),
-    createdAt: timestamp("created_at").defaultNow(),
-    updatedAt: timestamp("updated_at").defaultNow(),
-  },
-  (table) => ({
-    resellerIdx: index("reseller_managed_clients_reseller_idx").on(table.resellerId),
-    statusIdx: index("reseller_managed_clients_status_idx").on(table.status),
-  }),
-);
-
-export const resellerOnboardingProgress = pgTable(
-  "reseller_onboarding_progress",
-  {
-    id: varchar("id")
-      .primaryKey()
-      .default(sql`gen_random_uuid()`),
-    clientId: varchar("client_id")
-      .references(() => resellerManagedClients.id, { onDelete: "cascade" })
-      .notNull(),
-    resellerId: varchar("reseller_id")
-      .references(() => resellerPartners.id)
-      .notNull(),
-    phase: varchar("phase", { length: 50 }).notNull(),
-    stepId: varchar("step_id", { length: 100 }).notNull(),
-    stepTitle: varchar("step_title", { length: 255 }).notNull(),
-    isCompleted: boolean("is_completed").default(false),
-    completedAt: timestamp("completed_at"),
-    completedBy: varchar("completed_by", { length: 255 }),
-    notes: text("notes"),
-    version: integer("version").default(1),
-    createdAt: timestamp("created_at").defaultNow(),
-    updatedAt: timestamp("updated_at").defaultNow(),
-  },
-  (table) => ({
-    clientIdx: index("reseller_onboarding_client_idx").on(table.clientId),
-    phaseIdx: index("reseller_onboarding_phase_idx").on(table.phase),
-  }),
-);
-
-export const resellerGovernanceConfigs = pgTable(
-  "reseller_governance_configs",
-  {
-    id: varchar("id")
-      .primaryKey()
-      .default(sql`gen_random_uuid()`),
-    clientId: varchar("client_id")
-      .references(() => resellerManagedClients.id, { onDelete: "cascade" })
-      .notNull(),
-    resellerId: varchar("reseller_id")
-      .references(() => resellerPartners.id)
-      .notNull(),
-    entityScope: jsonb("entity_scope").default({}),
-    riskProfile: jsonb("risk_profile").default({}),
-    complianceRoadmap: jsonb("compliance_roadmap").default({}),
-    dataClassification: jsonb("data_classification").default({}),
-    reportingPreferences: jsonb("reporting_preferences").default({}),
-    version: integer("version").default(1),
-    isActive: boolean("is_active").default(true),
-    createdAt: timestamp("created_at").defaultNow(),
-    updatedAt: timestamp("updated_at").defaultNow(),
-  },
-  (table) => ({
-    clientIdx: index("reseller_governance_client_idx").on(table.clientId),
-    versionIdx: index("reseller_governance_version_idx").on(table.version),
-  }),
-);
-
-export const insertResellerManagedClientSchema = createInsertSchema(resellerManagedClients).omit({
-  id: true,
-  createdAt: true,
-  updatedAt: true,
-});
-export type InsertResellerManagedClient = z.infer<typeof insertResellerManagedClientSchema>;
-export type ResellerManagedClient = typeof resellerManagedClients.$inferSelect;
-
-export const insertResellerOnboardingProgressSchema = createInsertSchema(
-  resellerOnboardingProgress,
-).omit({
-  id: true,
-  createdAt: true,
-  updatedAt: true,
-});
-export type InsertResellerOnboardingProgress = z.infer<
-  typeof insertResellerOnboardingProgressSchema
->;
-export type ResellerOnboardingProgress = typeof resellerOnboardingProgress.$inferSelect;
-
-export const insertResellerGovernanceConfigSchema = createInsertSchema(
-  resellerGovernanceConfigs,
-).omit({
-  id: true,
-  createdAt: true,
-  updatedAt: true,
-});
-export type InsertResellerGovernanceConfig = z.infer<typeof insertResellerGovernanceConfigSchema>;
-export type ResellerGovernanceConfig = typeof resellerGovernanceConfigs.$inferSelect;
 
 export const complaintStatusEnum = pgEnum("complaint_status", [
   "open",
@@ -2591,3 +2465,43 @@ export const insertPrivacyKnownUserSchema = createInsertSchema(privacyKnownUsers
 });
 export type PrivacyKnownUser = typeof privacyKnownUsers.$inferSelect;
 export type InsertPrivacyKnownUser = z.infer<typeof insertPrivacyKnownUserSchema>;
+
+// ============================================================================
+// DATA FLOW CONNECTIONS (rescued from partner.ts - core GDPR/privacy mapping)
+// ============================================================================
+export const dataFlowConnections = pgTable(
+  "data_flow_connections",
+  {
+    id: varchar("id")
+      .primaryKey()
+      .default(sql`gen_random_uuid()`),
+    orgProfileId: varchar("org_profile_id").references(() => orgProfiles.id),
+    sourceId: varchar("source_id").notNull(),
+    sourceName: varchar("source_name").notNull(),
+    sourceType: varchar("source_type").notNull(),
+    destinationType: dataFlowDestinationTypeEnum("destination_type").notNull(),
+    targetId: varchar("target_id"),
+    targetName: varchar("target_name").notNull(),
+    targetType: varchar("target_type"),
+    flowType: dataFlowTypeEnum("flow_type").notNull(),
+    description: text("description"),
+    legalBasis: varchar("legal_basis"),
+    isActive: boolean("is_active").default(true),
+    createdAt: timestamp("created_at").defaultNow(),
+    updatedAt: timestamp("updated_at").defaultNow(),
+  },
+  (table) => ({
+    orgProfileIdIdx: index("data_flow_connections_org_idx")
+      .on(table.orgProfileId)
+      .where(sql`org_profile_id IS NOT NULL`),
+  }),
+);
+
+export const insertDataFlowConnectionSchema = createInsertSchema(dataFlowConnections).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+export type DataFlowConnection = typeof dataFlowConnections.$inferSelect;
+export type InsertDataFlowConnection = z.infer<typeof insertDataFlowConnectionSchema>;
+
