@@ -779,4 +779,34 @@ router.get('/vc/:certificateId', verifyRateLimit, async (req: Request, res: Resp
   }
 });
 
+router.get('/regulatory-impact', verifyRateLimit, async (_req: Request, res: Response) => {
+  try {
+    const { regulatoryImpactAnalysis, regulatoryUpdates } = await import('@shared/schema');
+    
+    const analyses = await db
+      .select({
+        id: regulatoryImpactAnalysis.id,
+        updateId: regulatoryImpactAnalysis.updateId,
+        riskAssessment: regulatoryImpactAnalysis.riskAssessment,
+        actionRequired: regulatoryImpactAnalysis.actionRequired,
+        actionDescription: regulatoryImpactAnalysis.actionDescription,
+        status: regulatoryImpactAnalysis.status,
+        createdAt: regulatoryImpactAnalysis.createdAt,
+        updateTitle: regulatoryUpdates.title,
+        regulation: regulatoryUpdates.regulation,
+        impactLevel: regulatoryUpdates.impactLevel,
+        publishedDate: regulatoryUpdates.publishedDate
+      })
+      .from(regulatoryImpactAnalysis)
+      .leftJoin(regulatoryUpdates, eq(regulatoryImpactAnalysis.updateId, regulatoryUpdates.id))
+      .orderBy(desc(regulatoryImpactAnalysis.createdAt))
+      .limit(10);
+
+    res.json(analyses);
+  } catch (error: any) {
+    logger.error('[VerificationAPI] Error fetching regulatory impact:', error.message);
+    res.status(500).json({ error: 'Failed to fetch regulatory impact data' });
+  }
+});
+
 export default router;

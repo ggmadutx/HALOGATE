@@ -1233,7 +1233,7 @@ export async function getTicketStats(filters?: { orgProfileId?: string; reseller
         const totalHours = resolvedTickets.reduce((sum, t) => {
           const created = new Date(t.createdAt!).getTime();
           const resolved = new Date(t.resolvedAt!).getTime();
-          return await sum + (resolved - created) / (1000 * 60 * 60);
+          return sum + (resolved - created) / (1000 * 60 * 60);
         }, 0);
         avgResolutionTimeHours = Math.round(totalHours / resolvedTickets.length);
       }

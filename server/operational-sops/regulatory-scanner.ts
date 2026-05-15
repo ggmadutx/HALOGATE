@@ -9,7 +9,7 @@
 
 import Parser from 'rss-parser';
 import { db } from '../db';
-import { auditLogs as auditLog } from '@shared/schema';
+import { auditLogs as auditLog, regulatoryUpdates, regulatoryImpactAnalysis } from '@shared/schema';
 import { logger } from "../logger";
 
 const parser = new Parser();
@@ -513,6 +513,7 @@ async function sendSlackAlert(alerts: RegulatoryAlert[]): Promise<void> {
 async function storeAlerts(alerts: RegulatoryAlert[]): Promise<void> {
   for (const alert of alerts) {
     try {
+      // 1. Log to Audit Log
       await db.insert(auditLog).values({
         action: 'REGULATORY_ALERT_DETECTED',
         entityType: 'regulatory_change',
@@ -528,6 +529,30 @@ async function storeAlerts(alerts: RegulatoryAlert[]): Promise<void> {
         },
         createdAt: new Date()
       });
+
+      // 2. Insert into Regulatory Updates
+      const [update] = await db.insert(regulatoryUpdates).values({
+        regulation: alert.jurisdiction as any, // Simple mapping for V1
+        title: alert.title,
+        summary: alert.snippet,
+        fullContent: alert.snippet,
+        sourceUrl: alert.link,
+        publishedDate: alert.published,
+        impactLevel: alert.priority === 'CRITICAL' ? 'high' : alert.priority === 'HIGH' ? 'medium' : 'low',
+        regions: [alert.jurisdiction],
+        tags: alert.keywords,
+        status: 'new'
+      }).returning();
+
+      // 3. Create initial Impact Analysis (Pending review)
+      if (update) {
+        await db.insert(regulatoryImpactAnalysis).values({
+          updateId: update.id,
+          riskAssessment: `Automated scan detected ${alert.priority} priority update from ${alert.source}.`,
+          status: 'pending',
+          actionRequired: alert.priority === 'CRITICAL'
+        });
+      }
     } catch (error) {
       logger.error(`Failed to store alert ${alert.id}:`, error);
     }

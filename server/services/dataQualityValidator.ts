@@ -1,7 +1,5 @@
 import { db } from "../db";
-import { privacyControls, controlEvidence } from "@shared/schema";
-import { policies } from "@shared/schema/training";
-import { vendorRegistry, incidents } from "@shared/schema/compliance";
+import { privacyControls, controlEvidence, policies, vendorRegistry, incidents } from "@shared/schema.ts";
 import { eq } from "drizzle-orm";
 import { logger } from "../logger";
 

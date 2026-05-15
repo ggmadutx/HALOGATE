@@ -117,8 +117,6 @@ import {
   AFRICA_EU_BRIDGE_SUMMARY,
   getBridgeControlsByJurisdiction,
   getCriticalEUAccessControls,
-} from "./africa-eu-bridge";
-import {
   JURISDICTION_NODES,
   LICENSING_EDGES,
   MARKET_ACCESS_PATHWAYS,
@@ -129,7 +127,7 @@ import {
   getRecommendedUSToEUPathway,
   getJurisdictionById,
   getMeshSummary,
-} from "./jurisdiction-mesh";
+} from "../../src/modules/jurisdiction-mesh";
 import {
   NIST_800_57_CONTROLS,
   OCC_INTERPRETIVE_LETTER_CONTROLS,

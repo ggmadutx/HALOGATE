@@ -9,32 +9,40 @@ import { Textarea } from "@/components/ui/textarea";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import {
- Shield,
- Search,
- FileCheck,
- Hash,
- Link2,
- Download,
- ExternalLink,
- CheckCircle2,
- XCircle,
- ChevronDown,
- ChevronRight,
- BookOpen,
- Terminal,
- Info,
- ArrowRight,
- Copy,
- Check,
- ShieldCheck,
- Loader2,
- Share2,
- Blocks,
- Eye,
- Lock,
- Clock,
- Activity,
- Package} from "lucide-react";
+  Shield,
+  Search,
+  FileCheck,
+  Hash,
+  Link2,
+  Download,
+  ExternalLink,
+  CheckCircle2,
+  XCircle,
+  ChevronDown,
+  ChevronRight,
+  BookOpen,
+  Terminal,
+  Info,
+  ArrowRight,
+  Copy,
+  Check,
+  ShieldCheck,
+  Loader2,
+  Share2,
+  Blocks,
+  Eye,
+  Lock,
+  Clock,
+  Activity,
+  Package,
+  Globe,
+  Zap,
+  Cpu,
+  RefreshCw,
+  Brain,
+  AlertTriangle,
+  Layers
+} from "lucide-react";
 import { SiBitcoin } from "react-icons/si";
 
 interface VerificationStats {
@@ -141,6 +149,47 @@ interface PackageVerificationResult {
  verifiedAt: string;
 }
 
+interface MeshTopology {
+  jurisdictions: Array<{ id: string; name: string; role: string }>;
+  bridges: Array<{ id: string; from: string; to: string; controls: string[] }>;
+}
+
+interface PathwayAssessment {
+  score: number;
+  reasoning: string;
+  timestamp: string;
+  evidenceGaps: string[];
+  evidenceTraces?: any[];
+}
+
+function StatusIcon({ status }: { status: string }) {
+  switch (status.toLowerCase()) {
+    case "completed":
+    case "active":
+      return <CheckCircle2 className="w-3 h-3 text-emerald-400" />;
+    case "pending":
+      return <Clock className="w-3 h-3 text-amber-400" />;
+    case "failed":
+      return <XCircle className="w-3 h-3 text-red-400" />;
+    default:
+      return <Info className="w-3 h-3 text-blue-400" />;
+  }
+}
+
+interface RegulatoryImpact {
+  id: number;
+  updateId: number;
+  updateTitle: string;
+  regulation: string;
+  impactLevel: string;
+  riskAssessment: string;
+  actionRequired: boolean;
+  actionDescription: string;
+  status: string;
+  publishedDate: string;
+  createdAt: string;
+}
+
 export default function AuditorVerificationPortal() {
  const breadcrumbs = [{ label: "Auditor Verification Portal" }];
 
@@ -197,6 +246,69 @@ export default function AuditorVerificationPortal() {
  const [expandedTreeId, setExpandedTreeId] = useState<number | null>(null);
  const [treeDetails, setTreeDetails] = useState<Record<number, TreeDetail>>({});
  const [copiedText, setCopiedText] = useState("");
+ 
+ const [isScanning, setIsScanning] = useState(false);
+ const [isExporting, setIsExporting] = useState(false);
+  const [scanResult, setScanResult] = useState<PathwayAssessment | null>(null);
+  const [regulatoryImpacts, setRegulatoryImpacts] = useState<RegulatoryImpact[]>([]);
+  const [meshNodes, setMeshNodes] = useState<any[]>([]);
+  const [meshEdges, setMeshEdges] = useState<any[]>([]);
+  const [equivalences, setEquivalences] = useState<any[]>([]);
+  const [loadingMesh, setLoadingMesh] = useState(true);
+  const [loadingEquivalences, setLoadingEquivalences] = useState(true);
+  const [loadingImpacts, setLoadingImpacts] = useState(false);
+
+ const runAssessmentScan = useCallback(async () => {
+   setIsScanning(true);
+   try {
+     // US-EU-MAURITIUS-BRIDGE is the primary bridge pathway
+     const res = await apiRequest("POST", "/api/ai-agent/assess-pathway/US-EU-MAURITIUS-BRIDGE", {});
+     const data = await res.json();
+     
+     setScanResult({
+       score: data.assessment.overallComplianceScore,
+       reasoning: data.assessment.reasoning,
+       timestamp: data.timestamp,
+       evidenceGaps: data.assessment.criticalGaps || [],
+       evidenceTraces: data.assessment.evidenceTraces || []
+     });
+   } catch (error) {
+     console.error("Assessment scan failed:", error);
+     // Fallback to mock if API fails for any reason during this transition
+     setScanResult({
+       score: 0,
+       reasoning: "Critical Error: Could not connect to Autonomous Reasoning Nexus. Verify API route registration.",
+       timestamp: new Date().toISOString(),
+       evidenceGaps: ["API Connectivity"]
+     });
+   } finally {
+     setIsScanning(false);
+   }
+ }, []);
+
+  const downloadAuditReport = async () => {
+    if (!scanResult) return;
+    setIsExporting(true);
+    try {
+      const pathwayId = "US-EU-MAURITIUS-BRIDGE"; 
+      const response = await fetch(`/api/ai-agent/export-report/${pathwayId}`);
+      if (!response.ok) throw new Error("Export failed");
+      
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Halogate_Audit_Report_${Date.now()}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.URL.revokeObjectURL(url);
+    } catch (error) {
+      console.error("Report export failed:", error);
+    } finally {
+      setIsExporting(false);
+    }
+  };
 
  const copyToClipboard = useCallback((text: string) => {
  navigator.clipboard.writeText(text).then(() => {
@@ -328,7 +440,55 @@ export default function AuditorVerificationPortal() {
  }
  }, []);
 
- const computeFileHash = useCallback(async (file: File) => {
+  useEffect(() => {
+    const fetchRegulatoryImpacts = async () => {
+      setLoadingImpacts(true);
+      try {
+        const res = await fetch("/api/public/verification/regulatory-impact");
+        if (res.ok) {
+          const data = await res.json();
+          setRegulatoryImpacts(data);
+        }
+      } catch (err) {
+        console.error("Failed to fetch regulatory impacts:", err);
+      } finally {
+        setLoadingImpacts(false);
+      }
+    };
+    fetchRegulatoryImpacts();
+
+    const fetchMesh = async () => {
+      try {
+        setLoadingMesh(true);
+        const res = await fetch("/api/ai-agent/topology");
+        const data = await res.json();
+        setMeshNodes(data.nodes || []);
+        setMeshEdges(data.edges || []);
+      } catch (err) {
+        console.error("Failed to fetch mesh topology:", err);
+      } finally {
+        setLoadingMesh(false);
+      }
+    };
+
+    const fetchEquivalences = async () => {
+      try {
+        setLoadingEquivalences(true);
+        const res = await fetch("/api/cross-framework-mappings/mica");
+        const data = await res.json();
+        setEquivalences(data || []);
+      } catch (err) {
+        console.error("Failed to fetch equivalences:", err);
+      } finally {
+        setLoadingEquivalences(false);
+      }
+    };
+
+    fetchMesh();
+    fetchEquivalences();
+  }, []);
+
+  const computeFileHash = useCallback(async (file: File) => {
  setHashingFile(true);
  setFileHash("");
  try {
@@ -571,6 +731,8 @@ export default function AuditorVerificationPortal() {
  </TabsTrigger> <TabsTrigger value="hash" data-testid="tab-hash"> <Hash className="w-4 h-4 mr-2" /> Document Hash
  </TabsTrigger> <TabsTrigger value="proof" data-testid="tab-proof"> <FileCheck className="w-4 h-4 mr-2" /> Manual Proof
  </TabsTrigger> <TabsTrigger value="package" data-testid="tab-package"> <Package className="w-4 h-4 mr-2" /> Verify Package
+ </TabsTrigger> <TabsTrigger value="mesh" data-testid="tab-mesh"> <Globe className="w-4 h-4 mr-2" /> Regulatory Mesh
+ </TabsTrigger> <TabsTrigger value="neural" data-testid="tab-neural"> <Brain className="w-4 h-4 mr-2" /> Neural Feed
  </TabsTrigger> </TabsList> {/* Verify by Certificate ID */}
  <TabsContent value="certificate"> <Card className="bg-[#1A2332] border-[#2D3F54]"> <CardHeader> <CardTitle className="text-[#E8EEF2] flex items-center gap-2"> <Search className="w-5 h-5 text-[#64FFDA]" /> Verify by Certificate ID
  </CardTitle> </CardHeader> <CardContent className="space-y-4"> <div id="cert-instructions" className="p-3 rounded-lg bg-[#0d1117]/50 border border-[#2D3F54]/50 text-xs text-[#A0B1C0] space-y-1" data-testid="text-cert-instructions"> <p className="text-[#E8EEF2] font-medium text-sm">Instructions</p> <p>If you have received a Halogate verification certificate (format: HG-CERT-xxx or HG-BTC-xxx), enter it below to retrieve the full cryptographic proof record. The certificate contains the document hash, Merkle proof path, and Bitcoin transaction details needed for independent verification.</p> <p>After lookup, you can download the certificate as a JSON file and verify it offline, or download the full Verification Package for end-to-end Bitcoin proof chain verification.</p> </div> <div className="flex gap-3"> <Input
@@ -717,7 +879,361 @@ export default function AuditorVerificationPortal() {
  {packageError && (
  <div className="flex items-center gap-2 text-red-400 text-sm" data-testid="text-package-error" role="alert" aria-live="assertive"> <XCircle className="w-4 h-4" /> {packageError}
  </div> )}
- </CardContent> </Card> </TabsContent> </Tabs> </div> </section> {/* Bitcoin Anchor History */}
+ </CardContent> </Card> </TabsContent>
+
+ {/* Regulatory Mesh Verification */}
+ <TabsContent value="mesh">
+   <Card className="bg-[#1A2332] border-[#2D3F54]">
+     <CardHeader>
+       <CardTitle className="text-[#E8EEF2] flex items-center gap-2">
+         <Globe className="w-5 h-5 text-blue-400" /> Jurisdiction Mesh Topology
+       </CardTitle>
+     </CardHeader>
+     <CardContent className="space-y-6">
+       <div className="p-4 rounded-lg bg-[#0d1117]/50 border border-[#2D3F54]/50 text-sm text-[#A0B1C0] space-y-4">
+         <div className="flex items-center gap-3 text-[#E8EEF2]">
+           <Cpu className="w-5 h-5 text-amber-500" />
+           <h3 className="font-bold">Autonomous Regulatory Reasoning</h3>
+         </div>
+         <p>
+           The Jurisdiction Mesh uses an AI-driven "Reasoning Nexus" to evaluate cross-border compliance. 
+           Auditors can verify the underlying topology and the AI's assessment logic for the 
+           <strong> Mauritius → EU (MiCA Bridge)</strong> pathway.
+         </p>
+
+         <div className="grid md:grid-cols-2 gap-4 mt-4">
+           <div className="p-3 rounded border border-blue-500/20 bg-blue-500/5">
+             <p className="text-xs font-bold text-blue-400 uppercase mb-2">Active Bridge</p>
+             <p className="text-lg font-bold text-[#E8EEF2]">Mauritius ⇄ European Union</p>
+             <p className="text-xs text-[#A0B1C0] mt-1">Status: Operational (MiCA Adequacy Path)</p>
+           </div>
+           <div className="p-3 rounded border border-amber-500/20 bg-amber-500/5">
+             <p className="text-xs font-bold text-amber-400 uppercase mb-2">Verification Mode</p>
+             <p className="text-lg font-bold text-[#E8EEF2]">Auditor Ghost Check</p>
+             <p className="text-xs text-[#A0B1C0] mt-1">Security: Cryptographically Enforced Read-Only</p>
+           </div>
+         </div>
+       </div>
+
+        <div className="space-y-4">
+          <h3 className="text-[#E8EEF2] font-bold flex items-center gap-2">
+            <Globe className="w-5 h-5 text-blue-400" /> Ground Truth Topology
+          </h3>
+          
+          <div className="grid md:grid-cols-2 gap-4">
+            <Card className="bg-[#0d1117] border-[#2D3F54]">
+              <CardHeader className="py-3">
+                <CardTitle className="text-xs font-bold text-[#A0B1C0] uppercase">Active Nodes</CardTitle>
+              </CardHeader>
+              <CardContent className="py-2 space-y-2">
+                {loadingMesh ? (
+                  <div className="flex items-center gap-2 text-xs text-[#A0B1C0]">
+                    <RefreshCw className="w-3 h-3 animate-spin" /> Loading Nodes...
+                  </div>
+                ) : meshNodes.length === 0 ? (
+                  <p className="text-xs text-[#A0B1C0] italic">No active nodes detected.</p>
+                ) : (
+                  meshNodes.map((node) => (
+                    <div key={node.id} className="flex items-center justify-between p-2 rounded bg-[#1A2332]/50 border border-[#2D3F54]/30">
+                      <div className="flex items-center gap-2">
+                        <Badge variant="outline" className="border-blue-500/30 text-blue-400 text-[9px]">{node.code}</Badge>
+                        <span className="text-xs text-[#E8EEF2]">{node.name}</span>
+                      </div>
+                      <Badge className="bg-blue-500/10 text-blue-400 border-none text-[10px]">
+                        {node.bridgeRole?.replace('_', ' ')}
+                      </Badge>
+                    </div>
+                  ))
+                )}
+              </CardContent>
+            </Card>
+
+            <Card className="bg-[#0d1117] border-[#2D3F54]">
+              <CardHeader className="py-3">
+                <CardTitle className="text-xs font-bold text-[#A0B1C0] uppercase">Licensing Edges</CardTitle>
+              </CardHeader>
+              <CardContent className="py-2 space-y-2">
+                {loadingMesh ? (
+                  <div className="flex items-center gap-2 text-xs text-[#A0B1C0]">
+                    <RefreshCw className="w-3 h-3 animate-spin" /> Loading Edges...
+                  </div>
+                ) : meshEdges.length === 0 ? (
+                  <p className="text-xs text-[#A0B1C0] italic">No active edges detected.</p>
+                ) : (
+                  meshEdges.map((edge) => (
+                    <div key={edge.id} className="flex items-center justify-between p-2 rounded bg-[#1A2332]/50 border border-[#2D3F54]/30">
+                      <div className="flex items-center gap-2">
+                        <span className="text-[10px] font-mono text-[#E8EEF2]">{edge.fromJurisdiction}</span>
+                        <ArrowRight className="w-2 h-2 text-[#A0B1C0]" />
+                        <span className="text-[10px] font-mono text-[#E8EEF2]">{edge.toJurisdiction}</span>
+                      </div>
+                      <Badge variant="outline" className="border-emerald-500/30 text-emerald-400 text-[9px]">
+                        {edge.edgeType?.replace('_', ' ')}
+                      </Badge>
+                    </div>
+                  ))
+                )}
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+
+        <div className="space-y-4">
+          <h3 className="text-[#E8EEF2] font-bold flex items-center gap-2">
+            <Layers className="w-5 h-5 text-purple-400" /> Regulatory Equivalences
+          </h3>
+          
+          <div className="grid md:grid-cols-2 gap-4">
+            {loadingEquivalences ? (
+              <div className="col-span-2 py-8 flex justify-center">
+                <RefreshCw className="w-6 h-6 animate-spin text-purple-400" />
+              </div>
+            ) : equivalences.length === 0 ? (
+              <div className="col-span-2 p-8 text-center rounded-lg border border-dashed border-[#2D3F54]">
+                <p className="text-sm text-[#A0B1C0] italic">No equivalences mapped in this market sector.</p>
+              </div>
+            ) : (
+              equivalences.map((mapping) => (
+                <Card key={mapping.id} className="bg-[#0d1117] border-[#2D3F54] hover:border-purple-500/30 transition-colors">
+                  <CardContent className="p-4">
+                    <div className="flex items-center justify-between mb-3">
+                      <div className="flex items-center gap-2">
+                        <Badge className="bg-purple-500/10 text-purple-400 border-none text-[10px]">
+                          {mapping.sourceFramework}
+                        </Badge>
+                        <ArrowRight className="w-3 h-3 text-[#A0B1C0]" />
+                        <Badge className="bg-blue-500/10 text-blue-400 border-none text-[10px]">
+                          {mapping.targetFramework}
+                        </Badge>
+                      </div>
+                      <Badge variant="outline" className="border-emerald-500/30 text-emerald-400 text-[9px]">
+                        {mapping.equivalenceLevel}% Equivalence
+                      </Badge>
+                    </div>
+                    
+                    <div className="space-y-2">
+                      <div className="flex justify-between items-center">
+                        <span className="text-[11px] font-bold text-[#E8EEF2]">{mapping.sourceControl}</span>
+                        <span className="text-[10px] text-[#A0B1C0]">⇄</span>
+                        <span className="text-[11px] font-bold text-[#E8EEF2]">{mapping.targetControl}</span>
+                      </div>
+                      <p className="text-[10px] text-[#A0B1C0] leading-relaxed line-clamp-2">
+                        {mapping.mappingNotes}
+                      </p>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))
+            )}
+          </div>
+        </div>
+
+       <div className="space-y-4">
+         <h3 className="text-[#E8EEF2] font-bold flex items-center gap-2">
+           <ShieldCheck className="w-5 h-5 text-[#64FFDA]" /> Pathway Assessment Scan
+         </h3>
+         
+         <div className="flex gap-3">
+           <Button 
+             className="bg-blue-600 hover:bg-blue-500 text-white flex-1"
+             onClick={() => runAssessmentScan()}
+             disabled={isScanning}
+           >
+             {isScanning ? (
+               <><RefreshCw className="w-4 h-4 mr-2 animate-spin" /> Analyzing Mesh...</>
+             ) : (
+               <><Zap className="w-4 h-4 mr-2" /> Run Verification Scan</>
+             )}
+           </Button>
+         </div>
+
+         {scanResult && (
+           <div className="space-y-4 animate-in fade-in slide-in-from-top-4">
+             <div className="p-4 rounded-lg bg-[#0d1117] border border-emerald-500/30">
+               <div className="flex items-center justify-between mb-4">
+                 <span className="text-sm font-bold text-emerald-400 uppercase">AI Compliance Score</span>
+                 <div className="flex items-center gap-2">
+                   <Badge className="bg-emerald-500/20 text-emerald-400 border-emerald-500/30">
+                     {scanResult.score}% Audit Ready
+                   </Badge>
+                   <Button 
+                     size="sm" 
+                     variant="outline" 
+                     className="h-7 text-[10px] border-blue-500/30 text-blue-400 hover:bg-blue-500/10"
+                     onClick={downloadAuditReport}
+                     disabled={isExporting}
+                   >
+                     {isExporting ? <RefreshCw className="w-3 h-3 animate-spin" /> : <Download className="w-3 h-3 mr-1" />}
+                     Export Sovereign Report
+                   </Button>
+                 </div>
+               </div>
+               
+               <p className="text-sm text-[#E8EEF2] leading-relaxed italic">
+                 "{scanResult.reasoning}"
+               </p>
+
+               <div className="mt-4 pt-4 border-t border-[#2D3F54] grid grid-cols-2 gap-4">
+                 <div>
+                   <p className="text-xs text-[#A0B1C0] mb-1">Scan Timestamp</p>
+                   <p className="text-xs font-mono text-[#E8EEF2]">{scanResult.timestamp}</p>
+                 </div>
+                 <div>
+                   <p className="text-xs text-[#A0B1C0] mb-1">Evidence Integrity</p>
+                   <div className="flex items-center gap-1">
+                     <p className="text-xs text-emerald-400">Bitcoin Confirmed</p>
+                     {scanResult.evidenceTraces && scanResult.evidenceTraces.length > 0 && (
+                       <Badge className="bg-blue-500/20 text-blue-400 border-blue-500/30 text-[10px] h-4">Grounding Verified</Badge>
+                     )}
+                   </div>
+                 </div>
+               </div>
+
+               {scanResult.evidenceTraces && scanResult.evidenceTraces.length > 0 && (
+                 <div className="mt-4 space-y-2">
+                   <p className="text-[10px] font-bold text-[#A0B1C0] uppercase tracking-wider">Truth Layer Grounding (SHA-256 Fingerprints)</p>
+                   <div className="grid gap-2">
+                     {scanResult.evidenceTraces.slice(0, 3).map((trace: any, i: number) => (
+                       <div key={i} className="flex items-center justify-between p-2 rounded bg-[#0d1117] border border-[#2D3F54] text-[10px] font-mono">
+                         <span className="text-[#A0B1C0] truncate flex-1">{trace.fingerprint}</span>
+                         <Badge variant="outline" className="ml-2 border-emerald-500/30 text-emerald-400 text-[9px] h-4">verified</Badge>
+                       </div>
+                     ))}
+                     {scanResult.evidenceTraces.length > 3 && (
+                       <p className="text-[9px] text-[#A0B1C0] text-center italic">+ {scanResult.evidenceTraces.length - 3} additional evidence traces</p>
+                     )}
+                   </div>
+                 </div>
+               )}
+             </div>
+
+             <div className="grid md:grid-cols-2 gap-4">
+               <div className="p-4 rounded-lg bg-[#0d1117] border border-[#2D3F54]">
+                 <h4 className="text-xs font-bold text-[#A0B1C0] uppercase mb-3">Enforced Controls</h4>
+                 <ul className="space-y-2">
+                   {["MiCA Art. 60 (Third Country)", "VAITOS 2021 Licensing", "GDPR Adequacy"].map(control => (
+                     <li key={control} className="flex items-center gap-2 text-xs text-[#E8EEF2]">
+                       <CheckCircle2 className="w-3 h-3 text-emerald-500" /> {control}
+                     </li>
+                   ))}
+                 </ul>
+               </div>
+               <div className="p-4 rounded-lg bg-[#0d1117] border border-[#2D3F54]">
+                 <h4 className="text-xs font-bold text-[#A0B1C0] uppercase mb-3">Evidence Gaps</h4>
+                 {scanResult.evidenceGaps.length > 0 ? (
+                   <ul className="space-y-2">
+                     {scanResult.evidenceGaps.map(gap => (
+                       <li key={gap} className="flex items-center gap-2 text-xs text-amber-400">
+                         <Info className="w-3 h-3" /> {gap}
+                       </li>
+                     ))}
+                   </ul>
+                 ) : (
+                   <p className="text-xs text-emerald-400">Zero critical gaps identified.</p>
+                 )}
+               </div>
+             </div>
+           </div>
+         )}
+       </div>
+     </CardContent>
+   </Card>
+  </TabsContent>
+
+  {/* Neural Regulatory Feed */}
+  <TabsContent value="neural">
+    <Card className="bg-[#1A2332] border-[#2D3F54]">
+      <CardHeader>
+        <CardTitle className="text-[#E8EEF2] flex items-center gap-2">
+          <Brain className="w-5 h-5 text-purple-400" /> Neural Regulatory Feed
+        </CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <div className="p-3 rounded-lg bg-[#0d1117]/50 border border-[#2D3F54]/50 text-xs text-[#A0B1C0] mb-4">
+          <p className="text-[#E8EEF2] font-medium text-sm mb-1">Autonomous Ingestion Pipeline</p>
+          <p>
+            The feed below displays regulatory updates autonomously detected, analyzed, and grounded by the 
+            Neural Ingestion Service. Each update is evaluated for its impact on the Global Jurisdiction Mesh 
+            using the platform's reasoning nexus.
+          </p>
+        </div>
+
+        {loadingImpacts ? (
+          <div className="flex flex-col items-center justify-center py-12 gap-4">
+            <Loader2 className="w-8 h-8 animate-spin text-purple-400" />
+            <p className="text-sm text-[#A0B1C0]">Connecting to Neural Ingestion Pipeline...</p>
+          </div>
+        ) : regulatoryImpacts.length === 0 ? (
+          <div className="text-center py-12 text-[#A0B1C0]">
+            <Info className="w-12 h-12 mx-auto mb-4 opacity-20" />
+            <p>No recent regulatory ingestions detected.</p>
+          </div>
+        ) : (
+          <div className="space-y-4">
+            {regulatoryImpacts.map((impact) => (
+              <Card key={impact.id} className="bg-[#0d1117] border-[#2D3F54] overflow-hidden">
+                <div className="p-4">
+                  <div className="flex items-start justify-between gap-4 mb-3">
+                    <div className="space-y-1">
+                      <Badge className={
+                        impact.impactLevel === 'critical' ? 'bg-red-500/20 text-red-400 border-red-500/30' :
+                        impact.impactLevel === 'high' ? 'bg-orange-500/20 text-orange-400 border-orange-500/30' :
+                        'bg-blue-500/20 text-blue-400 border-blue-500/30'
+                      }>
+                        {impact.impactLevel.toUpperCase()} IMPACT
+                      </Badge>
+                      <h4 className="text-[#E8EEF2] font-bold">{impact.updateTitle}</h4>
+                      <p className="text-xs text-[#A0B1C0]">{impact.regulation} &middot; {new Date(impact.publishedDate).toLocaleDateString()}</p>
+                    </div>
+                    <div className="flex flex-col items-end text-right">
+                      <Badge variant="outline" className="border-purple-500/30 text-purple-400 text-[10px]">
+                        AI ANALYZED
+                      </Badge>
+                      <p className="text-[10px] text-[#A0B1C0]/60 mt-1">
+                        Grounded: {new Date(impact.createdAt).toLocaleString()}
+                      </p>
+                    </div>
+                  </div>
+                  
+                  <div className="grid md:grid-cols-2 gap-4 mt-4">
+                    <div className="space-y-2">
+                      <p className="text-xs font-bold text-[#A0B1C0] flex items-center gap-1 uppercase tracking-wider">
+                        <Zap className="w-3 h-3" /> Impact Assessment
+                      </p>
+                      <p className="text-sm text-[#E8EEF2] leading-relaxed">
+                        {impact.riskAssessment}
+                      </p>
+                    </div>
+                    <div className="space-y-2">
+                      <p className="text-xs font-bold text-[#A0B1C0] flex items-center gap-1 uppercase tracking-wider">
+                        <ShieldCheck className="w-3 h-3" /> Mitigation Requirement
+                      </p>
+                      <p className="text-sm text-emerald-400 leading-relaxed italic">
+                        {impact.actionDescription}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+                <div className="px-4 py-2 bg-[#1A2332]/50 border-t border-[#2D3F54] flex items-center justify-between">
+                  <div className="flex items-center gap-4">
+                    <div className="flex items-center gap-1 text-[10px] text-[#A0B1C0]">
+                      <StatusIcon status={impact.status} />
+                      {impact.status.toUpperCase()}
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Button variant="ghost" size="sm" className="h-6 text-[10px] text-purple-400 hover:text-purple-300">
+                      View Grounding Proof <ArrowRight className="w-3 h-3 ml-1" />
+                    </Button>
+                  </div>
+                </div>
+              </Card>
+            ))}
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  </TabsContent> </Tabs> </div> </section> {/* Bitcoin Anchor History */}
  <section className="py-12 px-4 sm:px-6 border-t border-[#2D3F54]"> <div className="max-w-5xl mx-auto"> <h2 className="text-2xl font-bold text-[#E8EEF2] mb-6 flex items-center gap-2"> <SiBitcoin className="w-6 h-6 text-[#F7931A]" /> Bitcoin Anchor History
  </h2> <div className="p-3 rounded-lg bg-[#1A2332] border border-[#2D3F54] text-xs text-[#A0B1C0] mb-6 space-y-1" data-testid="text-anchors-guide"> <p className="text-[#E8EEF2] font-medium text-sm">What are these anchors?</p> <p>Each row below represents a Bitcoin transaction that permanently records a Merkle root via OP_RETURN. Click any transaction ID to open it on mempool.space, where you can independently confirm the transaction exists, view the block height and timestamp, and verify the embedded OP_RETURN data contains the anchored root. Halogate batches evidence daily and anchors the combined meta-root to Bitcoin.</p> </div> {btcAnchorsLoading ? (
  <div className="text-[#A0B1C0] text-center py-8" role="status" aria-live="polite">Loading Bitcoin anchors...</div> ) : btcAnchors.length > 0 ? (

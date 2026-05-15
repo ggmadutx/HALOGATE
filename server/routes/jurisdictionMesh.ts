@@ -11,23 +11,20 @@ import {
   JURISDICTION_NODES,
   LICENSING_EDGES,
   MARKET_ACCESS_PATHWAYS,
-  getPathwaysByOrigin,
-  getEdgesBetween,
-  getPrimaryBridges,
-  getAllBridges,
-  getRecommendedUSToEUPathway,
+  getPathwaysByOriginAsync,
+  getEdgesBetweenAsync,
+  getPrimaryBridgesAsync,
+  getMeshSummaryAsync,
   getJurisdictionById,
-  getMeshSummary,
   JurisdictionRegion,
-} from "../compliance-controls/jurisdiction-mesh";
-import {
   ALL_AFRICA_EU_BRIDGE_CONTROLS,
   MAURITIUS_VAITOS_CONTROLS,
   MICA_THIRD_COUNTRY_CONTROLS,
   CROSS_BORDER_DATA_BRIDGE_CONTROLS,
   AFRICA_EU_BRIDGE_SUMMARY,
   getCriticalEUAccessControls,
-} from "../compliance-controls/africa-eu-bridge";
+} from "../../src/modules/jurisdiction-mesh";
+import * as jurisdictionStorage from "../storage/jurisdictionStorage";
 import { getMeshFrameworks, getAfricanBridgeFrameworks } from "../../shared/regulatoryData";
 
 const router = Router();
@@ -36,40 +33,38 @@ const router = Router();
  * GET /api/jurisdiction-mesh/summary
  * Returns the high-level mesh topology summary
  */
-router.get("/summary", (req, res) => {
-  res.json(getMeshSummary());
+router.get("/summary", async (req, res) => {
+  res.json(await getMeshSummaryAsync());
 });
 
 /**
  * GET /api/jurisdiction-mesh/jurisdictions
  * Returns all jurisdiction nodes in the mesh
  */
-router.get("/jurisdictions", (req, res) => {
-  res.json(JURISDICTION_NODES);
+router.get("/jurisdictions", async (req, res) => {
+  const nodes = await jurisdictionStorage.getAllJurisdictionNodes();
+  res.json(nodes);
 });
 
 /**
  * GET /api/jurisdiction-mesh/jurisdictions/:id
  * Returns a specific jurisdiction node
  */
-router.get("/jurisdictions/:id", (req, res) => {
-  const jurisdiction = getJurisdictionById(req.params.id.toUpperCase());
-  if (!jurisdiction) {
+router.get("/jurisdictions/:id", async (req, res) => {
+  const node = await jurisdictionStorage.getJurisdictionNodeByCode(req.params.id.toUpperCase());
+  if (!node) {
     return res.status(404).json({ error: "Jurisdiction not found" });
   }
-  res.json(jurisdiction);
+  res.json(node);
 });
 
 /**
  * GET /api/jurisdiction-mesh/bridges
  * Returns all bridge jurisdictions (primary + secondary)
  */
-router.get("/bridges", (req, res) => {
-  const { type } = req.query;
-  if (type === "primary") {
-    return res.json(getPrimaryBridges());
-  }
-  res.json(getAllBridges());
+router.get("/bridges", async (req, res) => {
+  const bridges = await getPrimaryBridgesAsync();
+  res.json(bridges);
 });
 
 /**
@@ -77,16 +72,17 @@ router.get("/bridges", (req, res) => {
  * Returns all licensing edges in the mesh
  * Optional query: ?from=US&to=EU
  */
-router.get("/edges", (req, res) => {
+router.get("/edges", async (req, res) => {
   const { from, to } = req.query;
   if (from && to) {
-    const edges = getEdgesBetween(
+    const edges = await getEdgesBetweenAsync(
       String(from).toUpperCase(),
       String(to).toUpperCase()
     );
     return res.json(edges);
   }
-  res.json(LICENSING_EDGES);
+  const allEdges = await jurisdictionStorage.getAllLicensingEdges();
+  res.json(allEdges);
 });
 
 /**
@@ -94,13 +90,14 @@ router.get("/edges", (req, res) => {
  * Returns all market access pathways
  * Optional query: ?origin=us|eu|africa
  */
-router.get("/pathways", (req, res) => {
+router.get("/pathways", async (req, res) => {
   const { origin } = req.query;
   if (origin) {
-    const pathways = getPathwaysByOrigin(String(origin) as JurisdictionRegion);
+    const pathways = await getPathwaysByOriginAsync(String(origin) as JurisdictionRegion);
     return res.json(pathways);
   }
-  res.json(MARKET_ACCESS_PATHWAYS);
+  const allPathways = await jurisdictionStorage.getAllMarketAccessPathways();
+  res.json(allPathways);
 });
 
 /**

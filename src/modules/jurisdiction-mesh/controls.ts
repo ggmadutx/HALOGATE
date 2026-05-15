@@ -1,22 +1,11 @@
+import { ComplianceControl } from './types';
+
 /**
  * Africa–EU Bridge Compliance Controls
  *
  * Controls for the jurisdictions that serve as bridges between
  * African markets, EU licensing (MiCA), and US market access.
- *
- * Covers:
- *   1. Mauritius FSC VAITOS Act 2021 — the primary EU bridge jurisdiction
- *   2. MiCA Article 60 Third-Country Firm Access — the EU-side pathway
- *   3. MiCA Passporting (Articles 59-61) — once licensed, how to expand
- *   4. Cross-border data bridge controls (EU adequacy ↔ Africa)
  */
-
-import { ComplianceControl } from "./types";
-
-// ---------------------------------------------------------------------------
-// 1. Mauritius FSC — Virtual Asset and Initial Token Offering Services (VAITOS) Act 2021
-//    The primary African bridge jurisdiction to EU market
-// ---------------------------------------------------------------------------
 
 export const MAURITIUS_VAITOS_CONTROLS: ComplianceControl[] = [
   {
@@ -165,11 +154,6 @@ export const MAURITIUS_VAITOS_CONTROLS: ComplianceControl[] = [
   },
 ];
 
-// ---------------------------------------------------------------------------
-// 2. MiCA Article 60 — Third-Country Firm Access Controls
-//    How non-EU firms (US, African) access the EU market under MiCA
-// ---------------------------------------------------------------------------
-
 export const MICA_THIRD_COUNTRY_CONTROLS: ComplianceControl[] = [
   {
     id: "MiCA-TC-Art60.1",
@@ -269,11 +253,6 @@ export const MICA_THIRD_COUNTRY_CONTROLS: ComplianceControl[] = [
   },
 ];
 
-// ---------------------------------------------------------------------------
-// 3. Cross-Border Data Bridge Controls
-//    Managing data flows across the US-EU-Africa triangle
-// ---------------------------------------------------------------------------
-
 export const CROSS_BORDER_DATA_BRIDGE_CONTROLS: ComplianceControl[] = [
   {
     id: "BRIDGE-DATA-001",
@@ -324,10 +303,6 @@ export const CROSS_BORDER_DATA_BRIDGE_CONTROLS: ComplianceControl[] = [
     evidenceRequired: ["Three-way data governance framework document", "DPO appointment", "Data flow map with jurisdiction labels", "Multi-regime breach notification procedure"],
   },
 ];
-
-// ---------------------------------------------------------------------------
-// Exports and Summaries
-// ---------------------------------------------------------------------------
 
 export const ALL_AFRICA_EU_BRIDGE_CONTROLS: ComplianceControl[] = [
   ...MAURITIUS_VAITOS_CONTROLS,

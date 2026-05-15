@@ -12,11 +12,11 @@
 
 import crypto from "crypto";
 import { db } from "../db";
-import { autonomousAgents, agentAlerts, type AutonomousAgent, type AgentAlert as DbAgentAlert } from "@shared/schema";
+import { autonomousAgents, agentAlerts, type AutonomousAgent, type AgentAlert as DbAgentAlert } from "@shared/schema.ts";
 import { incidents } from "@shared/schema/compliance";
 import { complianceControls } from "@shared/schema/compliance";
-import { policies } from "@shared/schema/training";
-import { moduleVendors } from "@shared/schema/enterprise-modules";
+import { policies } from "@shared/schema/policies";
+import { moduleVendors } from "@shared/schema/enterprise";
 import { eq, desc, and, sql, count, isNull, or } from "drizzle-orm";
 import { logger } from "../logger";
 import { analyzeFindings, type AgentAnalysisType } from "../services/agentLLMService";

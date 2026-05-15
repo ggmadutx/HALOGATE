@@ -28,7 +28,7 @@ export function auditorVerificationMiddleware(req: Request, res: Response, next:
 
     if (mutatingMethods.includes(method)) {
       // Check if this specific path is allowed even for auditors (e.g., exports, logout)
-      const allowedPaths = ["/api/logout", "/api/auditor-export", "/api/auth/logout"];
+      const allowedPaths = ["/api/logout", "/api/auditor-export", "/api/auth/logout", "/api/ai-agent/assess-pathway"];
 
       const isAllowedPath = allowedPaths.some((path) => req.path.startsWith(path));
 

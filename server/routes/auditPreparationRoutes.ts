@@ -9,6 +9,8 @@ import type { Express, Request, Response } from "express";
 import { logger } from "../logger";
 import { isAuthenticated } from "./shared/middleware";
 import { asyncHandler } from "../asyncHandler";
+import { auditEvidenceService } from "../../src/modules/audit-evidence/service";
+import { getSecureOrgProfileId } from "../lib/secureOrgProfile";
 
 export function registerAuditPreparationRoutes(app: Express): void {
   logger.info("[Routes] Registering audit preparation routes");
@@ -354,7 +356,16 @@ export function registerAuditPreparationRoutes(app: Express): void {
         return res.status(400).json({ error: "auditType and evidenceIds array are required" });
       }
 
-      const packageId = "pkg-" + Date.now();
+      const orgProfileId = getSecureOrgProfileId(req);
+      if (!orgProfileId) {
+        return res.status(401).json({ error: "Organization context required" });
+      }
+
+      const packageId = await auditEvidenceService.generateEvidencePackage(
+        orgProfileId,
+        (req.user as any)?.id || "system",
+        [auditType]
+      );
       
       res.json({
         success: true,

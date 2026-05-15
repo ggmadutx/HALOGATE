@@ -55,6 +55,7 @@ import { registerMicaDoraRoutes } from "./routes/micaDora";
 import { registerMicaComplianceModuleRoutes } from "./routes/micaComplianceModules";
 import { registerDoraComplianceModuleRoutes } from "./routes/doraComplianceModules";
 import jurisdictionMeshRouter from "./routes/jurisdictionMesh";
+import crossMappingsRouter from "./routes/crossMappings";
 import { registerMicaExtendedModuleRoutes } from "./routes/micaExtendedModules";
 import { registerMicaGovernanceRoutes } from "./routes/micaGovernanceRoutes";
 import { registerIsoEvidenceCompletionRoutes } from "./routes/isoEvidenceCompletion";
@@ -279,6 +280,8 @@ import securityScanRouter from "./routes/securityScan";
 // [V2 VAULT] import zkProofRoutes from "./routes/zkProofRoutes";
 import predictiveAgentRoutes from "./routes/predictiveAgentRoutes";
 import integrationConnectorsRoutes from "./routes/integrationConnectorsRoutes";
+import { registerAiAssistantRoutes } from "./routes/aiAssistantRoutes";
+import { registerAIAgentRoutes } from "./routes/aiAgentRoutes";
 import { initializeChainConnector } from "./services/chainConnector";
 import { registerDevScenarios } from "./operations/devScenarios";
 import { 
@@ -862,6 +865,10 @@ export async function registerRoutes(
 
   // Register AI Agent Governance routes
   registerAiAgentGovernanceRoutes(app);
+  // Register AI Assistant and AI Agent routes
+  registerAiAssistantRoutes(app);
+  registerAIAgentRoutes(app);
+
   // Register Admin Operations routes
   registerAdminOperationsRoutes(app);
 
@@ -889,6 +896,7 @@ export async function registerRoutes(
 
   // Jurisdiction Mesh — US-EU-Africa market access topology
   app.use("/api/jurisdiction-mesh", isAuthenticated, jurisdictionMeshRouter);
+  app.use("/api/cross-framework-mappings", isAuthenticated, crossMappingsRouter);
 
   // Register Audit Readiness Dashboard routes
   app.use("/api/audit-readiness", isAuthenticated, auditReadinessRouter);
@@ -2092,66 +2100,8 @@ export async function registerRoutes(
   }).catch(err => logger.warn("Error loading MerkleTreeService (optional):", err));
 
   // ---------------------------------------------------------------------------
-  // Cross-Framework Mappings (global reference data)
+  // Regulatory Vault (The Source of Truth)
   // ---------------------------------------------------------------------------
-
-  // GET /api/cross-framework-mappings
-  // Query params: sourceFramework, targetFramework, strength, sourceControlId
-  app.get("/api/cross-framework-mappings", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
-    const { crossFrameworkMappings } = await import("@shared/schema");
-    const { eq, and } = await import("drizzle-orm");
-
-    const { sourceFramework, targetFramework, strength, sourceControlId } = req.query as Record<string, string | undefined>;
-
-    const conditions = [eq(crossFrameworkMappings.isActive, true)];
-    if (sourceFramework) conditions.push(eq(crossFrameworkMappings.sourceFramework, sourceFramework));
-    if (targetFramework) conditions.push(eq(crossFrameworkMappings.targetFramework, targetFramework));
-    if (strength)        conditions.push(eq(crossFrameworkMappings.mappingStrength, strength as any));
-    if (sourceControlId) conditions.push(eq(crossFrameworkMappings.sourceControlId, sourceControlId));
-
-    const rows = await db.select().from(crossFrameworkMappings).where(and(...conditions));
-    res.json(rows);
-  }));
-
-  // GET /api/cross-framework-mappings/frameworks
-  // Returns the distinct framework names that have mappings (for populating filter dropdowns)
-  app.get("/api/cross-framework-mappings/frameworks", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
-    const { crossFrameworkMappings } = await import("@shared/schema");
-    const { sql: sqlExpr } = await import("drizzle-orm");
-
-    const result = await db.execute(
-      sqlExpr`SELECT DISTINCT source_framework AS framework FROM cross_framework_mappings WHERE is_active = true
-              UNION
-              SELECT DISTINCT target_framework FROM cross_framework_mappings WHERE is_active = true
-              ORDER BY framework`
-    );
-    const frameworks = (result.rows as { framework: string }[]).map(r => r.framework);
-    res.json(frameworks);
-  }));
-
-  // GET /api/cross-framework-mappings/pair
-  // Returns all mappings between two specific frameworks (bidirectional)
-  // Query params: frameworkA (required), frameworkB (required)
-  app.get("/api/cross-framework-mappings/pair", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
-    const { frameworkA, frameworkB } = req.query as Record<string, string | undefined>;
-    if (!frameworkA || !frameworkB) {
-      return res.status(400).json({ error: "frameworkA and frameworkB are required" });
-    }
-
-    const { crossFrameworkMappings } = await import("@shared/schema");
-    const { or, and, eq } = await import("drizzle-orm");
-
-    const rows = await db.select().from(crossFrameworkMappings).where(
-      and(
-        eq(crossFrameworkMappings.isActive, true),
-        or(
-          and(eq(crossFrameworkMappings.sourceFramework, frameworkA), eq(crossFrameworkMappings.targetFramework, frameworkB)),
-          and(eq(crossFrameworkMappings.sourceFramework, frameworkB), eq(crossFrameworkMappings.targetFramework, frameworkA))
-        )
-      )
-    );
-    res.json(rows);
-  }));
 
   app.use('/api/*', (req: Request, res: Response) => {
     res.status(404).json({ error: 'Not found', code: 'ENDPOINT_NOT_FOUND' });

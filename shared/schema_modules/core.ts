@@ -1754,6 +1754,8 @@ export const regulationTypeEnum = pgEnum("regulation_type", [
   "iso_27001", // Information Security
   "iso_27701", // Privacy Information Management
   "nist_csf", // NIST Cybersecurity Framework
+  "vaitos", // Mauritius Virtual Assets
+  "fincen", // US FinCEN
 ]);
 
 export const alertImpactLevelEnum = pgEnum("alert_impact_level", [

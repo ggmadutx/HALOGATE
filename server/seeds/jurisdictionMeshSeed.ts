@@ -20,7 +20,7 @@ import {
   JURISDICTION_NODES,
   LICENSING_EDGES,
   MARKET_ACCESS_PATHWAYS,
-} from "../compliance-controls/jurisdiction-mesh";
+} from "../../src/modules/jurisdiction-mesh";
 import { logger } from "../logger";
 
 // ---------------------------------------------------------------------------

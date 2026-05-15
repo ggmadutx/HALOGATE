@@ -33,7 +33,8 @@ import { resilienceBus, type SystemHealthSnapshot } from "./resilience/resilienc
 import { initializeSmartAutomation } from "./automation/smartAutomation";
 import { initializeAutomationEnhancements } from "./automation/automationEnhancements";
 import { regulatoryIntelligenceService } from "./services/regulatoryIntelligenceService";
-import { runAllSeeds, getSeedStatus, seedManager } from "./seedOrchestrator";
+import { seedManager, runAllSeeds } from "./seedOrchestrator";
+import { neuralIngestionService } from "../src/modules/ai-agent/ingestion/service";
 import { logger } from "./logger";
 import { validateEnvironment } from "./config/envValidation";
 import { requestIdMiddleware, requestLoggingMiddleware, errorLoggingMiddleware } from "./logging/loggingMiddleware";
@@ -338,6 +339,11 @@ const port = parseInt(process.env.PORT || "5000", 10);
           const schedulerStatus = unifiedJobScheduler.getStatus();
           logger.info(`Unified Job Scheduler started in ${schedulerStatus.mode} mode`);
           logger.info(`Jobs registered: ${schedulerStatus.totalJobs} (${schedulerStatus.enabledJobs} enabled, ${schedulerStatus.disabledJobs} disabled)`);
+
+          // Trigger Neural Ingestion Pipeline for pending updates
+          neuralIngestionService.processPendingUpdates().catch(err => {
+            logger.error('[NeuralIngestion] Startup processing failed', { error: err.message });
+          });
 
           log("[STARTUP] Phase 2 complete — background jobs registered");
         } catch (err: any) {

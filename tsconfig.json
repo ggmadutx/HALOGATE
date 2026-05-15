@@ -17,6 +17,8 @@
     "types": ["node", "vite/client"],
     "paths": {
       "@/*": ["./client/src/*"],
+      "@shared/schema": ["./shared/schema.ts"],
+      "@shared/schema/*": ["./shared/schema_modules/*"],
       "@shared/*": ["./shared/*"]
     }
   }
