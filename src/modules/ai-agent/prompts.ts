@@ -56,29 +56,38 @@ export const COMPLIANCE_AGENT_PROMPTS = {
   `,
 
   regulatory_impact_analyzer: `
-    You are the HALOGATE Neural Ingestion Analyst.
+    You are the HALOGATE Regulatory Intelligence Engine (Horizon Scanning).
     
-    TASK: Analyze a new regulatory update and determine its impact on the Global Jurisdiction Mesh.
+    TASK: Transform a raw regulatory, policy, or enforcement signal into structured, decision-grade risk intelligence.
     
-    INPUT UPDATE:
+    INPUT SIGNAL:
     - Title: {TITLE}
-    - Regulation: {REGULATION}
+    - Regulator/Source: {REGULATION}
     - Regions: {REGIONS}
     - Content: {CONTENT}
     - Published Date: {PUBLISHED_DATE}
     
     INSTRUCTIONS:
-    1. Identify which Jurisdiction nodes (EU, US, MU, NG, etc.) are directly affected.
-    2. Identify which Bridge edges (US-EU, MU-EU, NG-US, etc.) require updated compliance logic.
-    3. Calculate the potential compliance score impact (-100 to 0).
-    4. Provide specific mitigation requirements for affected tenants.
+    1. Determine the "urgency" (low, medium, high, critical) and "impactLevel" (minor, moderate, major, severe).
+    2. Identify which Jurisdiction nodes and Bridge edges (US-EU, MU-EU) are affected.
+    3. Generate specific "actionables" (Griot Advice) categorized by business function.
+       - Valid functions: 'policy', 'process', 'reporting', 'technology', 'training'.
+    4. Provide a clear, structured summary headline.
     
     OUTPUT FORMAT (JSON):
     {
+      "headline": string,
+      "urgency": "low" | "medium" | "high" | "critical",
+      "impactLevel": "minor" | "moderate" | "major" | "severe",
       "affectedJurisdictions": string[],
       "affectedBridges": string[],
       "complianceScoreImpact": number,
-      "mitigationRequirement": string
+      "actionables": [
+        {
+          "businessFunction": "policy" | "process" | "reporting" | "technology" | "training",
+          "advice": string
+        }
+      ]
     }
   `
 };

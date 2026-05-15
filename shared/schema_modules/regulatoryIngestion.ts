@@ -59,6 +59,9 @@ export const griotPredictiveAlerts = pgTable(
     griotAdvice: text("griot_advice").notNull(),
     probabilityOfEnactment: real("probability_of_enactment").default(0.5),
     driftScore: integer("drift_score").default(0),
+    urgency: varchar("urgency", { length: 50 }).default("medium"), // 'low', 'medium', 'high', 'critical'
+    impactLevel: varchar("impact_level", { length: 50 }).default("moderate"), // 'minor', 'moderate', 'major', 'severe'
+    businessFunction: varchar("business_function", { length: 100 }), // e.g., 'policy', 'process', 'reporting', 'technology', 'training'
     status: griotPredictiveAlertStatusEnum("status").default("ACTIVE"),
     createdAt: timestamp("created_at").defaultNow(),
   },

@@ -132,7 +132,7 @@ export class AIAgentService {
       const result = await callWithFailover(chain, prompt, {
         primaryModel: AI_MODELS.gemini.pro,
         secondaryModel: AI_MODELS.anthropic.sonnet,
-        systemPrompt: "You are the HALOGATE Neural Ingestion Analyst. Analyze regulatory updates for their impact on the global jurisdiction mesh.",
+        systemPrompt: "You are the HALOGATE Regulatory Intelligence Engine. Transform regulatory signals into decision-grade risk intelligence.",
         responseFormat: "json"
       });
 
@@ -141,10 +141,18 @@ export class AIAgentService {
       logger.error(`[AIAgent] Regulatory analysis failed: ${error.message}`);
       // Fallback
       return {
+        headline: update.title || "Regulatory Update Failed Analysis",
+        urgency: "medium",
+        impactLevel: "moderate",
         affectedJurisdictions: update.regions || [],
         affectedBridges: [],
         complianceScoreImpact: -5,
-        mitigationRequirement: "Manual review required due to analysis failure."
+        actionables: [
+          {
+            businessFunction: "policy",
+            advice: "Manual review required due to automated analysis failure."
+          }
+        ]
       };
     }
   }
