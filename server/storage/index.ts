@@ -14,3 +14,4 @@ export * from './dsarStorage';
 export * from './jurisdictionStorage';
 export * from './crossMappingStorage';
 export * from './evidencePackagingStorage';
+export * from './regulatoryIngestionStorage';
