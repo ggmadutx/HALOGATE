@@ -136,7 +136,9 @@ export class AIAgentService {
         responseFormat: "json"
       });
 
-      return JSON.parse(result.text);
+      // Strip markdown code fences that some LLM providers wrap around JSON
+      const raw = result.text.replace(/^```(?:json)?\s*/i, "").replace(/\s*```\s*$/i, "").trim();
+      return JSON.parse(raw);
     } catch (error: any) {
       logger.error(`[AIAgent] Regulatory analysis failed: ${error.message}`);
       // Fallback
