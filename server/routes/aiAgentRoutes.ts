@@ -7,6 +7,8 @@ import { asyncHandler } from "../asyncHandler";
 import { storage } from "../storage";
 import { logger } from "../logger";
 import { getSecureOrgProfileId } from "../lib/secureOrgProfile";
+import { createGriotPredictiveAlert, getGriotPredictiveAlerts } from "../storage/regulatoryIngestionStorage";
+
 
 export function registerAIAgentRoutes(app: Express): void {
   const aiAgentService = new AIAgentService();
@@ -205,6 +207,26 @@ export function registerAIAgentRoutes(app: Express): void {
           message: error.message
         });
       }
+    })
+  );
+
+  /**
+   * GET /api/ai-agent/horizon-scan
+   * Returns persisted horizon-scan actionables for the current org, newest-first.
+   */
+  app.get(
+    "/api/ai-agent/horizon-scan",
+    isAuthenticated,
+    asyncHandler(async (req: Request, res: Response) => {
+      const orgProfileId = getSecureOrgProfileId(req);
+      if (!orgProfileId) {
+        return res.status(401).json({ error: "Organization context required" });
+      }
+
+      const limit = Math.min(Number(req.query.limit) || 50, 200);
+      const alerts = await getGriotPredictiveAlerts(orgProfileId, limit);
+
+      res.json({ alerts, total: alerts.length });
     })
   );
 }

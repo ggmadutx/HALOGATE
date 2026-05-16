@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
+import { HorizonScanPanel } from "@/components/regulatory/HorizonScanPanel";
 import {
  Globe,
  AlertTriangle,
@@ -331,6 +332,10 @@ export default function RegulatoryIntelligence() {
  <Card className="border-yellow-500/50 bg-yellow-50/50 dark:bg-yellow-900/10" data-testid="alert-circuit-breaker"> <CardContent className="py-4"> <div className="flex items-start gap-3"> <AlertTriangle className="h-5 w-5 text-yellow-600 dark:text-yellow-400 shrink-0 mt-0.5" /> <div> <p className="font-medium text-yellow-800 dark:text-yellow-300">Data may be stale</p> <p className="text-sm text-yellow-700 dark:text-yellow-400 mt-1"> Some regulatory sources are temporarily unavailable due to rate limiting or connectivity issues. 
  The system will automatically retry. You can also try a manual refresh.
  </p> </div> </div> </CardContent> </Card> )}
+
+
+  {/* ── Horizon Scanning Intelligence ── */}
+  <HorizonScanPanel />
 
  <Card> <CardHeader className="pb-3"> <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"> <div> <CardTitle className="flex items-center gap-2 text-lg"> <Zap className="h-5 w-5" /> Source Status
  </CardTitle> <CardDescription>Circuit breaker status for regulatory feeds</CardDescription> </div> <div className="flex items-center gap-2 flex-wrap"> {isLoadingStatus ? (
