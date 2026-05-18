@@ -1090,6 +1090,8 @@ export const controlEffectivenessTests = pgTable(
     capaId: varchar("capa_id"),
     nextTestDate: timestamp("next_test_date"),
     status: varchar("status").default("scheduled"),
+    walkthroughNotes: text("walkthrough_notes"),
+    followUpQuestions: jsonb("follow_up_questions"),
     createdAt: timestamp("created_at").defaultNow(),
     updatedAt: timestamp("updated_at").defaultNow(),
   },

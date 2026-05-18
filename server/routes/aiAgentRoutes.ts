@@ -229,4 +229,59 @@ export function registerAIAgentRoutes(app: Express): void {
       res.json({ alerts, total: alerts.length });
     })
   );
+
+  /**
+   * POST /api/ai-agent/assessment-summary
+   * Generates an assessment narrative, remediation recommendations, and follow-up questions from walkthrough notes.
+   */
+  app.post(
+    "/api/ai-agent/assessment-summary",
+    isAuthenticated,
+    asyncHandler(async (req: Request, res: Response) => {
+      const orgProfileId = getSecureOrgProfileId(req);
+      if (!orgProfileId) {
+        return res.status(401).json({ error: "Organization context required" });
+      }
+
+      const { controlId, walkthroughNotes, status } = req.body;
+      if (!controlId || !walkthroughNotes || !status) {
+        return res.status(400).json({ error: "Missing required fields: controlId, walkthroughNotes, status" });
+      }
+
+      try {
+        let control = await storage.getPrivacyControl(controlId);
+        if (!control) {
+          control = await storage.getPrivacyControlByControlId(controlId);
+        }
+        if (!control) {
+          return res.status(404).json({ error: "Control not found" });
+        }
+
+        const summary = await aiAgentService.generateAssessmentSessionSummary({
+          control: {
+            domain: control.domain,
+            title: control.title,
+            description: control.description,
+            frameworkMapping: control.frameworkMapping
+          },
+          walkthroughNotes,
+          status
+        });
+
+        res.json({
+          success: true,
+          summary: summary.summary,
+          remediationRequired: summary.remediationRequired,
+          remediationAction: summary.remediationAction,
+          followUpQuestions: summary.followUpQuestions
+        });
+      } catch (error: any) {
+        logger.error(`[AIAgent] Failed to generate assessment session summary: ${error.message}`);
+        res.status(500).json({
+          error: "Summary Generation Failed",
+          message: error.message
+        });
+      }
+    })
+  );
 }

@@ -1059,6 +1059,8 @@ export const controlAssessments = pgTable(
     remediationRequired: boolean("remediation_required").default(false),
     remediationDeadline: timestamp("remediation_deadline"),
     remediationCompleted: timestamp("remediation_completed"),
+    walkthroughNotes: text("walkthrough_notes"),
+    followUpQuestions: jsonb("follow_up_questions"),
     createdAt: timestamp("created_at").defaultNow(),
   },
   (table) => ({

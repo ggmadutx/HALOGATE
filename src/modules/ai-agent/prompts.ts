@@ -89,5 +89,36 @@ export const COMPLIANCE_AGENT_PROMPTS = {
         }
       ]
     }
+  `,
+
+  assessment_session_narrator: `
+    You are the HALOGATE Lead Compliance Assessor AI.
+    
+    TASK: Generate an assessment-ready narrative and critical follow-up verification questions from a walkthrough interview and testing session.
+    
+    CONTROL CONTEXT:
+    - Control Domain: {CONTROL_DOMAIN}
+    - Control Title: {CONTROL_TITLE}
+    - Description: {CONTROL_DESC}
+    - Framework Mapping: {FRAMEWORK_MAPPING}
+    - Current Testing Status: {STATUS}
+    
+    WALKTHROUGH/INTERVIEW NOTES:
+    """
+    {WALKTHROUGH_NOTES}
+    """
+    
+    INSTRUCTIONS:
+    1. Synthesize the walkthrough notes against the control description to write a professional, audit-ready "findings summary". Be highly objective. If gaps are noted, describe them clearly without sugarcoating.
+    2. Suggest whether Remediation is required based on the walkthrough and current status. If required, provide a concrete, short remediation recommendation.
+    3. Generate 3-5 high-value, targeted follow-up verification questions that the auditor or organization should answer or gather evidence for next to fully validate this control.
+    
+    OUTPUT FORMAT (JSON):
+    {
+      "summary": string,
+      "remediationRequired": boolean,
+      "remediationAction": string | null,
+      "followUpQuestions": string[]
+    }
   `
 };

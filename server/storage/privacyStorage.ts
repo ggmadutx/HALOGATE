@@ -431,6 +431,8 @@ export async function getControlAssessments(controlId: string, orgProfileId?: st
           remediationRequired: controlAssessments.remediationRequired,
           remediationDeadline: controlAssessments.remediationDeadline,
           remediationCompleted: controlAssessments.remediationCompleted,
+          walkthroughNotes: controlAssessments.walkthroughNotes,
+          followUpQuestions: controlAssessments.followUpQuestions,
           createdAt: controlAssessments.createdAt,
         })
           .from(controlAssessments)
@@ -461,6 +463,8 @@ export async function getControlAssessments(controlId: string, orgProfileId?: st
           remediationRequired: controlAssessments.remediationRequired,
           remediationDeadline: controlAssessments.remediationDeadline,
           remediationCompleted: controlAssessments.remediationCompleted,
+          walkthroughNotes: controlAssessments.walkthroughNotes,
+          followUpQuestions: controlAssessments.followUpQuestions,
           createdAt: controlAssessments.createdAt,
         })
           .from(controlAssessments)

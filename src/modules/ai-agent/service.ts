@@ -158,6 +158,59 @@ export class AIAgentService {
       };
     }
   }
+
+  /**
+   * Generates an assessment narrative and follow-up questions from a control assessment walkthrough.
+   */
+  public async generateAssessmentSessionSummary(params: {
+    control: {
+      domain: string;
+      title: string;
+      description: string;
+      frameworkMapping?: string | null;
+    };
+    walkthroughNotes: string;
+    status: string;
+  }): Promise<any> {
+    const { control, walkthroughNotes, status } = params;
+    const prompt = COMPLIANCE_AGENT_PROMPTS.assessment_session_narrator
+      .replace('{CONTROL_DOMAIN}', control.domain)
+      .replace('{CONTROL_TITLE}', control.title)
+      .replace('{CONTROL_DESC}', control.description)
+      .replace('{FRAMEWORK_MAPPING}', control.frameworkMapping || 'None')
+      .replace('{STATUS}', status)
+      .replace('{WALKTHROUGH_NOTES}', walkthroughNotes);
+
+    logger.info(`[AIAgent] Generating assessment session summary for control: ${control.title}`);
+
+    try {
+      const chain = buildProviderChain();
+      const result = await callWithFailover(chain, prompt, {
+        primaryModel: AI_MODELS.gemini.pro,
+        secondaryModel: AI_MODELS.anthropic.sonnet,
+        systemPrompt: "You are the HALOGATE Lead Compliance Assessor AI. Synthesize walkthrough interviews into objective, audit-ready findings.",
+        responseFormat: "json"
+      });
+
+      // Strip markdown code fences that some LLM providers wrap around JSON
+      const raw = result.text.replace(/^```(?:json)?\s*/i, "").replace(/\s*```\s*$/i, "").trim();
+      return JSON.parse(raw);
+    } catch (error: any) {
+      logger.error(`[AIAgent] Assessment session summary generation failed: ${error.message}`);
+      // Fallback response matching structure
+      const isGap = status.toLowerCase() === 'gap' || status.toLowerCase() === 'not_implemented' || walkthroughNotes.toLowerCase().includes('gap') || walkthroughNotes.toLowerCase().includes('missing');
+      return {
+        summary: `Walkthrough conducted for control "${control.title}". Walkthrough notes recorded as: "${walkthroughNotes}". Status marked as ${status}.`,
+        remediationRequired: isGap,
+        remediationAction: isGap ? `Review the gaps highlighted during the walkthrough for ${control.title} and establish an appropriate remediation plan.` : null,
+        followUpQuestions: [
+          `Can you provide formal documentation or screenshots verifying the implementation described in the walkthrough?`,
+          `Who is the primary technical owner for this control, and how frequently is it reviewed?`,
+          `Are there any automated linter or monitor logs backing this walkthrough statement?`
+        ]
+      };
+    }
+  }
 }
 
 export const aiAgentService = new AIAgentService();
