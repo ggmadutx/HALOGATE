@@ -2104,8 +2104,6 @@ import {
   createDsarResponseTemplate,
   updateDsarResponseTemplate,
   deleteDsarResponseTemplate,
-  getDsarSlaConfig,
-  upsertDsarSlaConfig,
 } from "./storage/dsarStorage";
 import {
   getDataInventory,
@@ -3133,8 +3131,6 @@ export class DatabaseStorage implements IStorage {
   async createDsarResponseTemplate(...args: Parameters<IStorage["createDsarResponseTemplate"]>) { return createDsarResponseTemplate(...args); }
   async updateDsarResponseTemplate(...args: Parameters<IStorage["updateDsarResponseTemplate"]>) { return updateDsarResponseTemplate(...args); }
   async deleteDsarResponseTemplate(...args: Parameters<IStorage["deleteDsarResponseTemplate"]>) { return deleteDsarResponseTemplate(...args); }
-  async getDsarSlaConfig(...args: Parameters<IStorage["getDsarSlaConfig"]>) { return getDsarSlaConfig(...args); }
-  async upsertDsarSlaConfig(...args: Parameters<IStorage["upsertDsarSlaConfig"]>) { return upsertDsarSlaConfig(...args); }
   async getDataInventory(...args: Parameters<IStorage["getDataInventory"]>) { return getDataInventory(...args); }
   async getDataInventoryItem(...args: Parameters<IStorage["getDataInventoryItem"]>) { return getDataInventoryItem(...args); }
   async createDataInventoryItem(...args: Parameters<IStorage["createDataInventoryItem"]>) { return createDataInventoryItem(...args); }

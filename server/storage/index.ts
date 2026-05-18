@@ -10,8 +10,17 @@ export * from './platformStorage';
 export * from './auditStorage';
 export * from './reportStorage';
 export * from './policyStorage';
-export * from './dsarStorage';
 export * from './jurisdictionStorage';
 export * from './crossMappingStorage';
 export * from './evidencePackagingStorage';
 export * from './regulatoryIngestionStorage';
+
+// Resolve TS2308 star export ambiguity for report-related functions
+export {
+  createReport,
+  deleteReport,
+  getReport,
+  getReports,
+  updateReport
+} from './reportStorage';
+

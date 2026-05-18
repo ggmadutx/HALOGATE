@@ -432,7 +432,7 @@ export type PremiumFeature = keyof typeof PREMIUM_FEATURES;
 // Tier hierarchy for comparison (lowest to highest)
 
 // Tier hierarchy for comparison (lowest to highest)
-export const TIER_HIERARCHY: SubscriptionTier[] = [
+export const TIER_HIERARCHY: string[] = [
   "essentials",
   "diy",
   "starter",
@@ -446,8 +446,8 @@ export const TIER_HIERARCHY: SubscriptionTier[] = [
 
 // Helper to check if a tier meets the minimum requirement
 export function tierMeetsMinimum(userTier: SubscriptionTier, minTier: SubscriptionTier): boolean {
-  const userIndex = TIER_HIERARCHY.indexOf(userTier);
-  const minIndex = TIER_HIERARCHY.indexOf(minTier);
+  const userIndex = TIER_HIERARCHY.indexOf(userTier as any);
+  const minIndex = TIER_HIERARCHY.indexOf(minTier as any);
   return userIndex >= minIndex;
 }
 

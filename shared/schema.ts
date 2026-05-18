@@ -49,3 +49,8 @@ export * from "./schema_modules/mica-extended";
 export * from "./schema_modules/mica-governance";
 export * from "./schema_modules/occ-evidence";
 export * from "./schema_modules/statutes";
+
+// Explicit named re-exports to resolve TS2308 star-export ambiguities
+export { privacyNoticeStatusEnum, privacyNoticeTypeEnum } from "./schema_modules/privacy";
+export { mdfRequestStatusEnum } from "./schema_modules/core";
+

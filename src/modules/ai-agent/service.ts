@@ -53,12 +53,12 @@ export class AIAgentService {
     const topology = JSON.stringify(await meshService.getMeshSummaryAsync(), null, 2);
     const bridgeControls = validBridges.map(j => ({
       jurisdiction: j?.name,
-      controls: meshService.getControlsForJurisdiction(j?.code as any)
+      controls: meshService.getBridgeControlsByJurisdiction(j?.code as any)
     }));
 
     const prompt = COMPLIANCE_AGENT_PROMPTS.market_access_analyzer
       .replace('{ORIGIN}', pathway.originRegion)
-      .replace('{BRIDGE}', pathway.bridgeJurisdictions.join(', '))
+      .replace('{BRIDGE}', ((pathway.bridgeJurisdictions as string[]) || []).join(', '))
       .replace('{TARGET}', pathway.targetMarket)
       .replace('{TOPOLOGY}', topology)
       .replace('{CONTROLS}', JSON.stringify(bridgeControls, null, 2))

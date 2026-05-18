@@ -4,7 +4,7 @@
  * Part of HALOGATE V1 — AI-Powered Compliance Intelligence
  */
 
-import { ComplianceControl, MarketPathway } from '../jurisdiction-mesh/types';
+import { ComplianceControl, MarketAccessPathway } from '../jurisdiction-mesh/types';
 
 export interface ComplianceScore {
   score: number; // 0-100
