@@ -1,6 +1,36 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
-import { MissionControlGrid } from "../../components/MissionControlGrid";
+import { MissionControlGrid } from "@/components/dashboard/MissionControlGrid";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import { getQueryFn } from "@/lib/queryClient";
+import React from "react";
+
+// Mock QueryClient helper
+const createTestQueryClient = () =>
+  new QueryClient({
+    defaultOptions: {
+      queries: {
+        queryFn: getQueryFn({ on401: "returnNull" }),
+        retry: false,
+        gcTime: Infinity,
+      },
+    },
+  });
+
+function renderWithProviders(ui: React.ReactElement) {
+  const queryClient = createTestQueryClient();
+  return {
+    ...render(
+      <QueryClientProvider client={queryClient}>
+        <TooltipProvider>
+          {ui}
+        </TooltipProvider>
+      </QueryClientProvider>
+    ),
+    queryClient,
+  };
+}
 
 describe("Mission Control - Integration Tests", () => {
   beforeEach(() => {
@@ -8,7 +38,7 @@ describe("Mission Control - Integration Tests", () => {
   });
 
   it("persists favorite across page reloads", async () => {
-    const { unmount } = render(<MissionControlGrid />);
+    const { unmount } = renderWithProviders(<MissionControlGrid />);
 
     // Wait for components to load
     await waitFor(() => {
@@ -25,7 +55,7 @@ describe("Mission Control - Integration Tests", () => {
 
     // Unmount and remount to simulate page reload
     unmount();
-    render(<MissionControlGrid />);
+    renderWithProviders(<MissionControlGrid />);
 
     // Check if favorites persisted
     const stored = localStorage.getItem("halogate_mission_control_prefs");
@@ -35,7 +65,7 @@ describe("Mission Control - Integration Tests", () => {
   });
 
   it("tracks recent feature access", async () => {
-    render(<MissionControlGrid />);
+    renderWithProviders(<MissionControlGrid />);
 
     await waitFor(() => {
       expect(screen.getByTestId("text-operations-hub-title")).toBeInTheDocument();
@@ -56,7 +86,7 @@ describe("Mission Control - Integration Tests", () => {
   });
 
   it("dismisses welcome banner permanently", async () => {
-    render(<MissionControlGrid />);
+    renderWithProviders(<MissionControlGrid />);
 
     await waitFor(() => {
       expect(screen.getByTestId("text-operations-hub-title")).toBeInTheDocument();
@@ -83,7 +113,7 @@ describe("Mission Control - Integration Tests", () => {
   });
 
   it("saves quick start progress", async () => {
-    render(<MissionControlGrid />);
+    renderWithProviders(<MissionControlGrid />);
 
     await waitFor(() => {
       expect(screen.getByTestId("text-operations-hub-title")).toBeInTheDocument();
@@ -111,7 +141,7 @@ describe("Mission Control - Integration Tests", () => {
   });
 
   it("toggles domain expansion state", async () => {
-    render(<MissionControlGrid />);
+    renderWithProviders(<MissionControlGrid />);
 
     await waitFor(() => {
       expect(screen.getByTestId("text-operations-hub-title")).toBeInTheDocument();
@@ -130,3 +160,4 @@ describe("Mission Control - Integration Tests", () => {
     expect(parsed.expandedDomains).toEqual(expandedDomains);
   });
 });
+
