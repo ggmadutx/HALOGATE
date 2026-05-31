@@ -1,3 +1,23 @@
+/**
+ * HALOGATE — Shared Schema Aggregator
+ *
+ * This barrel file re-exports every table/type so that existing consumers
+ * (`import { … } from "@shared/schema"`) keep working unchanged.
+ *
+ * Canonical sources now live inside their DDD Bounded Contexts:
+ *
+ *   src/modules/core/schema.ts           — Multi-tenant identity & org profiles
+ *   src/modules/privacy-data/schema.ts   — GDPR, DSAR, ROPA, consent
+ *   src/modules/ai-agent/schema.ts       — Neural orchestration & briefings
+ *   src/modules/jurisdiction-mesh/schema.ts — Cross-border mesh routing
+ *   src/modules/reporting/schema.ts      — KPI dashboards, analytics, export
+ *   src/modules/compliance-engine/       — MiCA, DORA, CASP, controls
+ *   src/modules/audit-evidence/          — Evidence packages & audit trails
+ *   src/modules/blockchain-vasp/         — Travel Rule, wallet, CARF
+ *
+ * New feature work SHOULD import from the module directly rather than
+ * from this aggregator.  This file is kept only for backward compatibility.
+ */
 export * from "./schema_modules/core";
 export * from "./schema_modules/privacy";
 export * from "./schema_modules/assessmentWorkflow";
@@ -24,11 +44,7 @@ export * from "./schema_modules/us-compliance";
 export * from "./schema_modules/soc2-readiness";
 export * from "./schema_modules/jurisdictional-assessments";
 export * from "./schema_modules/enterprise-compliance";
-export * from "./schema_modules/training";
-export * from "./schema_modules/partner";
-export * from "./schema_modules/partner-extensions";
 
-export * from "./schema_modules/marketing";
 export * from "./schema_modules/custody";
 export * from "./schema_modules/certification-gaps";
 export * from "./schema_modules/verification";

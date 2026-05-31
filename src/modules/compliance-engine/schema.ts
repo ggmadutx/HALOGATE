@@ -2976,3 +2976,603 @@ export const insertOrgReadinessPathSchema = createInsertSchema(orgReadinessPaths
 });
 export type OrgReadinessPath = typeof orgReadinessPaths.$inferSelect;
 export type InsertOrgReadinessPath = z.infer<typeof insertOrgReadinessPathSchema>;
+
+// ============================================================
+// DORA & MiCA CONSOLIDATED MODULES
+// ============================================================
+
+// FROM: dora-completion.ts
+
+export const doraIctRiskManagement = pgTable("dora_ict_risk_management", {
+  id: varchar("id", { length: 255 })
+    .primaryKey()
+    .$defaultFn(() => sql`gen_random_uuid()`),
+  orgProfileId: text("org_profile_id").notNull(),
+  frameworkName: text("framework_name").notNull(),
+  governanceStructure: text("governance_structure"),
+  riskAppetiteStatement: text("risk_appetite_statement"),
+  assetClassification: text("asset_classification"),
+  controlFramework: text("control_framework"),
+  bcdrIntegration: text("bcdr_integration"),
+  testingCadence: text("testing_cadence"),
+  status: text("status").default("draft"),
+  regulatoryReference: text("regulatory_reference").default("DORA Art. 5-15"),
+  lastReviewDate: timestamp("last_review_date"),
+  nextReviewDate: timestamp("next_review_date"),
+  approvedBy: text("approved_by"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const insertDoraIctRiskManagementSchema = createInsertSchema(doraIctRiskManagement).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+export type InsertDoraIctRiskManagement = z.infer<typeof insertDoraIctRiskManagementSchema>;
+export type DoraIctRiskManagement = typeof doraIctRiskManagement.$inferSelect;
+
+export const doraIncidentManagement = pgTable("dora_incident_management", {
+  id: varchar("id", { length: 255 })
+    .primaryKey()
+    .$defaultFn(() => sql`gen_random_uuid()`),
+  orgProfileId: text("org_profile_id").notNull(),
+  incidentClassification: text("incident_classification"),
+  escalationProcedure: text("escalation_procedure"),
+  reportingTimeline: text("reporting_timeline"),
+  postIncidentReview: text("post_incident_review"),
+  rootCauseAnalysis: text("root_cause_analysis"),
+  lessonsLearned: text("lessons_learned"),
+  notificationStatus: text("notification_status").default("not_required"),
+  competentAuthority: text("competent_authority"),
+  regulatoryReference: text("regulatory_reference").default("DORA Art. 17-23"),
+  status: text("status").default("open"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const insertDoraIncidentManagementSchema = createInsertSchema(doraIncidentManagement).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+export type InsertDoraIncidentManagement = z.infer<typeof insertDoraIncidentManagementSchema>;
+export type DoraIncidentManagement = typeof doraIncidentManagement.$inferSelect;
+
+export const doraOversightRequirements = pgTable("dora_oversight_requirements", {
+  id: varchar("id", { length: 255 })
+    .primaryKey()
+    .$defaultFn(() => sql`gen_random_uuid()`),
+  orgProfileId: text("org_profile_id").notNull(),
+  requirementType: text("requirement_type"),
+  description: text("description"),
+  criticalIctProvider: text("critical_ict_provider"),
+  oversightStatus: text("oversight_status").default("in_progress"),
+  evidenceReference: text("evidence_reference"),
+  auditRightsClause: text("audit_rights_clause"),
+  remediationDeadline: timestamp("remediation_deadline"),
+  regulatoryReference: text("regulatory_reference").default("DORA Art. 31-44"),
+  status: text("status").default("active"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const insertDoraOversightRequirementsSchema = createInsertSchema(
+  doraOversightRequirements,
+).omit({ id: true, createdAt: true, updatedAt: true });
+export type InsertDoraOversightRequirements = z.infer<typeof insertDoraOversightRequirementsSchema>;
+export type DoraOversightRequirements = typeof doraOversightRequirements.$inferSelect;
+
+export const doraInformationSharing = pgTable("dora_information_sharing", {
+  id: varchar("id", { length: 255 })
+    .primaryKey()
+    .$defaultFn(() => sql`gen_random_uuid()`),
+  orgProfileId: text("org_profile_id").notNull(),
+  sharingArrangementName: text("sharing_arrangement_name").notNull(),
+  participatingEntities: text("participating_entities"),
+  threatIntelTypes: text("threat_intel_types"),
+  confidentialityLevel: text("confidentiality_level"),
+  sharingFrequency: text("sharing_frequency"),
+  dataProtectionMeasures: text("data_protection_measures"),
+  regulatoryReference: text("regulatory_reference").default("DORA Art. 45"),
+  status: text("status").default("active"),
+  agreementDate: timestamp("agreement_date"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const insertDoraInformationSharingSchema = createInsertSchema(doraInformationSharing).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+export type InsertDoraInformationSharing = z.infer<typeof insertDoraInformationSharingSchema>;
+export type DoraInformationSharing = typeof doraInformationSharing.$inferSelect;
+
+
+// FROM: dora-modules.ts
+
+export const doraIctThirdPartyRegister = pgTable("dora_ict_third_party_register", {
+  id: serial("id").primaryKey(),
+  orgProfileId: varchar("org_profile_id", { length: 255 }).notNull(),
+  providerName: varchar("provider_name", { length: 255 }).notNull(),
+  providerType: varchar("provider_type", { length: 100 }),
+  contractReference: varchar("contract_reference", { length: 255 }),
+  criticality: varchar("criticality", { length: 50 }),
+  serviceDescription: text("service_description"),
+  dataClassification: varchar("data_classification", { length: 100 }),
+  riskAssessmentStatus: varchar("risk_assessment_status", { length: 50 }),
+  lastAuditDate: timestamp("last_audit_date"),
+  nextAuditDate: timestamp("next_audit_date"),
+  exitStrategy: text("exit_strategy"),
+  subcontractors: text("subcontractors"),
+  concentrationRisk: boolean("concentration_risk").default(false),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const insertDoraIctThirdPartyRegisterSchema = createInsertSchema(
+  doraIctThirdPartyRegister,
+).omit({ id: true, createdAt: true, updatedAt: true });
+export type InsertDoraIctThirdPartyRegister = z.infer<typeof insertDoraIctThirdPartyRegisterSchema>;
+export type DoraIctThirdPartyRegister = typeof doraIctThirdPartyRegister.$inferSelect;
+
+export const doraIctIncidentReports = pgTable("dora_ict_incident_reports", {
+  id: serial("id").primaryKey(),
+  orgProfileId: varchar("org_profile_id", { length: 255 }).notNull(),
+  incidentReference: varchar("incident_reference", { length: 255 }).notNull(),
+  incidentType: varchar("incident_type", { length: 100 }),
+  classification: varchar("classification", { length: 50 }),
+  detectedAt: timestamp("detected_at"),
+  reportedAt: timestamp("reported_at"),
+  resolvedAt: timestamp("resolved_at"),
+  impactAssessment: text("impact_assessment"),
+  affectedServices: text("affected_services"),
+  rootCause: text("root_cause"),
+  remediationActions: text("remediation_actions"),
+  ncaNotified: boolean("nca_notified").default(false),
+  ncaNotificationDate: timestamp("nca_notification_date"),
+  status: varchar("status", { length: 50 }).default("open"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const insertDoraIctIncidentReportSchema = createInsertSchema(doraIctIncidentReports).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+export type InsertDoraIctIncidentReport = z.infer<typeof insertDoraIctIncidentReportSchema>;
+export type DoraIctIncidentReport = typeof doraIctIncidentReports.$inferSelect;
+
+export const doraResilienceTestResults = pgTable("dora_resilience_test_results", {
+  id: serial("id").primaryKey(),
+  orgProfileId: varchar("org_profile_id", { length: 255 }).notNull(),
+  testName: varchar("test_name", { length: 255 }).notNull(),
+  testType: varchar("test_type", { length: 100 }),
+  scope: text("scope"),
+  testDate: timestamp("test_date"),
+  nextTestDate: timestamp("next_test_date"),
+  result: varchar("result", { length: 50 }),
+  findings: text("findings"),
+  remediationPlan: text("remediation_plan"),
+  remediationDeadline: timestamp("remediation_deadline"),
+  tester: varchar("tester", { length: 255 }),
+  tlptCompliant: boolean("tlpt_compliant").default(false),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const insertDoraResilienceTestResultSchema = createInsertSchema(
+  doraResilienceTestResults,
+).omit({ id: true, createdAt: true, updatedAt: true });
+export type InsertDoraResilienceTestResult = z.infer<typeof insertDoraResilienceTestResultSchema>;
+export type DoraResilienceTestResult = typeof doraResilienceTestResults.$inferSelect;
+
+
+// FROM: dora-resilience.ts
+
+export const doraResilienceTestingProgram = pgTable("dora_resilience_testing_program", {
+  id: serial("id").primaryKey(),
+  orgProfileId: text("org_profile_id").notNull(),
+  programName: text("program_name").notNull(),
+  testType: text("test_type").notNull(),
+  scope: text("scope"),
+  frequency: text("frequency"),
+  lastExecutionDate: timestamp("last_execution_date"),
+  nextScheduledDate: timestamp("next_scheduled_date"),
+  testerQualification: text("tester_qualification"),
+  status: text("status").default("planned"),
+  findingsCount: integer("findings_count").default(0),
+  criticalFindings: integer("critical_findings").default(0),
+  remediationStatus: text("remediation_status").default("not_started"),
+  tlptRequired: boolean("tlpt_required").default(false),
+  tlptLastDate: timestamp("tlpt_last_date"),
+  regulatoryReference: text("regulatory_reference").default("DORA Art. 24-27"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const insertDoraResilienceTestingProgramSchema = createInsertSchema(
+  doraResilienceTestingProgram,
+).omit({ id: true, createdAt: true, updatedAt: true });
+export type InsertDoraResilienceTestingProgram = z.infer<
+  typeof insertDoraResilienceTestingProgramSchema
+>;
+export type DoraResilienceTestingProgram = typeof doraResilienceTestingProgram.$inferSelect;
+
+export const doraThirdPartyExitStrategies = pgTable("dora_third_party_exit_strategies", {
+  id: serial("id").primaryKey(),
+  orgProfileId: text("org_profile_id").notNull(),
+  providerName: text("provider_name").notNull(),
+  serviceType: text("service_type"),
+  criticality: text("criticality"),
+  exitPlanDocumented: boolean("exit_plan_documented").default(false),
+  exitPlanLastReview: timestamp("exit_plan_last_review"),
+  transitionPeriodDays: integer("transition_period_days"),
+  alternativeProviders: text("alternative_providers").array(),
+  dataPortabilityVerified: boolean("data_portability_verified").default(false),
+  contractualExitClause: boolean("contractual_exit_clause").default(false),
+  exitTestConducted: boolean("exit_test_conducted").default(false),
+  exitTestDate: timestamp("exit_test_date"),
+  riskAssessment: text("risk_assessment"),
+  concentrationRisk: boolean("concentration_risk").default(false),
+  regulatoryReference: text("regulatory_reference").default("DORA Art. 28"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const insertDoraThirdPartyExitStrategySchema = createInsertSchema(
+  doraThirdPartyExitStrategies,
+).omit({ id: true, createdAt: true, updatedAt: true });
+export type InsertDoraThirdPartyExitStrategy = z.infer<
+  typeof insertDoraThirdPartyExitStrategySchema
+>;
+export type DoraThirdPartyExitStrategy = typeof doraThirdPartyExitStrategies.$inferSelect;
+
+
+// FROM: mica-completion.ts
+
+export const micaUtilityTokenRequirements = pgTable("mica_utility_token_requirements", {
+  id: varchar("id", { length: 255 })
+    .primaryKey()
+    .$defaultFn(() => sql`gen_random_uuid()`),
+  orgProfileId: varchar("org_profile_id", { length: 255 }).notNull(),
+  tokenName: text("token_name"),
+  requirementType: text("requirement_type"),
+  description: text("description"),
+  complianceStatus: text("compliance_status").default("in_progress"),
+  evidenceReference: text("evidence_reference"),
+  marketingRestrictions: text("marketing_restrictions"),
+  whitepaperUpdateFrequency: text("whitepaper_update_frequency"),
+  regulatoryReference: text("regulatory_reference").default("MiCA Art. 16-26"),
+  reviewDate: timestamp("review_date"),
+  status: text("status").default("active"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const insertMicaUtilityTokenRequirementSchema = createInsertSchema(
+  micaUtilityTokenRequirements,
+).omit({ id: true, createdAt: true, updatedAt: true });
+export type InsertMicaUtilityTokenRequirement = z.infer<
+  typeof insertMicaUtilityTokenRequirementSchema
+>;
+export type MicaUtilityTokenRequirement = typeof micaUtilityTokenRequirements.$inferSelect;
+
+export const micaAssetReferencedTokenObligations = pgTable(
+  "mica_asset_referenced_token_obligations",
+  {
+    id: varchar("id", { length: 255 })
+      .primaryKey()
+      .$defaultFn(() => sql`gen_random_uuid()`),
+    orgProfileId: varchar("org_profile_id", { length: 255 }).notNull(),
+    obligationType: text("obligation_type"),
+    description: text("description"),
+    tokenIdentifier: text("token_identifier"),
+    complianceStatus: text("compliance_status").default("in_progress"),
+    stabilisationMechanism: text("stabilisation_mechanism"),
+    custodyArrangement: text("custody_arrangement"),
+    redemptionProcedure: text("redemption_procedure"),
+    reserveAuditFrequency: text("reserve_audit_frequency"),
+    regulatoryReference: text("regulatory_reference").default("MiCA Art. 27-42"),
+    lastAuditDate: timestamp("last_audit_date"),
+    status: text("status").default("active"),
+    createdAt: timestamp("created_at").defaultNow(),
+    updatedAt: timestamp("updated_at").defaultNow(),
+  },
+);
+
+export const insertMicaAssetReferencedTokenObligationSchema = createInsertSchema(
+  micaAssetReferencedTokenObligations,
+).omit({ id: true, createdAt: true, updatedAt: true });
+export type InsertMicaAssetReferencedTokenObligation = z.infer<
+  typeof insertMicaAssetReferencedTokenObligationSchema
+>;
+export type MicaAssetReferencedTokenObligation =
+  typeof micaAssetReferencedTokenObligations.$inferSelect;
+
+export const micaEmoneyTokenObligations = pgTable("mica_emoney_token_obligations", {
+  id: varchar("id", { length: 255 })
+    .primaryKey()
+    .$defaultFn(() => sql`gen_random_uuid()`),
+  orgProfileId: varchar("org_profile_id", { length: 255 }).notNull(),
+  obligationType: text("obligation_type"),
+  description: text("description"),
+  tokenIdentifier: text("token_identifier"),
+  complianceStatus: text("compliance_status").default("in_progress"),
+  redemptionPolicy: text("redemption_policy"),
+  safeguardingMethod: text("safeguarding_method"),
+  capitalAdequacy: text("capital_adequacy"),
+  regulatoryReference: text("regulatory_reference").default("MiCA Art. 43-58"),
+  status: text("status").default("active"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const insertMicaEmoneyTokenObligationSchema = createInsertSchema(
+  micaEmoneyTokenObligations,
+).omit({ id: true, createdAt: true, updatedAt: true });
+export type InsertMicaEmoneyTokenObligation = z.infer<typeof insertMicaEmoneyTokenObligationSchema>;
+export type MicaEmoneyTokenObligation = typeof micaEmoneyTokenObligations.$inferSelect;
+
+export const micaCaspOperatingConditions = pgTable("mica_casp_operating_conditions", {
+  id: varchar("id", { length: 255 })
+    .primaryKey()
+    .$defaultFn(() => sql`gen_random_uuid()`),
+  orgProfileId: varchar("org_profile_id", { length: 255 }).notNull(),
+  operatingConditionType: text("operating_condition_type"),
+  description: text("description"),
+  policyReference: text("policy_reference"),
+  complianceStatus: text("compliance_status").default("in_progress"),
+  implementationEvidence: text("implementation_evidence"),
+  lastReviewDate: timestamp("last_review_date"),
+  regulatoryReference: text("regulatory_reference").default("MiCA Art. 67-83"),
+  status: text("status").default("active"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const insertMicaCaspOperatingConditionSchema = createInsertSchema(
+  micaCaspOperatingConditions,
+).omit({ id: true, createdAt: true, updatedAt: true });
+export type InsertMicaCaspOperatingCondition = z.infer<
+  typeof insertMicaCaspOperatingConditionSchema
+>;
+export type MicaCaspOperatingCondition = typeof micaCaspOperatingConditions.$inferSelect;
+
+
+// FROM: mica-extended.ts
+
+export const micaConsumerProtection = pgTable("mica_consumer_protection", {
+  id: serial("id").primaryKey(),
+  orgProfileId: varchar("org_profile_id", { length: 255 }).notNull(),
+  protectionType: varchar("protection_type", { length: 100 }),
+  title: varchar("title", { length: 255 }).notNull(),
+  description: text("description"),
+  status: varchar("status", { length: 50 }).default("draft"),
+  evidenceRef: varchar("evidence_ref", { length: 255 }),
+  policyDocument: varchar("policy_document", { length: 255 }),
+  lastReviewDate: timestamp("last_review_date"),
+  nextReviewDate: timestamp("next_review_date"),
+  responsiblePerson: varchar("responsible_person", { length: 255 }),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const insertMicaConsumerProtectionSchema = createInsertSchema(micaConsumerProtection).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+export type InsertMicaConsumerProtection = z.infer<typeof insertMicaConsumerProtectionSchema>;
+export type MicaConsumerProtection = typeof micaConsumerProtection.$inferSelect;
+
+export const micaFinancialPromotions = pgTable("mica_financial_promotions", {
+  id: serial("id").primaryKey(),
+  orgProfileId: varchar("org_profile_id", { length: 255 }).notNull(),
+  promotionType: varchar("promotion_type", { length: 100 }),
+  title: varchar("title", { length: 255 }).notNull(),
+  content: text("content"),
+  status: varchar("status", { length: 50 }).default("pending_review"),
+  targetAudience: varchar("target_audience", { length: 255 }),
+  riskWarningsIncluded: boolean("risk_warnings_included").default(false),
+  regulatoryDisclosures: boolean("regulatory_disclosures").default(false),
+  approvedBy: varchar("approved_by", { length: 255 }),
+  approvedAt: timestamp("approved_at"),
+  publishedAt: timestamp("published_at"),
+  reviewNotes: text("review_notes"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const insertMicaFinancialPromotionSchema = createInsertSchema(micaFinancialPromotions).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+export type InsertMicaFinancialPromotion = z.infer<typeof insertMicaFinancialPromotionSchema>;
+export type MicaFinancialPromotion = typeof micaFinancialPromotions.$inferSelect;
+
+export const micaRegistrationRequirements = pgTable("mica_registration_requirements", {
+  id: serial("id").primaryKey(),
+  orgProfileId: varchar("org_profile_id", { length: 255 }).notNull(),
+  requirementType: varchar("requirement_type", { length: 100 }),
+  title: varchar("title", { length: 255 }).notNull(),
+  description: text("description"),
+  status: varchar("status", { length: 50 }).default("not_started"),
+  evidenceRef: varchar("evidence_ref", { length: 255 }),
+  ncaSubmissionDate: timestamp("nca_submission_date"),
+  verificationDate: timestamp("verification_date"),
+  responsiblePerson: varchar("responsible_person", { length: 255 }),
+  notes: text("notes"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const insertMicaRegistrationRequirementSchema = createInsertSchema(
+  micaRegistrationRequirements,
+).omit({ id: true, createdAt: true, updatedAt: true });
+export type InsertMicaRegistrationRequirement = z.infer<
+  typeof insertMicaRegistrationRequirementSchema
+>;
+export type MicaRegistrationRequirement = typeof micaRegistrationRequirements.$inferSelect;
+
+
+// FROM: mica-governance.ts
+
+export const micaComplaintsHandling = pgTable("mica_complaints_handling", {
+  id: serial("id").primaryKey(),
+  orgProfileId: varchar("org_profile_id", { length: 255 }).notNull(),
+  policyTitle: text("policy_title").notNull(),
+  policyVersion: varchar("policy_version", { length: 50 }),
+  publicationDate: timestamp("publication_date"),
+  complaintChannels: text("complaint_channels").array(),
+  responseTimelineDays: integer("response_timeline_days").default(15),
+  escalationProcedure: text("escalation_procedure"),
+  freeOfCharge: boolean("free_of_charge").default(true),
+  recordRetentionYears: integer("record_retention_years").default(5),
+  ncaReportingEnabled: boolean("nca_reporting_enabled").default(false),
+  totalComplaintsReceived: integer("total_complaints_received").default(0),
+  resolvedWithinTimeline: integer("resolved_within_timeline").default(0),
+  pendingComplaints: integer("pending_complaints").default(0),
+  lastReviewDate: timestamp("last_review_date"),
+  status: varchar("status", { length: 50 }).default("draft"),
+  regulatoryReference: text("regulatory_reference").default("MiCA Art. 71"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const insertMicaComplaintsHandlingSchema = createInsertSchema(micaComplaintsHandling).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+export type InsertMicaComplaintsHandling = z.infer<typeof insertMicaComplaintsHandlingSchema>;
+export type MicaComplaintsHandling = typeof micaComplaintsHandling.$inferSelect;
+
+export const micaGovernanceContinuity = pgTable("mica_governance_continuity", {
+  id: serial("id").primaryKey(),
+  orgProfileId: varchar("org_profile_id", { length: 255 }).notNull(),
+  requirementTitle: text("requirement_title").notNull(),
+  category: varchar("category", { length: 100 }),
+  description: text("description"),
+  responsibleRole: varchar("responsible_role", { length: 255 }),
+  implementationStatus: varchar("implementation_status", { length: 50 }).default("not_started"),
+  evidenceDocumentRef: text("evidence_document_ref"),
+  lastAssessmentDate: timestamp("last_assessment_date"),
+  nextReviewDate: timestamp("next_review_date"),
+  complianceScore: integer("compliance_score"),
+  gaps: text("gaps"),
+  remediationPlan: text("remediation_plan"),
+  regulatoryReference: text("regulatory_reference").default("MiCA Art. 64-66"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const insertMicaGovernanceContinuitySchema = createInsertSchema(
+  micaGovernanceContinuity,
+).omit({ id: true, createdAt: true, updatedAt: true });
+export type InsertMicaGovernanceContinuity = z.infer<typeof insertMicaGovernanceContinuitySchema>;
+export type MicaGovernanceContinuity = typeof micaGovernanceContinuity.$inferSelect;
+
+
+// FROM: mica-modules.ts
+
+export const micaWhitepaperRecords = pgTable("mica_whitepaper_records", {
+  id: serial("id").primaryKey(),
+  orgProfileId: varchar("org_profile_id", { length: 255 }).notNull(),
+  assetName: varchar("asset_name", { length: 255 }).notNull(),
+  assetType: varchar("asset_type", { length: 100 }),
+  version: varchar("version", { length: 50 }),
+  status: varchar("status", { length: 50 }).default("draft"),
+  riskDisclosures: text("risk_disclosures"),
+  technologyDescription: text("technology_description"),
+  rightsAndObligations: text("rights_and_obligations"),
+  issuerInformation: text("issuer_information"),
+  approvedBy: varchar("approved_by", { length: 255 }),
+  approvedAt: timestamp("approved_at"),
+  publishedAt: timestamp("published_at"),
+  nextReviewDate: timestamp("next_review_date"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const insertMicaWhitepaperRecordSchema = createInsertSchema(micaWhitepaperRecords).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+export type InsertMicaWhitepaperRecord = z.infer<typeof insertMicaWhitepaperRecordSchema>;
+export type MicaWhitepaperRecord = typeof micaWhitepaperRecords.$inferSelect;
+
+export const micaReserveAssets = pgTable("mica_reserve_assets", {
+  id: serial("id").primaryKey(),
+  orgProfileId: varchar("org_profile_id", { length: 255 }).notNull(),
+  assetClass: varchar("asset_class", { length: 100 }).notNull(),
+  custodian: varchar("custodian", { length: 255 }),
+  valuationAmount: varchar("valuation_amount", { length: 50 }),
+  valuationCurrency: varchar("valuation_currency", { length: 10 }).default("EUR"),
+  lastAuditDate: timestamp("last_audit_date"),
+  segregationStatus: varchar("segregation_status", { length: 50 }).default("segregated"),
+  complianceStatus: varchar("compliance_status", { length: 50 }).default("compliant"),
+  reportingFrequency: varchar("reporting_frequency", { length: 50 }).default("quarterly"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const insertMicaReserveAssetSchema = createInsertSchema(micaReserveAssets).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+export type InsertMicaReserveAsset = z.infer<typeof insertMicaReserveAssetSchema>;
+export type MicaReserveAsset = typeof micaReserveAssets.$inferSelect;
+
+export const micaClientFunds = pgTable("mica_client_funds", {
+  id: serial("id").primaryKey(),
+  orgProfileId: varchar("org_profile_id", { length: 255 }).notNull(),
+  fundType: varchar("fund_type", { length: 100 }).notNull(),
+  custodialArrangement: varchar("custodial_arrangement", { length: 100 }),
+  segregationVerified: boolean("segregation_verified").default(false),
+  lastReconciliationDate: timestamp("last_reconciliation_date"),
+  reconciliationFrequency: varchar("reconciliation_frequency", { length: 50 }).default("daily"),
+  insuranceCoverage: varchar("insurance_coverage", { length: 255 }),
+  thirdPartyCustodian: varchar("third_party_custodian", { length: 255 }),
+  complianceStatus: varchar("compliance_status", { length: 50 }).default("compliant"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const insertMicaClientFundSchema = createInsertSchema(micaClientFunds).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+export type InsertMicaClientFund = z.infer<typeof insertMicaClientFundSchema>;
+export type MicaClientFund = typeof micaClientFunds.$inferSelect;
+
+export const micaMarketAbuseMonitoring = pgTable("mica_market_abuse_monitoring", {
+  id: serial("id").primaryKey(),
+  orgProfileId: varchar("org_profile_id", { length: 255 }).notNull(),
+  monitoringType: varchar("monitoring_type", { length: 100 }).notNull(),
+  detectionMethod: varchar("detection_method", { length: 100 }),
+  alertsGenerated: integer("alerts_generated").default(0),
+  alertsInvestigated: integer("alerts_investigated").default(0),
+  alertsEscalated: integer("alerts_escalated").default(0),
+  falsePositiveRate: varchar("false_positive_rate", { length: 20 }),
+  reportingToNca: boolean("reporting_to_nca").default(false),
+  lastReviewDate: timestamp("last_review_date"),
+  reviewFrequency: varchar("review_frequency", { length: 50 }).default("monthly"),
+  status: varchar("status", { length: 50 }).default("active"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const insertMicaMarketAbuseMonitoringSchema = createInsertSchema(
+  micaMarketAbuseMonitoring,
+).omit({ id: true, createdAt: true, updatedAt: true });
+export type InsertMicaMarketAbuseMonitoring = z.infer<typeof insertMicaMarketAbuseMonitoringSchema>;
+export type MicaMarketAbuseMonitoring = typeof micaMarketAbuseMonitoring.$inferSelect;
+
+

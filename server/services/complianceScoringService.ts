@@ -16,9 +16,7 @@
  */
 
 import { db } from "../db";
-import { privacyControls, controlEvidence, complianceScoreHistory } from "@shared/schema";
-import { policies } from "@shared/schema/policies";
-import { vendorRegistry, incidents } from "@shared/schema/compliance";
+import { privacyControls, controlEvidence, complianceScoreHistory, policies, vendorRegistry, incidents } from "@shared/schema";
 import { eq, and, sql, inArray, desc, gte, count as drizzleCount, lt } from "drizzle-orm";
 import { logger } from "../logger";
 

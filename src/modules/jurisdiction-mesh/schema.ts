@@ -291,3 +291,8 @@ export type JurisdictionFrameworkApplicability =
   typeof jurisdictionFrameworkApplicability.$inferSelect;
 export type InsertJurisdictionFrameworkApplicability =
   typeof jurisdictionFrameworkApplicability.$inferInsert;
+
+// Domain Re-exports
+export * from "./crossMappings";
+export * from "./statutes";
+export * from "./regulatoryVault";
