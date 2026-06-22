@@ -1467,7 +1467,6 @@ let chainConnectors: ChainConnector[] = [];
 let walletRiskScores: WalletRiskScore[] = [];
 let monitoredTransactions: MonitoredTransaction[] = [];
 let evidencePackages: EvidencePackage[] = [];
-let regulatoryAlerts: RegulatoryAlert[] = [];
 let controlRecommendations: ControlRecommendation[] = [];
 
 // Seed default data for demo org
@@ -1529,16 +1528,6 @@ export function seedProtocolSecurityData() {
   ];
 
   // Seed regulatory alerts
-  regulatoryAlerts = regulatoryEvents.slice(0, 5).map((event, i) => ({
-    id: `alert-${i + 1}`,
-    orgId: demoOrgId,
-    eventId: event.id,
-    title: event.title,
-    priority: event.severity === "critical" ? "urgent" : event.severity as any,
-    read: i > 2,
-    createdAt: event.createdAt
-  }));
-
   // Seed control recommendations
   controlRecommendations = [
     {
@@ -1598,7 +1587,6 @@ export function getRegulatoryAlerts(orgId: string) {
 }
 
 export function markAlertAsRead(alertId: string) {
-  const alert = regulatoryAlerts.find(a => a.id === alertId);
   if (alert) {
     alert.read = true;
     return true;

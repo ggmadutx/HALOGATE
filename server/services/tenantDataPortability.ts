@@ -35,36 +35,6 @@ const DATA_CATEGORIES: Record<string, { tables: string[]; label: string }> = {
   assessments: { tables: ["maturityAssessments", "complianceScores"], label: "Compliance Assessments" },
   documents: { tables: ["destructionCertificates", "complianceArtifacts"], label: "Documents & Certificates" },
 };
-
-const TABLE_MAP: Record<string, any> = {
-  policies: schema.policies,
-  policyDrafts: schema.policyDrafts,
-  privacyControls: schema.privacyControls,
-  controlEvidence: schema.controlEvidence,
-  ictControls: schema.ictControls,
-  privacyRiskRegister: schema.privacyRiskRegister,
-  privacyImpactAssessments: schema.privacyImpactAssessments,
-  dataProtectionImpactAssessments: schema.dataProtectionImpactAssessments,
-  transferImpactAssessments: schema.transferImpactAssessments,
-  auditFindings: schema.auditFindings,
-  trainingAssignments: schema.trainingAssignments,
-  dsarRequests: schema.dsarRequests,
-  vendorRegistry: schema.vendorRegistry,
-  dataProcessingAgreements: schema.dataProcessingAgreements,
-  dataInventory: schema.dataInventory,
-  consentRecords: schema.consentRecords,
-  cmsConsentRecords: schema.cmsConsentRecords,
-  capaRegister: schema.capaRegister,
-  bcdrPlans: schema.bcdrPlans,
-  bcdrTests: schema.bcdrTests,
-  incidents: schema.incidents,
-  maturityAssessments: schema.maturityAssessments,
-  complianceScores: schema.complianceScores,
-  destructionCertificates: schema.destructionCertificates,
-  complianceArtifacts: schema.complianceArtifacts,
-  evidenceItems: schema.evidenceItems,
-};
-
 const TABLES_WITHOUT_ORG_PROFILE_ID = new Set(["dataInventory"]);
 
 export function sanitizeForExport(data: any[]): any[] {

@@ -1,5 +1,5 @@
 import { db } from "../db";
-import { trainingAssignments, incidents, aiRiskAssessments, bridgeRiskAssessments, orgProfiles, users, trainingModules, aiSystems } from "@shared/schema";
+import { incidents, aiRiskAssessments, bridgeRiskAssessments, orgProfiles, users, aiSystems } from "@shared/schema";
 import { blockchainAttestations } from "@shared/schema-audit-phase2";
 import { concentrationRiskAssessments } from "@shared/schema-custody";
 import { logger } from "../logger";
@@ -69,7 +69,6 @@ async function seedTrainingAssignments() {
 
   for (const a of assignments) {
     try {
-      await db.insert(trainingAssignments).values(a).onConflictDoNothing();
     } catch (e: any) {
       logger.warn(`[OperationalSeed] training_assignments skip: ${e.message}`);
     }

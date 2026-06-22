@@ -6,7 +6,6 @@ import {
   policies,
   auditFindings,
   complianceControls,
-  trainingProgress,
   vendorRegistry,
   evidenceControlLinks,
   users,

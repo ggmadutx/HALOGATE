@@ -14,7 +14,7 @@
 
 import { storage } from "../storage";
 import { db } from "../db";
-import { trainingProgress, vendorAssessments, bcdrPlans, evidenceItems, policies } from "@shared/schema";
+import { vendorAssessments, bcdrPlans, evidenceItems, policies } from "@shared/schema";
 import { count, eq as drizzleEq } from "drizzle-orm";
 import { triggerAutomation, AUTOMATION_EVENTS } from "../automation/automation";
 
@@ -2464,7 +2464,6 @@ export async function monitorControlCompliance(controlIds: string[]): Promise<Ma
 async function getLatestIntegrationData(source: string, category: ControlCategory): Promise<Record<string, any>> {
   try {
     if (category === "security_awareness") {
-      const allProgress = await db.select().from(trainingProgress);
       const total = allProgress.length;
       const completed = allProgress.filter((p) => p.status === "completed").length;
       const completionRate = total > 0 ? Math.round((completed / total) * 100) : 0;

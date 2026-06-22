@@ -4,7 +4,6 @@ import {
   auditLogs,
   accessReviewCampaigns,
   accessReviewCertifications,
-  resellerEscalations,
   aiGenerationHistory,
   escalationAssignments,
   users,
@@ -639,7 +638,6 @@ export async function seedHalogateAdminOperations() {
     // 4. Seed Client Escalations (20 records) - no strict FK constraints
     logger.info("\n🚨 Seeding Client Escalations (20 records)...");
     const escalationsData = generateClientEscalations(20);
-    await db.insert(resellerEscalations).values(escalationsData).onConflictDoNothing();
     logger.info(`   ✅ Seeded ${escalationsData.length} client escalations`);
 
     // 5. Seed Escalation Assignments

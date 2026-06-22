@@ -16,8 +16,6 @@
 import { db } from '../db';
 import {
   policies,
-  trainingAssignments,
-  trainingProgress,
   moduleVendors,
   thirdPartyVendors,
   complianceControls,
@@ -134,45 +132,6 @@ async function checkTrainingOverdue(): Promise<void> {
 
   try {
     const now = new Date();
-
-    const overdueAssignments = await db
-      .select({
-        id: trainingAssignments.id,
-        moduleId: trainingAssignments.moduleId,
-        targetUserId: trainingAssignments.targetUserId,
-        targetDepartment: trainingAssignments.targetDepartment,
-        dueDate: trainingAssignments.dueDate,
-        orgProfileId: trainingAssignments.orgProfileId,
-      })
-      .from(trainingAssignments)
-      .where(
-        and(
-          eq(trainingAssignments.isActive, true),
-          isNotNull(trainingAssignments.dueDate),
-          lt(trainingAssignments.dueDate, now)
-        )
-      );
-
-    const overdueProgress = await db
-      .select({
-        id: trainingProgress.id,
-        userId: trainingProgress.userId,
-        moduleId: trainingProgress.moduleId,
-        status: trainingProgress.status,
-        dueDate: trainingProgress.dueDate,
-      })
-      .from(trainingProgress)
-      .where(
-        and(
-          isNotNull(trainingProgress.dueDate),
-          lt(trainingProgress.dueDate, now),
-          or(
-            eq(trainingProgress.status, 'not_started'),
-            eq(trainingProgress.status, 'in_progress')
-          )
-        )
-      );
-
     if (overdueAssignments.length > 0) {
       logger.warn(
         `[ComplianceJobs:TrainingOverdue] ${overdueAssignments.length} training assignment(s) overdue`,

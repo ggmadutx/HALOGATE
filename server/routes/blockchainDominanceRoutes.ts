@@ -25,8 +25,7 @@ import {
   daoGovernanceTracked, daoProposals, cryptoTaxReports, userTaxRecords,
   copilotConversations, copilotRecommendations, regulatoryPredictions, legislativeTrends,
   evidenceCollectors, automatedEvidence, consortiumMembership, consortiumThreatIntel,
-  certifiedAuditors, auditorTrainingModules, regulatoryLiaisons, regulatoryEngagements,
-  trainingProgress, users, navigationEvents,
+  certifiedAuditors, auditorTrainingModules, regulatoryLiaisons, regulatoryEngagements, users, navigationEvents,
   insertMicaWhitePaperSchema, insertMicaMarketingReviewSchema,
   insertTravelRuleTransferSchema, insertTravelRuleVaspConnectionSchema,
   insertCaspLicenseSchema, insertCaspFitProperSchema,
@@ -1580,110 +1579,6 @@ export function registerBlockchainDominanceRoutes(app: Express): void {
   });
 
   // GET /api/training/completion-report - Audit-ready training completion report
-  app.get("/api/training/completion-report", isAuthenticated, requireRole("admin", "compliance_officer", "dpo"), asyncHandler(async (req: Request, res: Response) => {
-    try {
-      const user = req.user as any;
-      const dbUser = await storage.getUser(user?.claims?.sub);
-      const orgProfileId = dbUser?.orgProfileId;
-
-      if (!orgProfileId) {
-        return res.status(400).json({ error: "Organization profile ID required" });
-      }
-
-      // Get all users in organization
-      const orgUsers = await db.select({
-        id: users.id,
-        email: users.email,
-        firstName: users.firstName,
-        lastName: users.lastName,
-        role: users.role,
-        status: users.status,
-        createdAt: users.createdAt,
-      })
-      .from(users)
-      .where(eq(users.orgProfileId, orgProfileId));
-
-      // Get all training progress for org users
-      const userIds = orgUsers.map(u => u.id);
-
-      // SECURITY FIX: Use inArray instead of raw SQL to prevent SQL injection
-      const trainingData = await db.select({
-        userId: trainingProgress.userId,
-        moduleId: trainingProgress.moduleId,
-        status: trainingProgress.status,
-        score: trainingProgress.score,
-        completedAt: trainingProgress.completedAt,
-        dueDate: trainingProgress.dueDate,
-        moduleTitle: trainingModules.title,
-        moduleCategory: trainingModules.category,
-      })
-      .from(trainingProgress)
-      .leftJoin(trainingModules, eq(trainingProgress.moduleId, trainingModules.id))
-      .where(inArray(trainingProgress.userId, userIds));
-
-      // Calculate completion metrics
-      const totalAssignments = trainingData.length;
-      const completedAssignments = trainingData.filter(t => t.status === 'completed').length;
-      const overdueAssignments = trainingData.filter(t =>
-        t.status !== 'completed' && t.dueDate && new Date(t.dueDate) < new Date()
-      ).length;
-      const completionRate = totalAssignments > 0 ? Math.round((completedAssignments / totalAssignments) * 100) : 0;
-
-      // Build user completion summary
-      const userSummary = orgUsers.map(user => {
-        const userTraining = trainingData.filter(t => t.userId === user.id);
-        const completed = userTraining.filter(t => t.status === 'completed').length;
-        const total = userTraining.length;
-        const overdue = userTraining.filter(t =>
-          t.status !== 'completed' && t.dueDate && new Date(t.dueDate) < new Date()
-        ).length;
-
-        return {
-          userId: user.id,
-          userEmail: user.email,
-          userName: `${user.firstName} ${user.lastName}`,
-          userRole: user.role,
-          userStatus: user.status,
-          totalAssignments: total,
-          completedAssignments: completed,
-          overdueAssignments: overdue,
-          completionRate: total > 0 ? Math.round((completed / total) * 100) : 0,
-          trainingRecords: userTraining.map(t => ({
-            moduleTitle: t.moduleTitle,
-            category: t.moduleCategory,
-            status: t.status,
-            score: t.score,
-            completedAt: t.completedAt,
-            dueDate: t.dueDate,
-            isOverdue: t.status !== 'completed' && t.dueDate && new Date(t.dueDate) < new Date(),
-          })),
-        };
-      });
-
-      // Sort by completion rate (lowest first - shows who needs attention)
-      userSummary.sort((a, b) => a.completionRate - b.completionRate);
-
-      res.json({
-        reportDate: new Date().toISOString(),
-        orgProfileId,
-        summary: {
-          totalUsers: orgUsers.length,
-          activeUsers: orgUsers.filter(u => u.status === 'active').length,
-          totalAssignments,
-          completedAssignments,
-          overdueAssignments,
-          completionRate,
-        },
-        userCompletionDetails: userSummary,
-        auditNote: "This report demonstrates SOC 2 CC6.1 compliance for user training and awareness. All training completions are tracked with timestamps and scores for audit evidence.",
-      });
-
-    } catch (error) {
-      logger.error("Error generating training completion report:", error);
-      res.status(500).json({ error: "Failed to generate training completion report" });
-    }
-  }));
-
   // ---------------------------------------------------------------------------
   // TIER 5: Regulatory Liaison
   // ---------------------------------------------------------------------------

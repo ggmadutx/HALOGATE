@@ -73,7 +73,6 @@ export function registerCustomerOperationsRoutes(app: Express): void {
     const policies = await storage.getPolicies();
     const controls = await storage.getPrivacyControls(orgProfileId);
     const dataInventory = await storage.getDataInventory();
-    const trainingProgress = await storage.getAllTrainingProgress(orgProfileId);
     const dsarRequests = await storage.getDsarRequests(orgProfileId);
 
     // Calculate compliance score (policies + controls)
@@ -88,8 +87,6 @@ export function registerCustomerOperationsRoutes(app: Express): void {
     const dataInventoryScore = Math.min(100, dataInventoryItems * 10); // 10 points per item, max 100
 
     // Calculate training completion rate
-    const trainingCompleted = trainingProgress.filter(t => t.status === 'completed').length;
-    const trainingTotal = trainingProgress.length || 1;
     const trainingScore = Math.round((trainingCompleted / trainingTotal) * 100);
 
     // Calculate DSAR response rate
@@ -865,129 +862,6 @@ export function registerCustomerOperationsRoutes(app: Express): void {
   });
 
   // POST /api/achievements/check - Check and unlock new achievements
-  app.post("/api/achievements/check", isAuthenticated, async (req: Request, res: Response) => {
-    try {
-      const userId = (req as any).user?.id;
-      if (!userId) {
-        return res.status(401).json({ error: "User not authenticated" });
-      }
-
-      const { ACHIEVEMENTS_CONFIG, userAchievements, controls, evidenceItems, dsarRequests, policies: policiesTable, dataInventory: dataInventoryTable, users } = await import("@shared/schema");
-
-      // SECURITY FIX: Get tenant-scoped user and validate organization
-      const user = await storage.getUser(userId);
-      const orgProfileId = user?.orgProfileId;
-
-      if (!orgProfileId) {
-        return res.status(400).json({ error: "No organization associated with user" });
-      }
-
-      const existingUnlocks = await db.select()
-        .from(userAchievements)
-        .where(eq(userAchievements.userId, userId));
-
-      const alreadyUnlocked = new Set(existingUnlocks.map(u => u.achievementId));
-      const newUnlocks: string[] = [];
-
-      // SECURITY FIX: All queries now scoped to user's organization
-      const dsars = await db.select().from(dsarRequests)
-        .where(eq(dsarRequests.orgProfileId, orgProfileId));
-
-      const policies = await db.select().from(policiesTable)
-        .where(eq(policiesTable.orgProfileId, orgProfileId));
-
-      const dataInventory = await db.select().from(dataInventoryTable)
-        .where(eq(dataInventoryTable.orgProfileId, orgProfileId));
-
-      const trainingProgress = await storage.getTrainingProgress(userId);
-
-      const allUsers = await db.select().from(users)
-        .where(eq(users.orgProfileId, orgProfileId));
-
-      const controlsData = await db.select().from(controls)
-        .where(eq(controls.orgProfileId, orgProfileId));
-
-      const evidenceData = await db.select().from(evidenceItems)
-        .where(eq(evidenceItems.orgProfileId, orgProfileId));
-
-      const completedDsars = dsars.filter(d => d.status === "completed");
-      const completedModules = trainingProgress.filter(t => t.status === "completed" && t.userId === userId);
-      const implementedControls = controlsData.filter(c => c.status === "verified" || c.status === "implemented");
-      const totalControls = controlsData.length || 1;
-      const controlPercentage = Math.round((implementedControls.length / totalControls) * 100);
-
-      // Onboarding achievements
-      if (!alreadyUnlocked.has("profile_complete") && user?.firstName && user?.lastName && user?.email) {
-        newUnlocks.push("profile_complete");
-      }
-      if (!alreadyUnlocked.has("first_policy") && policies.length > 0) {
-        newUnlocks.push("first_policy");
-      }
-      if (!alreadyUnlocked.has("first_dsar") && completedDsars.length > 0) {
-        newUnlocks.push("first_dsar");
-      }
-      if (!alreadyUnlocked.has("data_mapped") && dataInventory.length > 0) {
-        newUnlocks.push("data_mapped");
-      }
-      if (!alreadyUnlocked.has("team_invited") && allUsers.length > 1) {
-        newUnlocks.push("team_invited");
-      }
-
-      // Compliance achievements
-      if (!alreadyUnlocked.has("controls_25") && controlPercentage >= 25) {
-        newUnlocks.push("controls_25");
-      }
-      if (!alreadyUnlocked.has("controls_50") && controlPercentage >= 50) {
-        newUnlocks.push("controls_50");
-      }
-      if (!alreadyUnlocked.has("controls_75") && controlPercentage >= 75) {
-        newUnlocks.push("controls_75");
-      }
-      if (!alreadyUnlocked.has("controls_100") && controlPercentage >= 100) {
-        newUnlocks.push("controls_100");
-      }
-
-      // Training achievements
-      if (!alreadyUnlocked.has("first_course") && completedModules.length > 0) {
-        newUnlocks.push("first_course");
-      }
-      if (!alreadyUnlocked.has("training_streak") && completedModules.length >= 5) {
-        newUnlocks.push("training_streak");
-      }
-
-      // Audit achievements
-      if (!alreadyUnlocked.has("evidence_collected") && evidenceData.length >= 10) {
-        newUnlocks.push("evidence_collected");
-      }
-
-      // Insert new unlocks
-      const unlockResults = [];
-      for (const achievementId of newUnlocks) {
-        try {
-          await db.insert(userAchievements).values({
-            userId,
-            achievementId,
-          });
-          unlockResults.push({
-            achievementId,
-            achievement: ACHIEVEMENTS_CONFIG.find(a => a.id === achievementId),
-          });
-        } catch (err) {
-          // Ignore duplicate key errors
-          logger.error("Could not unlock " + achievementId + ":", err);
-        }
-      }
-
-      res.json({
-        newUnlocks: unlockResults,
-        checked: true,
-      });
-    } catch (error) {
-      logger.error("Error checking achievements:", error);
-      res.status(500).json({ error: "Failed to check achievements" });
-    }
-  });
-
   // GET /api/achievements/config - Return all achievement definitions
   app.get("/api/achievements/config", asyncHandler(async (req: Request, res: Response) => {
     try {

@@ -1,11 +1,9 @@
 import { db } from "../db";
 import { eq, desc, and } from "drizzle-orm";
 import {
-  resellerClientSubmissions,
   orgProfiles,
   lifecycleStateTransitions,
   platformEvents,
-  resellerEscalations,
   escalationAssignments,
   notifications,
   users,
@@ -58,11 +56,6 @@ export class ResellerPipelineService {
     clientSubmissionId: string,
     triggeredBy: string
   ): Promise<{ orgProfile: OrgProfile; event: PlatformEvent }> {
-    const [submission] = await db
-      .select()
-      .from(resellerClientSubmissions)
-      .where(eq(resellerClientSubmissions.id, clientSubmissionId));
-
     if (!submission) {
       throw new Error(`Client submission not found: ${clientSubmissionId}`);
     }
@@ -97,16 +90,6 @@ export class ResellerPipelineService {
       .insert(orgProfiles)
       .values(orgProfileData)
       .returning();
-
-    await db
-      .update(resellerClientSubmissions)
-      .set({
-        status: "provisioning",
-        provisionedOrgId: orgProfile.id,
-        updatedAt: new Date(),
-      })
-      .where(eq(resellerClientSubmissions.id, clientSubmissionId));
-
     const event = await this.emitPlatformEvent({
       topic: "submission.provisioned",
       payload: {
@@ -240,11 +223,6 @@ export class ResellerPipelineService {
     escalationId: string,
     triggeredBy?: string
   ): Promise<EscalationAssignment> {
-    const [escalation] = await db
-      .select()
-      .from(resellerEscalations)
-      .where(eq(resellerEscalations.id, escalationId));
-
     if (!escalation) {
       throw new Error(`Escalation not found: ${escalationId}`);
     }
@@ -267,16 +245,6 @@ export class ResellerPipelineService {
       .insert(escalationAssignments)
       .values(assignmentData)
       .returning();
-
-    await db
-      .update(resellerEscalations)
-      .set({
-        status: "in_review",
-        slaStartedAt: new Date(),
-        updatedAt: new Date(),
-      })
-      .where(eq(resellerEscalations.id, escalationId));
-
     await this.emitPlatformEvent({
       topic: "escalation.assigned",
       payload: {
@@ -321,16 +289,6 @@ export class ResellerPipelineService {
         })
         .where(eq(escalationAssignments.id, existingAssignment.id))
         .returning();
-
-      await db
-        .update(resellerEscalations)
-        .set({
-          assignedTo: adminUserId,
-          status: "investigating",
-          updatedAt: new Date(),
-        })
-        .where(eq(resellerEscalations.id, escalationId));
-
       await this.emitPlatformEvent({
         topic: "escalation.assigned",
         payload: {
@@ -353,12 +311,6 @@ export class ResellerPipelineService {
 
       return updated;
     }
-
-    const [escalation] = await db
-      .select()
-      .from(resellerEscalations)
-      .where(eq(resellerEscalations.id, escalationId));
-
     if (!escalation) {
       throw new Error(`Escalation not found: ${escalationId}`);
     }
@@ -387,18 +339,6 @@ export class ResellerPipelineService {
       escalation: ResellerEscalation;
     }>
   > {
-    let query = db
-      .select()
-      .from(escalationAssignments)
-      .innerJoin(
-        resellerEscalations,
-        eq(escalationAssignments.escalationId, resellerEscalations.id)
-      )
-      .orderBy(
-        desc(escalationAssignments.slaDeadline),
-        desc(escalationAssignments.createdAt)
-      );
-
     const results = await query;
 
     let filtered = results;
@@ -473,20 +413,12 @@ export class ResellerPipelineService {
   async getResellerClientSubmission(
     id: string
   ): Promise<ResellerClientSubmission | undefined> {
-    const [submission] = await db
-      .select()
-      .from(resellerClientSubmissions)
-      .where(eq(resellerClientSubmissions.id, id));
     return submission;
   }
 
   async getResellerEscalation(
     id: string
   ): Promise<ResellerEscalation | undefined> {
-    const [escalation] = await db
-      .select()
-      .from(resellerEscalations)
-      .where(eq(resellerEscalations.id, id));
     return escalation;
   }
 

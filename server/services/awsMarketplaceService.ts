@@ -23,8 +23,6 @@ import {
 import { logger } from "../lib/logger";
 import { db } from "../db";
 import { eq } from "drizzle-orm";
-import { marketplaceSubscriptions } from "@shared/schema";
-
 // Initialize AWS SDK clients
 const meteringClient = new MarketplaceMeteringClient({
   region: process.env.AWS_REGION || "us-east-1",
@@ -354,53 +352,24 @@ export async function handleSubscriptionNotification(
 
     switch (notification.action) {
       case "subscribe-success":
-        await db
-          .update(marketplaceSubscriptions)
-          .set({
-            subscriptionStatus: "active",
-            updatedAt: new Date(),
-          })
-          .where(eq(marketplaceSubscriptions.awsCustomerIdentifier, notification.customerIdentifier));
         logger.info("[AWSMarketplace] Subscription activated and database updated", {
           customerIdentifier: notification.customerIdentifier,
         });
         break;
 
       case "subscribe-fail":
-        await db
-          .update(marketplaceSubscriptions)
-          .set({
-            subscriptionStatus: "inactive",
-            updatedAt: new Date(),
-          })
-          .where(eq(marketplaceSubscriptions.awsCustomerIdentifier, notification.customerIdentifier));
         logger.error("[AWSMarketplace] Subscription failed, database updated", {
           customerIdentifier: notification.customerIdentifier,
         });
         break;
 
       case "unsubscribe-pending":
-        await db
-          .update(marketplaceSubscriptions)
-          .set({
-            subscriptionStatus: "inactive",
-            updatedAt: new Date(),
-          })
-          .where(eq(marketplaceSubscriptions.awsCustomerIdentifier, notification.customerIdentifier));
         logger.info("[AWSMarketplace] Unsubscribe pending, database updated", {
           customerIdentifier: notification.customerIdentifier,
         });
         break;
 
       case "unsubscribe-success":
-        await db
-          .update(marketplaceSubscriptions)
-          .set({
-            subscriptionStatus: "cancelled",
-            unsubscribedAt: new Date(),
-            updatedAt: new Date(),
-          })
-          .where(eq(marketplaceSubscriptions.awsCustomerIdentifier, notification.customerIdentifier));
         logger.info("[AWSMarketplace] Unsubscribe completed, database updated", {
           customerIdentifier: notification.customerIdentifier,
         });

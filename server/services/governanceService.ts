@@ -10,8 +10,7 @@ import {
   policyDrafts,
   policies,
   orgProfiles,
-  roadmapTasks,
-  regulatoryAlerts,
+  roadmapTasks
 } from "@shared/schema";
 import { getSecureOrgProfileId } from "../lib/secureOrgProfile";
 import { logger } from "../logger";
@@ -403,12 +402,6 @@ export class GovernanceService {
     logger.info(`[GovernanceService] Aggregating Resilience Mesh for Org: ${orgProfileId}`);
 
     // 1. Fetch latest regulatory alerts (Shared Intelligence)
-    const latestAlerts = await db
-      .select()
-      .from(regulatoryAlerts)
-      .orderBy(desc(regulatoryAlerts.createdAt))
-      .limit(5);
-
     // 2. Fetch policy alignment status (Internal Governance)
     const policies = await db
       .select()

@@ -1,15 +1,12 @@
 import { db } from "../db";
 import { storage } from "../storage";
 import {
-  ecosystemSyncRuns,
-  syncFindings,
   policies,
   privacyControls,
   users,
   dsarRequests,
   dataInventory,
   auditLogs,
-  trainingModules,
   incidents,
   type InsertSyncFinding,
   type EcosystemSyncRun,
@@ -272,14 +269,6 @@ export class EcosystemSyncOrchestrator {
   async checkCoreTablesHealth(): Promise<CheckResult> {
     const findings: CheckFinding[] = [];
     let passed = true;
-
-    const tablesToCheck = [
-      { table: policies, name: "policies", minRequired: 0 },
-      { table: privacyControls, name: "privacy_controls", minRequired: 0 },
-      { table: dataInventory, name: "data_inventory", minRequired: 0 },
-      { table: trainingModules, name: "training_modules", minRequired: 0 },
-    ];
-
     for (const { table, name, minRequired } of tablesToCheck) {
       try {
         const [result] = await db.select({ count: count() }).from(table);
@@ -425,8 +414,6 @@ export class EcosystemSyncOrchestrator {
           suggestedAction: "Add data assets to the inventory for comprehensive data mapping",
         });
       }
-
-      const [trainingCount] = await db.select({ count: count() }).from(trainingModules);
       if (!trainingCount || trainingCount.count === 0) {
         findings.push({
           category: "gap",

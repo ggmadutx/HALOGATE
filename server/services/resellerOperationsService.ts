@@ -98,10 +98,6 @@ class ResellerOperationsService {
    */
   async getClientPipelineMetrics(partnerId: string): Promise<ClientPipelineMetrics> {
     // Get all submissions for this partner
-    const submissions = await db.query.resellerClientSubmissions.findMany({
-      where: eq(db.query.resellerClientSubmissions.resellerPartnerId, partnerId),
-    });
-
     const pendingReview = submissions.filter((s) => s.status === "pending").length;
     const approved = submissions.filter((s) => s.status === "approved").length;
     const activeClients = submissions.filter((s) => s.status === "active").length;
@@ -136,19 +132,11 @@ class ResellerOperationsService {
    */
   async getCommissionMetrics(partnerId: string): Promise<CommissionMetrics> {
     // Simplified implementation - would integrate with billing system
-    const partner = await db.query.resellerPartners.findFirst({
-      where: eq(db.query.resellerPartners.id, partnerId),
-    });
-
     if (!partner) {
       throw new Error("Partner not found");
     }
 
     // Calculate commissions based on submissions (simplified)
-    const submissions = await db.query.resellerClientSubmissions.findMany({
-      where: eq(db.query.resellerClientSubmissions.resellerPartnerId, partnerId),
-    });
-
     const activeClients = submissions.filter((s) => s.status === "active").length;
     const avgCommissionPerClient = 1500; // $1500 per client (simplified)
     const totalEarned = activeClients * avgCommissionPerClient;
@@ -178,18 +166,9 @@ class ResellerOperationsService {
    * Get performance metrics for a partner
    */
   async getPerformanceMetrics(partnerId: string): Promise<PerformanceMetrics> {
-    const partner = await db.query.resellerPartners.findFirst({
-      where: eq(db.query.resellerPartners.id, partnerId),
-    });
-
     if (!partner) {
       throw new Error("Partner not found");
     }
-
-    const submissions = await db.query.resellerClientSubmissions.findMany({
-      where: eq(db.query.resellerClientSubmissions.resellerPartnerId, partnerId),
-    });
-
     const now = new Date();
     const firstOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
     const firstOfYear = new Date(now.getFullYear(), 0, 1);
@@ -215,10 +194,6 @@ class ResellerOperationsService {
     );
 
     // Get all partners for ranking
-    const allPartners = await db.query.resellerPartners.findMany({
-      where: eq(db.query.resellerPartners.status, "active"),
-    });
-
     // Simplified tier progression
     const tierThresholds = {
       bronze: 0,
@@ -307,10 +282,6 @@ class ResellerOperationsService {
    */
   async getMDFMetrics(partnerId: string): Promise<MDFMetrics> {
     // Simplified implementation - would integrate with MDF management system
-    const partner = await db.query.resellerPartners.findFirst({
-      where: eq(db.query.resellerPartners.id, partnerId),
-    });
-
     if (!partner) {
       throw new Error("Partner not found");
     }
@@ -334,11 +305,6 @@ class ResellerOperationsService {
    */
   async getDealRegistrations(partnerId: string, limit: number = 10): Promise<DealRegistration[]> {
     // Simplified implementation
-    const submissions = await db.query.resellerClientSubmissions.findMany({
-      where: eq(db.query.resellerClientSubmissions.resellerPartnerId, partnerId),
-      limit,
-    });
-
     return submissions.map((s) => ({
       id: s.id.toString(),
       companyName: s.companyName,

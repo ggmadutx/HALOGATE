@@ -7,8 +7,6 @@ import { db } from "../db";
 import { eq, and, desc, sql } from "drizzle-orm";
 import {
   partnerMdfRequests,
-  resellerPartners,
-  resellerManagedClients,
   users,
 } from "@shared/schema";
 import type {
@@ -83,12 +81,6 @@ export async function calculatePartnerMdfBudget(partnerId: string): Promise<{
   mdfRate: number;
 }> {
   // Get partner details
-  const partner = await db
-    .select()
-    .from(resellerPartners)
-    .where(eq(resellerPartners.id, partnerId))
-    .limit(1);
-
   if (!partner.length) {
     throw new Error("Partner not found");
   }
@@ -104,17 +96,6 @@ export async function calculatePartnerMdfBudget(partnerId: string): Promise<{
   };
 
   const mdfRate = mdfRates[partnerData.tier] || 0;
-
-  const clientRevenue = await db
-    .select({ monthlyFee: resellerManagedClients.monthlyFee })
-    .from(resellerManagedClients)
-    .where(
-      and(
-        eq(resellerManagedClients.resellerId, partnerId),
-        eq(resellerManagedClients.status, "active")
-      )
-    );
-
   const totalMonthlyRevenue = clientRevenue.reduce(
     (sum, client) => sum + (client.monthlyFee || 0),
     0
@@ -178,12 +159,6 @@ export async function createMdfRequest(
   input: CreateMdfRequestInput
 ): Promise<PartnerMdfRequest> {
   // Get partner details
-  const partner = await db
-    .select()
-    .from(resellerPartners)
-    .where(eq(resellerPartners.id, input.partnerId))
-    .limit(1);
-
   if (!partner.length) {
     throw new Error("Partner not found");
   }
@@ -264,12 +239,6 @@ export async function approveMdfRequest(
     .returning();
 
   // Get partner details
-  const partner = await db
-    .select()
-    .from(resellerPartners)
-    .where(eq(resellerPartners.id, request.partnerId))
-    .limit(1);
-
   if (partner.length) {
     // Send approval email
     await sendMdfApprovedEmail(partner[0], updatedRequest);
@@ -298,12 +267,6 @@ export async function rejectMdfRequest(
     .returning();
 
   // Get partner and send rejection email
-  const partner = await db
-    .select()
-    .from(resellerPartners)
-    .where(eq(resellerPartners.id, updatedRequest.partnerId))
-    .limit(1);
-
   if (partner.length) {
     await sendMdfRejectedEmail(partner[0], updatedRequest);
   }
@@ -331,12 +294,6 @@ export async function completeMdfRequest(
     .returning();
 
   // Send notification to admin for reimbursement review
-  const partner = await db
-    .select()
-    .from(resellerPartners)
-    .where(eq(resellerPartners.id, updatedRequest.partnerId))
-    .limit(1);
-
   if (partner.length) {
     await sendMdfCompletedAdminEmail(partner[0], updatedRequest);
   }
@@ -363,12 +320,6 @@ export async function reimburseMdfRequest(
     .returning();
 
   // Send reimbursement confirmation email
-  const partner = await db
-    .select()
-    .from(resellerPartners)
-    .where(eq(resellerPartners.id, updatedRequest.partnerId))
-    .limit(1);
-
   if (partner.length) {
     await sendMdfReimbursedEmail(partner[0], updatedRequest);
   }

@@ -4,7 +4,7 @@
  */
 
 import { db } from "../db";
-import { regulatoryAlerts, type InsertRegulatoryAlert } from "@shared/schema";
+import { type InsertRegulatoryAlert } from "@shared/schema";
 import { logger } from "../logger";
 
 const sampleRegulatoryAlerts: InsertRegulatoryAlert[] = [
@@ -225,17 +225,11 @@ export async function seedRegulatoryAlerts(): Promise<{ seeded: number; skipped:
   for (const alert of sampleRegulatoryAlerts) {
     try {
       // Check if similar alert already exists (by title)
-      const existing = await db.query.regulatoryAlerts.findFirst({
-        where: (ra, { eq }) => eq(ra.title, alert.title),
-      });
-
       if (existing) {
         logger.info(`[Seed] Alert already exists: ${alert.title.substring(0, 40)}...`);
         skipped++;
         continue;
       }
-
-      await db.insert(regulatoryAlerts).values(alert);
       logger.info(`[Seed] Created alert: ${alert.title.substring(0, 40)}...`);
       seeded++;
     } catch (error) {

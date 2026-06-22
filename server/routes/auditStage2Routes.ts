@@ -13,11 +13,8 @@ import {
   capaRegister,
   bcdrPlans,
   bcdrTests,
-  trainingModules,
-  trainingProgress,
   policies,
-  users,
-  trainingAssignments,
+  users
 } from "@shared/schema";
 import { logger } from "../logger";
 import { seedPhase3Data } from "../seeds/auditStage2Phase3Seed";
@@ -755,93 +752,6 @@ export function registerAuditStage2Routes(app: Express): void {
   // ============================================================================
   // 8. Competence & Awareness Evidence
   // ============================================================================
-
-  app.get("/api/audit-stage2/competence-awareness", asyncHandler(async (req: Request, res: Response) => {
-    const orgProfileId = await getOrgId(req, res);
-    if (!orgProfileId) return;
-    try {
-      const orgUsers = await db.select({ id: users.id }).from(users)
-        .where(eq(users.orgProfileId, orgProfileId));
-      const orgUserIds = orgUsers.map(u => u.id);
-
-      const allModules = await db.select().from(trainingModules);
-      const totalModules = allModules.length;
-
-      let allProgress: any[] = [];
-      if (orgUserIds.length > 0) {
-        allProgress = await db.select().from(trainingProgress)
-          .where(sql`${trainingProgress.userId} IN (${sql.join(orgUserIds.map(id => sql`${id}`), sql`, `)})`);
-      }
-
-      const totalAssignments = allProgress.length;
-      const completedAssignments = allProgress.filter(p => p.status === "completed").length;
-      const completionRate = totalAssignments > 0
-        ? Math.round((completedAssignments / totalAssignments) * 100)
-        : 0;
-
-      const now = new Date();
-      const overdueAssignments = allProgress.filter(p =>
-        p.dueDate && new Date(p.dueDate) < now && p.status !== "completed"
-      ).length;
-
-      const moduleMap = new Map(allModules.map(m => [m.id, m]));
-
-      const byModuleType: Record<string, number> = {};
-      for (const p of allProgress) {
-        const mod = moduleMap.get(p.moduleId);
-        const title = (mod?.title || "").toLowerCase();
-        let moduleType = "other";
-        if (title.includes("security") || title.includes("awareness")) moduleType = "security_awareness";
-        else if (title.includes("compliance") || title.includes("regulatory")) moduleType = "compliance";
-        else if (title.includes("technical") || title.includes("engineering")) moduleType = "technical";
-        else if (title.includes("privacy") || title.includes("data protection")) moduleType = "privacy";
-        else if (title.includes("onboarding") || title.includes("orientation")) moduleType = "onboarding";
-        byModuleType[moduleType] = (byModuleType[moduleType] || 0) + 1;
-      }
-
-      const byStatus: Record<string, number> = {
-        completed: 0,
-        in_progress: 0,
-        not_started: 0,
-        overdue: 0,
-      };
-      for (const p of allProgress) {
-        if (p.dueDate && new Date(p.dueDate) < now && p.status !== "completed") {
-          byStatus.overdue++;
-        } else {
-          const status = p.status || "not_started";
-          byStatus[status] = (byStatus[status] || 0) + 1;
-        }
-      }
-
-      const recentCompletions = allProgress
-        .filter(p => p.status === "completed" && p.completedAt)
-        .sort((a, b) => new Date(b.completedAt!).getTime() - new Date(a.completedAt!).getTime())
-        .slice(0, 10)
-        .map(p => ({
-          id: p.id,
-          moduleId: p.moduleId,
-          status: p.status,
-          completedAt: p.completedAt,
-          score: p.score,
-        }));
-
-      res.json({
-        totalModules,
-        totalAssignments,
-        completedAssignments,
-        completionRate,
-        overdueAssignments,
-        byModuleType,
-        byStatus,
-        recentCompletions,
-      });
-    } catch (error: any) {
-      logger.error("[AuditStage2] Failed to get competence awareness data:", error);
-      res.status(500).json({ error: "Failed to calculate competence awareness data" });
-    }
-  }));
-
   // ============================================================================
   // 9. Document Control Dashboard
   // ============================================================================

@@ -18,7 +18,7 @@
 
 import OpenAI from "openai";
 import { db } from "../db";
-import { regulatoryAlerts, type InsertRegulatoryAlert } from "@shared/schema";
+import { type InsertRegulatoryAlert } from "@shared/schema";
 import { eq, desc } from "drizzle-orm";
 import {
   createCircuitBreaker,
@@ -981,11 +981,6 @@ class RegulatoryIntelligenceService {
    */
   private async filterExistingItems(items: RawRegulatoryItem[]): Promise<RawRegulatoryItem[]> {
     try {
-      const existingAlerts = await db.select({
-        sourceUrl: regulatoryAlerts.sourceUrl,
-        title: regulatoryAlerts.title,
-      }).from(regulatoryAlerts);
-
       const existingUrls = new Set(existingAlerts.map(a => a.sourceUrl).filter(Boolean));
       const existingTitles = new Set(existingAlerts.map(a => a.title.toLowerCase()));
 
@@ -1194,8 +1189,6 @@ Respond ONLY with the JSON object, no additional text.`;
         effectiveDate: alert.effectiveDate,
         sourceUrl: alert.sourceUrl || null,
       };
-
-      await db.insert(regulatoryAlerts).values(insertData);
       logger.info(`[RegulatoryIntelligence] Saved alert: ${alert.title.substring(0, 50)}...`);
     } catch (error) {
       logger.error("[RegulatoryIntelligence] Error saving alert:", error);

@@ -1,28 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
 
 // Mock database - must be hoisted
-vi.mock("../../db", () => ({
-  db: {
-    query: {
-      resellerPartners: {
-        findFirst: vi.fn(() => Promise.resolve({
-          id: "partner-123",
-          companyName: "Test Partner",
-          status: "active",
-          commissionRate: 20,
-        })),
-        findMany: vi.fn(() => Promise.resolve([
-          { id: "partner-123", status: "active" },
-          { id: "partner-456", status: "active" },
-        ])),
-      },
-      resellerClientSubmissions: {
-        findMany: vi.fn(() => Promise.resolve([])),
-      },
-    },
-  },
-}));
-
 import { resellerOperationsService } from "../../services/resellerOperationsService";
 
 describe("ResellerOperationsService", () => {

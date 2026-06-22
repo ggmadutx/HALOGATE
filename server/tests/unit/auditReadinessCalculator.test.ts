@@ -1,28 +1,4 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-
-vi.mock('../../db', () => ({
-  db: {
-    select: vi.fn().mockReturnValue({
-      from: vi.fn().mockReturnValue({
-        where: vi.fn().mockResolvedValue([]),
-      }),
-    }),
-    query: {
-      evidenceItems: { findMany: vi.fn().mockResolvedValue([]) },
-      policies: { findMany: vi.fn().mockResolvedValue([]) },
-      complianceControls: { findMany: vi.fn().mockResolvedValue([]) },
-      trainingProgress: { findMany: vi.fn().mockResolvedValue([]) },
-      vendorRegistry: { findMany: vi.fn().mockResolvedValue([]) },
-      auditFindings: { findMany: vi.fn().mockResolvedValue([]) },
-      evidenceRequirements: { findMany: vi.fn().mockResolvedValue([]) },
-      capaRegister: { findMany: vi.fn().mockResolvedValue([]) },
-      bcdrPlans: { findMany: vi.fn().mockResolvedValue([]) },
-      bcdrTests: { findMany: vi.fn().mockResolvedValue([]) },
-      incidents: { findMany: vi.fn().mockResolvedValue([]) },
-    },
-  },
-}));
-
 vi.mock('../../logger', () => ({
   logger: {
     info: vi.fn(),

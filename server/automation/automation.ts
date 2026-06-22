@@ -629,14 +629,6 @@ export async function checkAllScheduledItems(): Promise<void> {
         {}
       );
     }
-
-    const trainingAssignments = await storage.getTrainingAssignments();
-    const overdueAssignments = trainingAssignments.filter(assignment => {
-      if (!assignment.dueDate || !assignment.isActive) return false;
-      const dueDate = new Date(assignment.dueDate);
-      return dueDate <= threeDaysFromNow && dueDate >= now;
-    });
-
     for (const assignment of overdueAssignments) {
       await triggerAutomation(
         AUTOMATION_EVENTS.TRAINING_ASSIGNMENT_DUE,

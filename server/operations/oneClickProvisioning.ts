@@ -426,7 +426,6 @@ function calculateAutomationLevel(programResult: any, automationRules: number): 
   
   const policyBonus = Math.min(programResult.generated.policies * 0.5, 10);
   const controlBonus = Math.min(programResult.generated.privacyControls * 0.3, 10);
-  const trainingBonus = Math.min(programResult.generated.trainingModules * 0.5, 8);
   const automationBonus = Math.min(automationRules * 2, 12);
   const playbookBonus = Math.min((programResult.generated.playbooks?.length || 0) * 1.5, 8);
   

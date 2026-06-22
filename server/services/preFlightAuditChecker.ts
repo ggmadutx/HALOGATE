@@ -11,7 +11,7 @@
 import { storage } from '../storage';
 import { logger } from "../logger";
 import { db } from "../db";
-import { capaRegister, bcdrPlans, bcdrTests, trainingProgress, users } from "@shared/schema";
+import { capaRegister, bcdrPlans, bcdrTests, users } from "@shared/schema";
 import { evidenceChainEntries, evidenceIntegrityVerifications, controlEffectivenessRollups, auditorEvidenceRequests, auditorEvidenceResponses } from "@shared/schema-audit-phase4";
 import { micaWhitepaperRecords, micaReserveAssets, micaClientFunds, micaMarketAbuseMonitoring } from "@shared/schema-mica-modules";
 import { doraIctThirdPartyRegister, doraIctIncidentReports, doraResilienceTestResults } from "@shared/schema-dora-modules";
@@ -856,9 +856,6 @@ export class PreFlightAuditChecker {
           total,
         };
       }
-
-      const progress = await db.select().from(trainingProgress).where(inArray(trainingProgress.userId, orgUserIds));
-
       const completedCount = progress.filter(p => p.status === 'completed').length;
       const completionRate = progress.length > 0 ? (completedCount / progress.length) * 100 : 0;
 

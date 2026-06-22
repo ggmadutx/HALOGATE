@@ -14,7 +14,6 @@ import {
 } from "@shared/schema";
 import { dsarRequests, type DsarRequest } from "@shared/schema/privacy";
 import { evidenceVault } from "@shared/schema/evidence";
-import { trainingProgress } from "@shared/schema/training";
 import { jitAccessRequests } from "@shared/schema/jit-access";
 import { lt } from "drizzle-orm";
 import { logger } from "../logger";
@@ -506,17 +505,6 @@ const adaptEvidenceReviews: Adapter = async ({ orgProfileId, portal }) => {
 const adaptTrainingOverdue: Adapter = async ({ orgProfileId, portal }) => {
   if (portal === "partner" || portal === "admin") return [];
   try {
-    const rows = await db
-      .select()
-      .from(trainingProgress)
-      .where(
-        and(
-          eq(trainingProgress.orgProfileId, orgProfileId),
-          ne(trainingProgress.status, "completed"),
-          lt(trainingProgress.dueDate, new Date()),
-        ),
-      )
-      .limit(30);
     return rows.map((r): WorkItem => {
       const due = r.dueDate as Date | null;
       const days = daysUntil(due);
@@ -952,16 +940,6 @@ export async function completeWorkItem(
       case "training_overdue": {
         // Marking training "complete" from the inbox means the user finished
         // the course in the training module; mirror status+completedAt.
-        const updated = await db
-          .update(trainingProgress)
-          .set({ status: "completed", completedAt: now })
-          .where(
-            and(
-              eq(trainingProgress.id, row.sourceId),
-              eq(trainingProgress.orgProfileId, ctx.orgProfileId),
-            ),
-          )
-          .returning({ id: trainingProgress.id });
         if (updated.length === 0) return { ok: false, error: "source_not_found" };
         break;
       }

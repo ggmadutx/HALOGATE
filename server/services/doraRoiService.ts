@@ -20,12 +20,6 @@ import archiver from "archiver";
 import { PassThrough } from "node:stream";
 import { db } from "../db";
 import {
-  registersOfInformation,
-  roiEntities,
-  roiContracts,
-  roiIctProviders,
-  roiServices,
-  roiPendingCorrections,
   type RegisterOfInformation,
   type RoiEntity,
   type RoiContract,
@@ -86,15 +80,6 @@ export async function createRegister(
   orgProfileId: string,
   input: CreateRegisterInput,
 ): Promise<RegisterOfInformation> {
-  const [row] = await db
-    .insert(registersOfInformation)
-    .values({
-      orgProfileId,
-      reportingReferenceDate: input.reportingReferenceDate,
-      reportingEntityLei: input.reportingEntityLei,
-      notes: input.notes,
-    })
-    .returning();
   return row;
 }
 
@@ -110,16 +95,6 @@ export async function getRegister(
   orgProfileId: string,
   registerId: string,
 ): Promise<RegisterOfInformation | null> {
-  const [row] = await db
-    .select()
-    .from(registersOfInformation)
-    .where(
-      and(
-        eq(registersOfInformation.id, registerId),
-        eq(registersOfInformation.orgProfileId, orgProfileId),
-      ),
-    )
-    .limit(1);
   return row ?? null;
 }
 
@@ -166,20 +141,6 @@ export async function addEntityToRegister(
   }
 
   try {
-    const [row] = await db
-      .insert(roiEntities)
-      .values({
-        orgProfileId,
-        registerId: input.registerId,
-        lei,
-        entityName,
-        country,
-        entityType: input.entityType,
-        corporateHierarchyCode: input.corporateHierarchyCode,
-        valueOfTotalAssets: input.valueOfTotalAssets,
-        leiRegistrationStatus: registrationStatus,
-      })
-      .returning();
     return row;
   } catch (err) {
     // Translate Postgres unique-violation into a friendlier error.
@@ -234,25 +195,6 @@ export async function addContractToRegister(
   }
 
   try {
-    const [row] = await db
-      .insert(roiContracts)
-      .values({
-        orgProfileId,
-        registerId: input.registerId,
-        contractReferenceNumber: input.contractReferenceNumber,
-        ictProviderLei: lei,
-        ictProviderName: providerName,
-        contractType: input.contractType,
-        functionDescription: input.functionDescription,
-        isCriticalOrImportant: input.isCriticalOrImportant ?? false,
-        effectiveDate: input.effectiveDate,
-        terminationDate: input.terminationDate,
-        noticePeriodDays: input.noticePeriodDays,
-        governingLawCountry: input.governingLawCountry,
-        annualCost: input.annualCost,
-        status: input.status ?? "active",
-      })
-      .returning();
     return row;
   } catch (err) {
     const msg = (err as Error).message ?? "";
@@ -381,21 +323,6 @@ export async function addProviderToRegister(
   }
 
   try {
-    const [row] = await db
-      .insert(roiIctProviders)
-      .values({
-        orgProfileId,
-        registerId: input.registerId,
-        lei,
-        providerName,
-        country,
-        providerType: input.providerType,
-        ictServiceTypeCode: input.ictServiceTypeCode,
-        isSubstitutable: input.isSubstitutable ?? true,
-        parentLei: input.parentLei,
-        leiRegistrationStatus: registrationStatus,
-      })
-      .returning();
     return row;
   } catch (err) {
     const msg = (err as Error).message ?? "";
@@ -422,11 +349,6 @@ export interface AddServiceInput {
 }
 
 async function getContract(orgProfileId: string, contractId: string): Promise<RoiContract | null> {
-  const [row] = await db
-    .select()
-    .from(roiContracts)
-    .where(and(eq(roiContracts.id, contractId), eq(roiContracts.orgProfileId, orgProfileId)))
-    .limit(1);
   return row ?? null;
 }
 
@@ -454,20 +376,6 @@ export async function addServiceToContract(
   if (parentReg) assertDraft(parentReg);
 
   try {
-    const [row] = await db
-      .insert(roiServices)
-      .values({
-        orgProfileId,
-        contractId: input.contractId,
-        functionReference: input.functionReference,
-        functionName: input.functionName,
-        serviceTypeCode: input.serviceTypeCode,
-        criticality: input.criticality ?? "non_critical",
-        recoverabilityTier: input.recoverabilityTier,
-        maxTolerableDowntimeHours: input.maxTolerableDowntimeHours,
-        description: input.description,
-      })
-      .returning();
     return row;
   } catch (err) {
     const msg = (err as Error).message ?? "";
@@ -520,9 +428,6 @@ export async function validateRegister(
 
   // Pull all services for all contracts in this register in one shot.
   const contractIds = new Set(contracts.map((c) => c.id));
-  const allServices: RoiService[] = contractIds.size
-    ? await db.select().from(roiServices).where(eq(roiServices.orgProfileId, orgProfileId))
-    : [];
   const servicesByContract = new Map<string, RoiService[]>();
   for (const s of allServices) {
     if (!contractIds.has(s.contractId)) continue;
@@ -702,31 +607,7 @@ export async function validateRegister(
   }
 
   // Persist findings: clear prior validator findings, then bulk insert.
-  await db
-    .delete(roiPendingCorrections)
-    .where(
-      and(
-        eq(roiPendingCorrections.orgProfileId, orgProfileId),
-        eq(roiPendingCorrections.registerId, registerId),
-        eq(roiPendingCorrections.source, "validator"),
-        eq(roiPendingCorrections.status, "open"),
-      ),
-    );
   if (findings.length > 0) {
-    await db.insert(roiPendingCorrections).values(
-      findings.map((f) => ({
-        orgProfileId,
-        registerId,
-        source: "validator" as const,
-        template: f.template,
-        rowId: f.rowId,
-        severity: f.severity,
-        code: f.code,
-        message: f.message,
-        suggestedAction: f.suggestedAction,
-        status: "open" as const,
-      })),
-    );
   }
 
   const errors = findings.filter((f) => f.severity === "error").length;
@@ -776,18 +657,6 @@ export async function submitRegister(
         `Cannot submit: ${report.errors} validator error(s) outstanding. See pending corrections.`,
       );
     }
-
-    const [updated] = await tx
-      .update(registersOfInformation)
-      .set({ submissionStatus: "submitted", updatedAt: new Date() })
-      .where(
-        and(
-          eq(registersOfInformation.id, registerId),
-          eq(registersOfInformation.orgProfileId, orgProfileId),
-          eq(registersOfInformation.submissionStatus, "draft"),
-        ),
-      )
-      .returning();
     if (!updated) {
       // A concurrent writer beat us between the lock release and the
       // update; surface a retry signal rather than reporting success.
@@ -802,10 +671,6 @@ export async function listPendingCorrections(
   registerId: string,
   status?: "open" | "resolved" | "suppressed",
 ): Promise<RoiPendingCorrection[]> {
-  const conds = [
-    eq(roiPendingCorrections.orgProfileId, orgProfileId),
-    eq(roiPendingCorrections.registerId, registerId),
-  ];
   if (status) conds.push(eq(roiPendingCorrections.status, status));
   return db
     .select()
@@ -820,16 +685,6 @@ export async function resolvePendingCorrection(
   resolvedBy: string,
   status: "resolved" | "suppressed" = "resolved",
 ): Promise<RoiPendingCorrection> {
-  const [row] = await db
-    .update(roiPendingCorrections)
-    .set({ status, resolvedAt: new Date(), resolvedBy })
-    .where(
-      and(
-        eq(roiPendingCorrections.id, correctionId),
-        eq(roiPendingCorrections.orgProfileId, orgProfileId),
-      ),
-    )
-    .returning();
   if (!row) throw new Error(`Correction ${correctionId} not found for org`);
   return row;
 }
@@ -871,10 +726,6 @@ export async function exportRegisterToZip(
     listContracts(orgProfileId, registerId),
     listProviders(orgProfileId, registerId),
   ]);
-  const allServices = await db
-    .select()
-    .from(roiServices)
-    .where(eq(roiServices.orgProfileId, orgProfileId));
   const contractIds = new Set(contracts.map((c) => c.id));
   const services = allServices.filter((s) => contractIds.has(s.contractId));
 

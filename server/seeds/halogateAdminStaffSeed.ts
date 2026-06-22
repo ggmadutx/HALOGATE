@@ -1,7 +1,6 @@
 import { db } from "../db";
 import { 
-  platformStaff, 
-  qbrSessions,
+  platformStaff,
   supportTickets,
   orgProfiles,
   users

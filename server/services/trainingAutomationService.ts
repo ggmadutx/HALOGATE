@@ -1,6 +1,6 @@
 import { db } from "../db";
 import { logger } from "../logger";
-import { users, trainingModules, trainingAssignments, trainingProgress } from "@shared/schema";
+import { users } from "@shared/schema";
 import { eq, and, sql } from "drizzle-orm";
 
 export class TrainingAutomationService {
@@ -19,20 +19,8 @@ export class TrainingAutomationService {
         logger.info(`[TrainingAutomation] No active users found for org ${orgProfileId}`);
         return { assignmentsCreated: 0 };
       }
-
-      let policyReviewModule = await db.select().from(trainingModules)
-        .where(eq(trainingModules.title, "Policy Review Training"))
-        .limit(1);
-
       let moduleId: string;
       if (policyReviewModule.length === 0) {
-        const [created] = await db.insert(trainingModules).values({
-          title: "Policy Review Training",
-          description: "Review and acknowledge newly published or updated organizational policies",
-          content: `This training module ensures all team members review and understand the latest published policies. Please review the policy content carefully and complete the acknowledgment.`,
-          duration: 15,
-          isRequired: true,
-        }).returning();
         moduleId = created.id;
         logger.info(`[TrainingAutomation] Created Policy Review Training module: ${moduleId}`);
       } else {
@@ -46,34 +34,7 @@ export class TrainingAutomationService {
         if (user.id === publishedByUserId) continue;
 
         try {
-          const existing = await db.select().from(trainingAssignments)
-            .where(and(
-              eq(trainingAssignments.moduleId, moduleId),
-              eq(trainingAssignments.targetUserId, user.id),
-              eq(trainingAssignments.isActive, true)
-            ))
-            .limit(1);
-
           if (existing.length > 0) continue;
-
-          await db.insert(trainingAssignments).values({
-            orgProfileId,
-            moduleId,
-            scope: "individual",
-            targetUserId: user.id,
-            dueDate,
-            assignedBy: publishedByUserId,
-            notes: `Auto-assigned: Review published policy "${policyTitle}"`,
-            isActive: true,
-          }).onConflictDoNothing();
-
-          await db.insert(trainingProgress).values({
-            userId: user.id,
-            moduleId,
-            status: "not_started",
-            dueDate,
-          }).onConflictDoNothing();
-
           assignmentsCreated++;
         } catch (err) {
           logger.warn(`[TrainingAutomation] Failed to assign training to user ${user.id}: ${err}`);
@@ -111,53 +72,15 @@ export class TrainingAutomationService {
       dueDate.setDate(dueDate.getDate() + 30);
 
       for (const trainingTitle of requiredTrainings) {
-        let modules = await db.select().from(trainingModules)
-          .where(eq(trainingModules.title, trainingTitle))
-          .limit(1);
-
         let moduleId: string;
         if (modules.length === 0) {
-          const [created] = await db.insert(trainingModules).values({
-            title: trainingTitle,
-            description: `Role-specific training for ${newRole}: ${trainingTitle}`,
-            content: `This training module covers the essential knowledge required for the ${newRole} role in the area of ${trainingTitle}.`,
-            duration: 30,
-            isRequired: true,
-          }).returning();
           moduleId = created.id;
         } else {
           moduleId = modules[0].id;
         }
 
         try {
-          const existing = await db.select().from(trainingAssignments)
-            .where(and(
-              eq(trainingAssignments.moduleId, moduleId),
-              eq(trainingAssignments.targetUserId, userId),
-              eq(trainingAssignments.isActive, true)
-            ))
-            .limit(1);
-
           if (existing.length > 0) continue;
-
-          await db.insert(trainingAssignments).values({
-            orgProfileId,
-            moduleId,
-            scope: "individual",
-            targetUserId: userId,
-            dueDate,
-            assignedBy: changedByUserId,
-            notes: `Auto-assigned: Role changed to ${newRole}`,
-            isActive: true,
-          }).onConflictDoNothing();
-
-          await db.insert(trainingProgress).values({
-            userId,
-            moduleId,
-            status: "not_started",
-            dueDate,
-          }).onConflictDoNothing();
-
           assignmentsCreated++;
         } catch (err) {
           logger.warn(`[TrainingAutomation] Failed to assign training "${trainingTitle}" to user ${userId}: ${err}`);

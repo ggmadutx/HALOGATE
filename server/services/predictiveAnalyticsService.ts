@@ -20,7 +20,6 @@ import {
   bcdrTests,
   moduleVendors,
   moduleVendorAssessments,
-  trainingProgress,
   users,
   incidents,
   orgProfiles,
@@ -349,23 +348,6 @@ async function analyzeTrainingAtRisk(orgId: string): Promise<number> {
   const sevenDaysAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
 
   // trainingProgress has no orgProfileId — join via users table
-  const overdueRows = await db
-    .select({
-      userId: trainingProgress.userId,
-      moduleId: trainingProgress.moduleId,
-      dueDate: trainingProgress.dueDate,
-    })
-    .from(trainingProgress)
-    .innerJoin(users, eq(trainingProgress.userId, users.id))
-    .where(
-      and(
-        eq(users.orgProfileId, orgId),
-        isNotNull(trainingProgress.dueDate),
-        lt(trainingProgress.dueDate, sevenDaysAgo),
-        ne(trainingProgress.status, "completed")
-      )
-    );
-
   if (overdueRows.length === 0) return 0;
 
   // Group by userId

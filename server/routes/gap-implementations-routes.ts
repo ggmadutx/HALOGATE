@@ -16,7 +16,6 @@ import {
   bcdrTests,
   backupVerifications,
   breachNotifications,
-  trainingAssignments,
   aiSystems,
   physicalAccessLogs,
   insurancePolicies,
@@ -571,60 +570,8 @@ export function registerGapImplementationRoutes(app: Express) {
   // ============================================
 
   // Get Training Assignments
-  app.get("/api/training/assignments", isAuthenticated, asyncHandler(async (req, res) => {
-    try {
-      const orgProfileId = req.user?.orgProfileId;
-      if (!orgProfileId) return res.status(403).json({ error: "No organization profile" });
-
-      const assignments = await db
-        .select()
-        .from(trainingAssignments)
-        .where(eq(trainingAssignments.orgProfileId, orgProfileId))
-        .orderBy(desc(trainingAssignments.dueDate));
-
-      res.json(assignments);
-    } catch (error) {
-      res.status(500).json({ error: "Failed to fetch training assignments" });
-    }
-  }));
-
   // Get My Training Assignments
-  app.get("/api/training/my-assignments", isAuthenticated, asyncHandler(async (req, res) => {
-    try {
-      const assignments = await db
-        .select()
-        .from(trainingAssignments)
-        .where(eq(trainingAssignments.userId, req.user!.id))
-        .orderBy(desc(trainingAssignments.dueDate));
-
-      res.json(assignments);
-    } catch (error) {
-      res.status(500).json({ error: "Failed to fetch my training assignments" });
-    }
-  }));
-
   // Complete Training
-  app.patch("/api/training/assignments/:id/complete", isAuthenticated, asyncHandler(async (req, res) => {
-    try {
-      const { score } = req.body;
-      const [assignment] = await db
-        .update(trainingAssignments)
-        .set({
-          status: score >= 80 ? "completed" : "failed",
-          completedDate: new Date(),
-          score,
-          attempts: sql`${trainingAssignments.attempts} + 1`,
-          updatedAt: new Date(),
-        })
-        .where(eq(trainingAssignments.id, req.params.id))
-        .returning();
-
-      res.json(assignment);
-    } catch (error) {
-      res.status(500).json({ error: "Failed to complete training" });
-    }
-  }));
-
   // Get Phishing Simulations
   app.get("/api/training/phishing-simulations", isAuthenticated, asyncHandler(async (req, res) => {
     try {

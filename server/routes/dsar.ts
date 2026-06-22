@@ -1037,15 +1037,7 @@ async function generateDataExport(request: DsarRequest): Promise<any> {
 
       // Training progress
       try {
-        const trainingProgress = await storage.getTrainingProgressByUser(user.id);
         if (trainingProgress.length > 0) {
-          exportData.data_collected.training_records = trainingProgress.map(tp => ({
-            module_id: tp.moduleId,
-            status: tp.status,
-            started_at: tp.startedAt,
-            completed_at: tp.completedAt,
-            score: tp.score,
-          }));
         }
       } catch (error) {
         logger.info("[DSAR] No training records found");

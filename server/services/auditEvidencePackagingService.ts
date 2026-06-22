@@ -6,7 +6,7 @@ import { merkleTreeService } from "./merkleTreeService";
 
 import { auditEvidencePackages } from "@shared/schema-evidence-packaging";
 import { evidenceChainEntries, controlEffectivenessRollups, auditorEvidenceRequests, auditorEvidenceResponses } from "@shared/schema-audit-phase4";
-import { capaRegister, policies, vendorRegistry, trainingProgress } from "@shared/schema";
+import { capaRegister, policies, vendorRegistry } from "@shared/schema";
 import { isoSecurityObjectives, isoCommunicationRecords, isoContinualImprovement } from "@shared/schema-iso-completion";
 import { doraIctRiskManagement, doraIncidentManagement, doraOversightRequirements, doraInformationSharing } from "@shared/schema-dora-completion";
 import { micaUtilityTokenRequirements, micaAssetReferencedTokenObligations, micaEmoneyTokenObligations, micaCaspOperatingConditions } from "@shared/schema-mica-completion";
@@ -147,27 +147,6 @@ class AuditEvidencePackagingService {
 
   private async collectEvidence(orgId: string, scope: string[]): Promise<EvidenceSection[]> {
     const sections: EvidenceSection[] = [];
-
-    const [
-      chainEntries,
-      rollups,
-      requests,
-      responses,
-      capas,
-      policyRecords,
-      vendors,
-      training,
-    ] = await Promise.all([
-      db.select().from(evidenceChainEntries).where(eq(evidenceChainEntries.orgProfileId, orgId)),
-      db.select().from(controlEffectivenessRollups).where(eq(controlEffectivenessRollups.orgProfileId, orgId)),
-      db.select().from(auditorEvidenceRequests).where(eq(auditorEvidenceRequests.orgProfileId, orgId)),
-      db.select().from(auditorEvidenceResponses).where(eq(auditorEvidenceResponses.orgProfileId, orgId)),
-      db.select().from(capaRegister).where(eq(capaRegister.orgProfileId, orgId)),
-      db.select().from(policies).where(eq(policies.orgProfileId, orgId)),
-      db.select().from(vendorRegistry).where(eq(vendorRegistry.orgProfileId, orgId)),
-      db.select().from(trainingProgress),
-    ]);
-
     sections.push(
       this.buildSection("evidence_chain", chainEntries),
       this.buildSection("control_effectiveness", rollups),

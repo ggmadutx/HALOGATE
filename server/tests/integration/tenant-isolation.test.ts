@@ -19,7 +19,6 @@ import {
   breachIncidents,
   vendorRegistry,
   dsarRequests,
-  trainingProgress,
   micaObligations,
   complianceArtifacts,
   ictControls,

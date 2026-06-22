@@ -8,7 +8,7 @@ import { eq, and, or, ne, count, sql } from "drizzle-orm";
 import { paginateArray, createPaginatedResponse } from "../security/inputValidation";
 import { asyncHandler } from "../asyncHandler";
 import { triggerAutomation, AUTOMATION_EVENTS } from "../automation/automation";
-import { insertReportSchema, insertScheduledReportSchema, insertResellerClientSubmissionSchema } from "@shared/schema";
+import { insertReportSchema, insertScheduledReportSchema } from "@shared/schema";
 import * as fs from "fs";
 import * as path from "path";
 
@@ -1235,20 +1235,4 @@ app.get("/api/reseller/validate-partner/:code", async (req: Request, res: Respon
 });
 
 // Authenticated: Create new client submission and auto-provision customer tenant (resellers and admins only)
-app.post("/api/reseller/clients", isAuthenticated, requireRole("reseller", "halogate_admin", "halogate_support"), validateBody(insertResellerClientSubmissionSchema), async (req: Request, res: Response) => {
-  try {
-    // Verify partner exists and is active
-    const partner = await storage.getResellerPartnerByCode(req.body.resellerPartnerCode);
-    if (!partner) {
-      return res.status(404).json({ error: "Partner profile not found" });
-    }
-    
-    const submissions = await storage.getResellerClientSubmissionsByPartner(partner.id);
-    res.json(submissions);
-  } catch (error) {
-    logger.error("Error fetching reseller client submissions:", error);
-    res.status(500).json({ error: "Failed to fetch client submissions" });
-  }
-});
-
 }

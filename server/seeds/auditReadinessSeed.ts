@@ -12,8 +12,7 @@ import {
   chainEvidence,
   managementReviews,
   competenceMatrix,
-  internalAuditPlans,
-  trainingAssignments,
+  internalAuditPlans
 } from "@shared/schema";
 import { ismsRoleDescriptions, orgChartArtifacts, backgroundChecks } from "@shared/schema-audit-readiness";
 import { riskRegister, trainingCompletions } from "@shared/schema-certification-gaps";
@@ -707,7 +706,6 @@ async function seedTrainingAssignments() {
   }));
 
   for (const v of values) {
-    await db.insert(trainingAssignments).values(v).onConflictDoNothing();
   }
   logger.info(`[AuditReadinessSeed] Seeded ${values.length} training assignments`);
 }

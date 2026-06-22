@@ -6,10 +6,7 @@
 import { db } from "../db";
 import { eq, and, desc, sql, lt } from "drizzle-orm";
 import {
-  orgProfiles,
-  resellerPartners,
-  demoEnvironments,
-  demoAccessShares,
+  orgProfiles
 } from "@shared/schema";
 import type {
   DemoEnvironment,
@@ -267,24 +264,6 @@ export async function createDemoEnvironment(
     .returning();
 
   // Create demo environment tracking record
-  const [demoEnv] = await db
-    .insert(demoEnvironments)
-    .values({
-      id: nanoid(),
-      orgProfileId: orgProfile.id,
-      partnerId: input.partnerId,
-      partnerCode: input.partnerCode,
-      demoName: input.demoName || template.orgName,
-      scenario: input.scenario,
-      expiresAt: new Date(Date.now() + expirationDays * 24 * 60 * 60 * 1000),
-      resetCount: 0,
-      viewCount: 0,
-      totalTimeSpentSeconds: 0,
-      featuresAccessed: [],
-      sharedWithEmails: [],
-    } as any)
-    .returning();
-
   // Seed demo data based on scenario
   await seedDemoData(orgProfile.id, input.scenario);
 
@@ -366,12 +345,6 @@ export async function resetDemoEnvironment(
   demoEnvironmentId: string
 ): Promise<DemoEnvironment> {
   // Get demo environment
-  const demos = await db
-    .select()
-    .from(demoEnvironments)
-    .where(eq(demoEnvironments.id, demoEnvironmentId))
-    .limit(1);
-
   if (!demos.length) {
     throw new Error("Demo environment not found");
   }
@@ -385,19 +358,6 @@ export async function resetDemoEnvironment(
   await seedDemoData(demo.orgProfileId, demo.scenario as DemoScenario);
 
   // Update reset count and timestamp
-  const [updated] = await db
-    .update(demoEnvironments)
-    .set({
-      resetCount: (demo.resetCount || 0) + 1,
-      lastResetAt: new Date(),
-      viewCount: 0, // Reset analytics
-      totalTimeSpentSeconds: 0,
-      featuresAccessed: [],
-      updatedAt: new Date(),
-    })
-    .where(eq(demoEnvironments.id, demoEnvironmentId))
-    .returning();
-
   return updated;
 }
 
@@ -409,12 +369,6 @@ export async function shareDemoWithProspect(
   input: ShareDemoInput
 ): Promise<DemoAccessShare> {
   // Get demo environment
-  const demos = await db
-    .select()
-    .from(demoEnvironments)
-    .where(eq(demoEnvironments.id, input.demoEnvironmentId))
-    .limit(1);
-
   if (!demos.length) {
     throw new Error("Demo environment not found");
   }
@@ -426,43 +380,12 @@ export async function shareDemoWithProspect(
   const accessToken = nanoid(32);
 
   // Create share record
-  const [share] = await db
-    .insert(demoAccessShares)
-    .values({
-      id: nanoid(),
-      demoEnvironmentId: input.demoEnvironmentId,
-      partnerId: input.partnerId,
-      prospectName: input.prospectName,
-      prospectEmail: input.prospectEmail,
-      prospectCompany: input.prospectCompany,
-      accessToken,
-      expiresAt: new Date(Date.now() + expirationDays * 24 * 60 * 60 * 1000),
-      pageViews: 0,
-      timeSpentSeconds: 0,
-      featuresViewed: [],
-      customMessage: input.customMessage,
-    } as any)
-    .returning();
-
   // Update demo environment shared emails list
   const currentEmails = (demo.sharedWithEmails as string[]) || [];
   if (!currentEmails.includes(input.prospectEmail)) {
-    await db
-      .update(demoEnvironments)
-      .set({
-        sharedWithEmails: [...currentEmails, input.prospectEmail] as any,
-        updatedAt: new Date(),
-      })
-      .where(eq(demoEnvironments.id, input.demoEnvironmentId));
   }
 
   // Get partner details for email
-  const partners = await db
-    .select()
-    .from(resellerPartners)
-    .where(eq(resellerPartners.id, input.partnerId))
-    .limit(1);
-
   if (partners.length) {
     await sendDemoShareEmail({
       share,
@@ -547,35 +470,10 @@ export async function trackDemoAccess(
   accessToken?: string
 ): Promise<void> {
   // Update view count
-  await db
-    .update(demoEnvironments)
-    .set({
-      viewCount: sql`${demoEnvironments.viewCount} + 1`,
-      lastAccessedAt: new Date(),
-      updatedAt: new Date(),
-    })
-    .where(eq(demoEnvironments.id, demoEnvironmentId));
-
   // If accessed via share link, track prospect access
   if (accessToken) {
-    const shares = await db
-      .select()
-      .from(demoAccessShares)
-      .where(eq(demoAccessShares.accessToken, accessToken))
-      .limit(1);
-
     if (shares.length) {
       const share = shares[0];
-
-      await db
-        .update(demoAccessShares)
-        .set({
-          accessedAt: share.accessedAt || new Date(),
-          lastAccessedAt: new Date(),
-          pageViews: (share.pageViews || 0) + 1,
-          updatedAt: new Date(),
-        })
-        .where(eq(demoAccessShares.id, share.id));
     }
   }
 }
@@ -586,43 +484,17 @@ export async function trackFeatureAccess(
   accessToken?: string
 ): Promise<void> {
   // Get current features accessed
-  const demos = await db
-    .select()
-    .from(demoEnvironments)
-    .where(eq(demoEnvironments.id, demoEnvironmentId))
-    .limit(1);
-
   if (demos.length) {
     const currentFeatures = (demos[0].featuresAccessed as string[]) || [];
     if (!currentFeatures.includes(feature)) {
-      await db
-        .update(demoEnvironments)
-        .set({
-          featuresAccessed: [...currentFeatures, feature] as any,
-          updatedAt: new Date(),
-        })
-        .where(eq(demoEnvironments.id, demoEnvironmentId));
     }
   }
 
   // Track feature access for prospect if via share link
   if (accessToken) {
-    const shares = await db
-      .select()
-      .from(demoAccessShares)
-      .where(eq(demoAccessShares.accessToken, accessToken))
-      .limit(1);
-
     if (shares.length) {
       const currentFeatures = (shares[0].featuresViewed as string[]) || [];
       if (!currentFeatures.includes(feature)) {
-        await db
-          .update(demoAccessShares)
-          .set({
-            featuresViewed: [...currentFeatures, feature] as any,
-            updatedAt: new Date(),
-          })
-          .where(eq(demoAccessShares.id, shares[0].id));
       }
     }
   }
@@ -631,12 +503,6 @@ export async function trackFeatureAccess(
 export async function getDemoAnalytics(
   demoEnvironmentId: string
 ): Promise<DemoAnalytics> {
-  const demos = await db
-    .select()
-    .from(demoEnvironments)
-    .where(eq(demoEnvironments.id, demoEnvironmentId))
-    .limit(1);
-
   if (!demos.length) {
     throw new Error("Demo environment not found");
   }
@@ -644,11 +510,6 @@ export async function getDemoAnalytics(
   const demo = demos[0];
 
   // Get share count and prospect views
-  const shares = await db
-    .select()
-    .from(demoAccessShares)
-    .where(eq(demoAccessShares.demoEnvironmentId, demoEnvironmentId));
-
   const prospectViews = shares.reduce((sum, share) => sum + (share.pageViews || 0), 0);
 
   return {
@@ -684,25 +545,12 @@ export async function getDemoShares(
 }
 
 export async function revokeDemoAccess(shareId: string): Promise<void> {
-  await db
-    .update(demoAccessShares)
-    .set({
-      expiresAt: new Date(), // Set to now
-      updatedAt: new Date(),
-    })
-    .where(eq(demoAccessShares.id, shareId));
 }
 
 export async function extendDemoExpiration(
   demoEnvironmentId: string,
   additionalDays: number
 ): Promise<DemoEnvironment> {
-  const demos = await db
-    .select()
-    .from(demoEnvironments)
-    .where(eq(demoEnvironments.id, demoEnvironmentId))
-    .limit(1);
-
   if (!demos.length) {
     throw new Error("Demo environment not found");
   }
@@ -711,26 +559,11 @@ export async function extendDemoExpiration(
   const newExpiration = new Date(
     currentExpiration.getTime() + additionalDays * 24 * 60 * 60 * 1000
   );
-
-  const [updated] = await db
-    .update(demoEnvironments)
-    .set({
-      expiresAt: newExpiration,
-      updatedAt: new Date(),
-    })
-    .where(eq(demoEnvironments.id, demoEnvironmentId))
-    .returning();
-
   return updated;
 }
 
 export async function deleteExpiredDemos(): Promise<number> {
   // Find expired demos
-  const expiredDemos = await db
-    .select()
-    .from(demoEnvironments)
-    .where(lt(demoEnvironments.expiresAt, new Date()));
-
   // Delete org profiles (cascade will delete demo environments)
   for (const demo of expiredDemos) {
     await db.delete(orgProfiles).where(eq(orgProfiles.id, demo.orgProfileId));

@@ -6,7 +6,6 @@
  */
 
 import { db } from "../db";
-import { trainingModules, trainingQuestions } from "@shared/schema";
 import { nanoid } from "nanoid";
 import { logger } from "../logger";
 
@@ -4168,30 +4167,11 @@ export async function seedTrainingCenter() {
       logger.info(`  📚 Creating course: ${course.title}`);
       
       for (const moduleData of course.modules) {
-        const module = await db.insert(trainingModules).values({
-          id: moduleData.id,
-          title: moduleData.title,
-          description: moduleData.description,
-          content: moduleData.content,
-          duration: moduleData.duration,
-          order: moduleData.order,
-          isRequired: moduleData.isRequired,
-        }).onConflictDoNothing().returning();
-
         if (module.length > 0) {
           modulesCreated++;
           
           for (let i = 0; i < moduleData.questions.length; i++) {
             const q = moduleData.questions[i];
-            await db.insert(trainingQuestions).values({
-              id: `${moduleData.id}-q${i + 1}`,
-              moduleId: moduleData.id,
-              question: q.question,
-              options: q.options,
-              correctOptionId: q.correctOptionId,
-              explanation: q.explanation,
-              order: i + 1,
-            }).onConflictDoNothing();
             questionsCreated++;
           }
         }

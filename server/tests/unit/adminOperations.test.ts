@@ -1,45 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
 
 // Mock database - must be hoisted
-vi.mock("../../db", () => ({
-  db: {
-    query: {
-      orgProfiles: {
-        findMany: vi.fn(() => Promise.resolve([
-          { id: "org1", subscriptionTier: "professional", createdAt: new Date() },
-          { id: "org2", subscriptionTier: "essentials", createdAt: new Date() },
-        ])),
-      },
-      users: {
-        lastLoginAt: new Date(),
-      },
-      resellerPartners: {
-        findMany: vi.fn(() => Promise.resolve([
-          { id: "partner1", status: "active", companyName: "Partner 1" },
-          { id: "partner2", status: "active", companyName: "Partner 2" },
-        ])),
-      },
-      resellerClientSubmissions: {
-        findMany: vi.fn(() => Promise.resolve([
-          { id: "sub1", resellerPartnerId: "partner1", companyName: "Client 1", createdAt: new Date() },
-        ])),
-      },
-      customerActivityEvents: {
-        findMany: vi.fn(() => Promise.resolve([
-          { id: "event1", eventType: "api_call", timestamp: new Date() },
-        ])),
-      },
-    },
-    select: vi.fn(() => ({
-      from: vi.fn(() => ({
-        where: vi.fn(() => ({
-          execute: vi.fn(() => Promise.resolve([{ count: 2 }])), // Match total orgs count
-        })),
-      })),
-    })),
-  },
-}));
-
 import { adminOperationsService } from "../../services/adminOperationsService";
 import type { PlatformHealthMetrics, CustomerSuccessMetrics } from "../../services/adminOperationsService";
 

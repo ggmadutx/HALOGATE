@@ -9,7 +9,6 @@ import {
   evidenceItems,
   policies,
   complianceControls,
-  trainingProgress,
   vendorRegistry,
   auditFindings,
   evidenceRequirements,
@@ -95,37 +94,6 @@ export async function calculateAuditReadiness(orgId: number): Promise<AuditReadi
     // Fetch all relevant data
     const orgUsers = await db.select({ id: users.id }).from(users).where(eq(users.orgProfileId, orgIdStr));
     const orgUserIds = orgUsers.map(u => u.id);
-
-    const [
-      allEvidence,
-      allPolicies,
-      allControls,
-      allTraining,
-      allVendors,
-      allFindings,
-      allRequirements,
-      allCapas,
-      allBcdrPlans,
-      allBcdrTests,
-      allIncidents,
-      allRisks,
-    ] = await Promise.all([
-      db.query.evidenceItems.findMany({ where: eq(evidenceItems.orgProfileId, orgIdStr) }),
-      db.query.policies.findMany({ where: eq(policies.orgProfileId, orgIdStr) }),
-      db.query.complianceControls.findMany(),
-      orgUserIds.length > 0
-        ? db.query.trainingProgress.findMany({ where: inArray(trainingProgress.userId, orgUserIds) })
-        : Promise.resolve([]),
-      db.query.vendorRegistry.findMany({ where: eq(vendorRegistry.orgProfileId, orgIdStr) }),
-      db.query.auditFindings.findMany({ where: eq(auditFindings.orgProfileId, orgIdStr) }),
-      db.query.evidenceRequirements.findMany({ where: eq(evidenceRequirements.orgProfileId, orgIdStr) }),
-      db.query.capaRegister.findMany({ where: eq(capaRegister.orgProfileId, orgIdStr) }),
-      db.query.bcdrPlans.findMany({ where: eq(bcdrPlans.orgProfileId, orgIdStr) }),
-      db.query.bcdrTests.findMany({ where: eq(bcdrTests.orgProfileId, orgIdStr) }),
-      db.query.incidents.findMany({ where: eq(incidents.orgProfileId, orgIdStr) }),
-      db.select().from(riskRegister).where(eq(riskRegister.orgProfileId, orgIdStr)).catch(() => [] as any[]),
-    ]);
-
     // Calculate Evidence Category
     const evidenceCategory = calculateEvidenceStatus(allEvidence, allRequirements);
 

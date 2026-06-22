@@ -1,17 +1,4 @@
 import { db } from "../db";
-import { 
-  resellerPartners,
-  partnerDeals, 
-  partnerCommissions, 
-  partnerPerformanceSnapshots,
-  partnerSpecializations,
-  mdfRequests,
-  partnerMdfBudgets,
-  qbrSessions,
-  partnerQbrTemplates,
-  partnerQbrReports,
-  partnerTierHistory
-} from "@shared/schema";
 import { sql } from "drizzle-orm";
 import { nanoid } from "nanoid";
 import { logger } from "../logger";
@@ -214,7 +201,6 @@ async function seedResellerPartners(): Promise<Array<{
   companyName: string;
   tier: "registered" | "silver" | "gold" | "platinum";
 }>> {
-  const existingPartners = await db.select({ count: sql<number>`count(*)` }).from(resellerPartners);
   if (existingPartners[0]?.count >= 10) {
     logger.info(`[Seed] Reseller partners already populated (${existingPartners[0].count}). Fetching existing.`);
     return db.select({
@@ -242,36 +228,6 @@ async function seedResellerPartners(): Promise<Array<{
     const commissionRate = TIER_COMMISSION_RATES[tier];
 
     try {
-      await db.insert(resellerPartners).values({
-        id,
-        companyName: partner.name,
-        partnerCode,
-        tier,
-        contactName: `${firstName} ${lastName}`,
-        contactEmail: generateEmail(firstName, lastName, partner.name),
-        contactPhone: `+1 ${Math.floor(200 + Math.random() * 800)}-${Math.floor(100 + Math.random() * 900)}-${Math.floor(1000 + Math.random() * 9000)}`,
-        contactTitle: pickRandom(["Managing Partner", "CEO", "VP Partnerships", "Director of Consulting"]),
-        website: `https://www.${partner.name.toLowerCase().replace(/[^a-z0-9]/g, '')}.com`,
-        companyType: pickRandom(["consulting", "advisory", "systems_integrator"]),
-        country: partner.country,
-        employeeCount: pickRandom(["11-50", "51-100", "101-250"]),
-        partnerType: "reseller",
-        primaryVerticals: partner.specializations,
-        whyPartner: `${partner.name} specializes in blockchain and digital asset compliance consulting across ${partner.country} region.`,
-        experience: `${Math.floor(3 + Math.random() * 8)} years in blockchain/crypto compliance`,
-        certifiedMembers: Math.floor(2 + Math.random() * 10),
-        activeSeats: Math.floor(5 + Math.random() * 50),
-        totalRevenue: Math.floor((50000 + Math.random() * 500000) * 100),
-        discountPercentage: 25 + (tier === "platinum" ? 15 : tier === "gold" ? 10 : 5),
-        mdfPercentage: tier === "platinum" ? 10 : tier === "gold" ? 5 : 0,
-        isActive: true,
-        notes: `${tier.charAt(0).toUpperCase() + tier.slice(1)} tier partner with ${commissionRate}% commission rate. Active in ${partner.country} market.`,
-        reviewedAt: randomDate(createdAt, new Date()),
-        reviewedBy: "partnerships@halogate.io",
-        createdAt,
-        updatedAt: new Date()
-      }).onConflictDoNothing();
-
       partnersData.push({ id, partnerCode, companyName: partner.name, tier });
       logger.info(`[Seed] Created partner: ${partner.name} (${tier})`);
     } catch (error: any) {
@@ -289,7 +245,6 @@ async function seedPartnerDealRegistrations(partners: Array<{
   companyName: string;
   tier: "registered" | "silver" | "gold" | "platinum";
 }>): Promise<void> {
-  const existingDeals = await db.select({ count: sql<number>`count(*)` }).from(partnerDeals);
   const currentCount = existingDeals[0]?.count || 0;
   
   if (currentCount >= 50) {
@@ -340,23 +295,6 @@ async function seedPartnerDealRegistrations(partners: Array<{
     ].filter(Boolean).join(" ");
 
     try {
-      await db.insert(partnerDeals).values({
-        id: nanoid(),
-        partnerId: partner.id,
-        partnerCode: partner.partnerCode,
-        companyName: company.name,
-        contactName: `${firstName} ${lastName}`,
-        contactEmail: generateEmail(firstName, lastName, company.name),
-        estimatedValue,
-        expectedCloseDate: expectedClose,
-        productsInterested: pickRandomMultiple(PRODUCTS_INTERESTED, Math.floor(2 + Math.random() * 4)),
-        notes,
-        status: stage,
-        protectionExpiry,
-        createdAt,
-        updatedAt: new Date()
-      }).onConflictDoNothing();
-
       seeded++;
     } catch (error: any) {
       logger.error(`[Seed] Failed to create deal: ${error.message}`);
@@ -372,7 +310,6 @@ async function seedPartnerCommissionsData(partners: Array<{
   companyName: string;
   tier: "registered" | "silver" | "gold" | "platinum";
 }>): Promise<void> {
-  const existingCommissions = await db.select({ count: sql<number>`count(*)` }).from(partnerCommissions);
   if (existingCommissions[0]?.count >= 30) {
     logger.info(`[Seed] Partner commissions already populated (${existingCommissions[0].count}). Skipping.`);
     return;
@@ -399,26 +336,6 @@ async function seedPartnerCommissionsData(partners: Array<{
         : null;
 
       try {
-        await db.insert(partnerCommissions).values({
-          id: nanoid(),
-          partnerId: partner.id,
-          partnerCode: partner.partnerCode,
-          clientName,
-          commissionType,
-          status,
-          dealValue,
-          commissionRate,
-          commissionAmount,
-          periodStart,
-          periodEnd,
-          description: `${commissionType.charAt(0).toUpperCase() + commissionType.slice(1)} commission for ${clientName} - ${partner.tier} tier (${commissionRate}%)`,
-          approvedBy: status !== "pending" ? "finance@halogate.io" : null,
-          approvedAt: status !== "pending" ? randomDate(createdAt, now) : null,
-          paidAt: status === "paid" ? randomDate(createdAt, now) : null,
-          createdAt,
-          updatedAt: new Date()
-        }).onConflictDoNothing();
-
         seeded++;
       } catch (error: any) {
         logger.error(`[Seed] Failed to create commission: ${error.message}`);
@@ -435,7 +352,6 @@ async function seedMdfPrograms(partners: Array<{
   companyName: string;
   tier: "registered" | "silver" | "gold" | "platinum";
 }>): Promise<void> {
-  const existingMdf = await db.select({ count: sql<number>`count(*)` }).from(mdfRequests);
   if (existingMdf[0]?.count >= 15) {
     logger.info(`[Seed] MDF requests already populated (${existingMdf[0].count}). Skipping.`);
     return;
@@ -451,19 +367,6 @@ async function seedMdfPrograms(partners: Array<{
     const mdfAllocation = TIER_MDF_ALLOCATIONS[partner.tier] * 100;
     
     try {
-      await db.insert(partnerMdfBudgets).values({
-        id: nanoid(),
-        partnerId: partner.id,
-        partnerCode: partner.partnerCode,
-        fiscalYear: 2026,
-        totalBudget: mdfAllocation,
-        usedBudget: Math.floor(mdfAllocation * 0.4),
-        remainingBudget: Math.floor(mdfAllocation * 0.6),
-        allocatedBy: "partnerships@halogate.io",
-        notes: `FY2026 MDF allocation for ${partner.tier} tier partner`,
-        createdAt: new Date("2026-01-01"),
-        updatedAt: new Date()
-      }).onConflictDoNothing();
       budgetSeeded++;
     } catch (error: any) {
       logger.error(`[Seed] Failed to create MDF budget: ${error.message}`);
@@ -479,28 +382,6 @@ async function seedMdfPrograms(partners: Array<{
       const createdAt = randomDate(new Date("2025-10-01"), now);
 
       try {
-        await db.insert(mdfRequests).values({
-          id: nanoid(),
-          partnerId: partner.id,
-          partnerCode: partner.partnerCode,
-          requestType: event.type as typeof MDF_REQUEST_TYPES[number],
-          eventName: event.name,
-          description: `${event.name} - MDF request by ${partner.companyName} for ${event.type.replace(/_/g, " ")}`,
-          requestedAmount,
-          approvedAmount: status !== "pending" ? Math.floor(requestedAmount * 0.9) : null,
-          activityStartDate: activityStart,
-          activityEndDate: activityEnd,
-          status,
-          submittedAt: createdAt,
-          reviewedAt: status !== "pending" ? randomDate(createdAt, now) : null,
-          reviewedBy: status !== "pending" ? "marketing@halogate.io" : null,
-          completedAt: status === "completed" ? randomDate(createdAt, now) : null,
-          receiptsSubmitted: status === "completed",
-          actualSpend: status === "completed" ? Math.floor(requestedAmount * 0.85) : null,
-          createdAt,
-          updatedAt: new Date()
-        }).onConflictDoNothing();
-
         mdfSeeded++;
       } catch (error: any) {
         logger.error(`[Seed] Failed to create MDF request: ${error.message}`);
@@ -518,7 +399,6 @@ async function seedPartnerSpecializationsData(partners: Array<{
   companyName: string;
   tier: "registered" | "silver" | "gold" | "platinum";
 }>): Promise<void> {
-  const existingSpecs = await db.select({ count: sql<number>`count(*)` }).from(partnerSpecializations);
   if (existingSpecs[0]?.count >= 20) {
     logger.info(`[Seed] Partner specializations already populated (${existingSpecs[0].count}). Skipping.`);
     return;
@@ -537,24 +417,6 @@ async function seedPartnerSpecializationsData(partners: Array<{
       const expiresAt = earnedAt ? new Date(earnedAt.getTime() + 365 * 24 * 60 * 60 * 1000) : null;
 
       try {
-        await db.insert(partnerSpecializations).values({
-          id: nanoid(),
-          partnerId: partner.id,
-          partnerCode: partner.partnerCode,
-          specializationType: spec,
-          status,
-          earnedAt,
-          expiresAt,
-          certificationProof: status === "earned" ? `https://certs.halogate.io/${partner.partnerCode}/${spec}` : null,
-          dealsCompleted: status === "earned" ? Math.floor(3 + Math.random() * 12) : 0,
-          clientsServed: status === "earned" ? Math.floor(2 + Math.random() * 8) : 0,
-          reviewedBy: status === "earned" ? "certifications@halogate.io" : null,
-          reviewedAt: status === "earned" ? earnedAt : null,
-          notes: `${spec.toUpperCase()} specialization for ${partner.companyName}`,
-          createdAt: randomDate(new Date("2024-06-01"), now),
-          updatedAt: new Date()
-        }).onConflictDoNothing();
-
         seeded++;
       } catch (error: any) {
         logger.error(`[Seed] Failed to create specialization: ${error.message}`);
@@ -571,7 +433,6 @@ async function seedQbrData(partners: Array<{
   companyName: string;
   tier: "registered" | "silver" | "gold" | "platinum";
 }>): Promise<void> {
-  const existingQbrs = await db.select({ count: sql<number>`count(*)` }).from(qbrSessions);
   if (existingQbrs[0]?.count >= 20) {
     logger.info(`[Seed] QBR sessions already populated (${existingQbrs[0].count}). Skipping.`);
     return;
@@ -588,23 +449,6 @@ async function seedQbrData(partners: Array<{
     if (partner.tier === "registered") continue;
 
     try {
-      await db.insert(partnerQbrTemplates).values({
-        id: nanoid(),
-        partnerId: partner.id,
-        partnerCode: partner.partnerCode,
-        templateName: `${partner.companyName} QBR Template`,
-        description: `Standard quarterly business review template for ${partner.tier} tier partner`,
-        sections: [
-          { name: "Executive Summary", fields: ["quarter_highlights", "challenges", "wins"] },
-          { name: "Revenue Performance", fields: ["ytd_revenue", "pipeline_value", "forecast"] },
-          { name: "Client Health", fields: ["active_clients", "churn_risk", "nps_score"] },
-          { name: "Certifications", fields: ["current_certs", "in_progress", "planned"] },
-          { name: "Action Items", fields: ["owner", "due_date", "status"] }
-        ],
-        isDefault: true,
-        createdAt: randomDate(new Date("2024-06-01"), now),
-        updatedAt: new Date()
-      }).onConflictDoNothing();
       templatesSeeded++;
     } catch (error: any) {
       logger.error(`[Seed] Failed to create QBR template: ${error.message}`);
@@ -617,30 +461,6 @@ async function seedQbrData(partners: Array<{
         : "scheduled";
 
       try {
-        await db.insert(qbrSessions).values({
-          id: nanoid(),
-          partnerId: partner.id,
-          partnerCode: partner.partnerCode,
-          scheduledDate,
-          duration: 60,
-          timezone: "America/New_York",
-          assignedManager: pickRandom(["partner.success@halogate.io", "csm@halogate.io"]),
-          partnerAttendees: [partner.companyName + " CEO", partner.companyName + " VP Sales"],
-          halogateAttendees: ["Partner Success Manager", "Account Executive"],
-          meetingLink: `https://meet.halogate.io/qbr/${partner.partnerCode}/Q${quarter.q}-${quarter.y}`,
-          agenda: pickRandomMultiple(QBR_AGENDA_ITEMS, 6),
-          status,
-          confirmedAt: status !== "scheduled" ? randomDate(new Date(scheduledDate.getTime() - 7 * 24 * 60 * 60 * 1000), scheduledDate) : null,
-          completedAt: status === "completed" ? scheduledDate : null,
-          notes: status === "completed" ? `Q${quarter.q} ${quarter.y} QBR completed successfully. Partner showing strong growth.` : null,
-          actionItems: status === "completed" ? ["Follow up on pipeline deals", "Schedule certification training", "Review MDF utilization"] : null,
-          nextQbrDate: status === "completed" ? new Date(quarter.y, quarter.q * 3 + 2, 15) : null,
-          quarter: quarter.q,
-          year: quarter.y,
-          createdAt: new Date(scheduledDate.getTime() - 30 * 24 * 60 * 60 * 1000),
-          updatedAt: new Date()
-        }).onConflictDoNothing();
-
         sessionsSeeded++;
       } catch (error: any) {
         logger.error(`[Seed] Failed to create QBR session: ${error.message}`);
@@ -658,7 +478,6 @@ async function seedPartnerPerformanceData(partners: Array<{
   companyName: string;
   tier: "registered" | "silver" | "gold" | "platinum";
 }>): Promise<void> {
-  const existingSnapshots = await db.select({ count: sql<number>`count(*)` }).from(partnerPerformanceSnapshots);
   if (existingSnapshots[0]?.count >= 30) {
     logger.info(`[Seed] Partner performance snapshots already populated (${existingSnapshots[0].count}). Skipping.`);
     return;
@@ -680,30 +499,6 @@ async function seedPartnerPerformanceData(partners: Array<{
       const arr = Math.floor(baseArr * monthlyVariance * 100);
 
       try {
-        await db.insert(partnerPerformanceSnapshots).values({
-          id: nanoid(),
-          partnerId: partner.id,
-          partnerCode: partner.partnerCode,
-          snapshotMonth,
-          snapshotYear,
-          newArr: Math.floor(arr * 0.15),
-          totalArr: arr,
-          churnedArr: Math.floor(arr * 0.03),
-          newClients: Math.floor(1 + Math.random() * 3 * tierMultiplier),
-          activeClients: Math.floor(5 + Math.random() * 10 * tierMultiplier),
-          churnedClients: Math.floor(Math.random() * 2),
-          avgDealSize: Math.floor(arr / (5 + Math.random() * 5)),
-          pipelineValue: Math.floor(arr * (1.5 + Math.random() * 0.5)),
-          winRate: Math.floor(25 + Math.random() * 25 + tierMultiplier * 5),
-          avgSalesCycle: Math.floor(30 + Math.random() * 30),
-          npsScore: Math.floor(40 + Math.random() * 30 + tierMultiplier * 5),
-          certificationScore: Math.floor(60 + Math.random() * 30 + tierMultiplier * 5),
-          dealRegistrations: Math.floor(2 + Math.random() * 5 * tierMultiplier),
-          supportTicketsOpened: Math.floor(1 + Math.random() * 5),
-          supportTicketsResolved: Math.floor(1 + Math.random() * 4),
-          createdAt: snapshotDate
-        }).onConflictDoNothing();
-
         seeded++;
       } catch (error: any) {
         logger.error(`[Seed] Failed to create performance snapshot: ${error.message}`);

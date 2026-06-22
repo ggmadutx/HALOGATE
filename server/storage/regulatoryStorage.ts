@@ -42,7 +42,6 @@ import {
   notifications,
   policies,
   readinessPaths,
-  regulatoryAlerts,
   regulatoryImpactAnalysis,
   regulatorySubscriptions,
   regulatoryUpdates,
@@ -436,28 +435,24 @@ export async function getRegulatoryAlerts(regulation?: string): Promise<Regulato
 
 export async function getRegulatoryAlert(id: number): Promise<RegulatoryAlert | undefined> {
     return await withPlatformContext(async (tx) => {
-      const [alert] = await tx.select().from(regulatoryAlerts).where(eq(regulatoryAlerts.id, id));
       return await alert;
     });
 }
 
 export async function getUnreadRegulatoryAlertsCount(): Promise<number> {
     return await withPlatformContext(async (tx) => {
-      const result = await tx.select().from(regulatoryAlerts).where(eq(regulatoryAlerts.isRead, false));
       return await result.length;
     });
 }
 
 export async function createRegulatoryAlert(data: InsertRegulatoryAlert): Promise<RegulatoryAlert> {
     return await withPlatformContext(async (tx) => {
-      const [alert] = await tx.insert(regulatoryAlerts).values(data).returning();
       return await alert;
     });
 }
 
 export async function markRegulatoryAlertAsRead(id: number): Promise<RegulatoryAlert | undefined> {
     return await withPlatformContext(async (tx) => {
-      const [alert] = await tx.update(regulatoryAlerts).set({ isRead: true }).where(eq(regulatoryAlerts.id, id)).returning();
       return await alert;
     });
 }

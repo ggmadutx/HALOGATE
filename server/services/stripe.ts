@@ -15,7 +15,6 @@
 
 import { logger } from "../logger";
 import { db } from "../db";
-import { resellerPartners, partnerCommissions } from "../../shared/schema/partner";
 import { billingAccounts, orgProfiles, invoices, payments } from "@shared/schema";
 import { eq, desc } from "drizzle-orm";
 import { nanoid } from "nanoid";
@@ -480,10 +479,6 @@ export class StripeService {
   static async createConnectedAccount(partnerId: string, email: string) {
     if (isStripeSimulated) {
       const mockId = `acct_mock_${nanoid(12)}`;
-      await db
-        .update(resellerPartners)
-        .set({ stripeConnectedAccountId: mockId })
-        .where(eq(resellerPartners.id, partnerId));
       logger.info("[Stripe] Simulated Connect account created", { partnerId, mockId });
       return { id: mockId, type: "express" };
     }
@@ -495,12 +490,6 @@ export class StripeService {
       capabilities: { transfers: { requested: true } },
       metadata: { partnerId },
     });
-
-    await db
-      .update(resellerPartners)
-      .set({ stripeConnectedAccountId: account.id })
-      .where(eq(resellerPartners.id, partnerId));
-
     logger.info("[Stripe] Connect account created", { partnerId, accountId: account.id });
     return account;
   }
@@ -527,35 +516,14 @@ export class StripeService {
    * Transfer a commission payout to a partner via Stripe Connect.
    */
   static async transferCommission(commissionId: string) {
-    const [commission] = await db
-      .select()
-      .from(partnerCommissions)
-      .where(eq(partnerCommissions.id, commissionId))
-      .limit(1);
-
     if (!commission) throw new Error("Commission record not found");
     if (commission.status === "paid") throw new Error("Commission already paid");
-
-    const [partner] = await db
-      .select()
-      .from(resellerPartners)
-      .where(eq(resellerPartners.id, commission.partnerId))
-      .limit(1);
-
     if (!partner?.stripeConnectedAccountId) {
       throw new Error("Partner does not have a connected Stripe account");
     }
 
     if (isStripeSimulated) {
       const mockId = `tr_mock_${nanoid(12)}`;
-      await db
-        .update(partnerCommissions)
-        .set({
-          status: "paid",
-          paidAt: new Date(),
-          description: `${commission.description || ""}\nStripe Mock Transfer: ${mockId}`.trim(),
-        })
-        .where(eq(partnerCommissions.id, commissionId));
       logger.info("[Stripe] Simulated commission transfer", { commissionId, mockId });
       return { id: mockId };
     }
@@ -568,16 +536,6 @@ export class StripeService {
       description: `Commission: ${commission.clientName || "Unknown"}`,
       metadata: { commissionId: commission.id, partnerId: partner.id },
     });
-
-    await db
-      .update(partnerCommissions)
-      .set({
-        status: "paid",
-        paidAt: new Date(),
-        description: `${commission.description || ""}\nStripe Transfer: ${transfer.id}`.trim(),
-      })
-      .where(eq(partnerCommissions.id, commissionId));
-
     logger.info("[Stripe] Commission transferred", { commissionId, transferId: transfer.id });
     return transfer;
   }

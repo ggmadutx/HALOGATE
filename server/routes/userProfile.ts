@@ -421,27 +421,6 @@ export function registerUserProfileRoutes(app: Express): void {
           highCount: collisions.filter(c => c?.riskLevel === "HIGH").length,
         };
       }
-
-      res.json({
-        profile,
-        manifest: profile.generationManifest,
-        artifacts: {
-          policies: policies.length,
-          dataInventory: inventory.length,
-          pias: pias.length,
-          privacyControls: controls.length,
-          trainingModules: training.length,
-          playbooks: playbooks.length,
-          tasks: tasks.length,
-        },
-        details: {
-          policies: policies.slice(0, 10),
-          dataInventory: inventory.slice(0, 10),
-          pias: pias.slice(0, 5),
-          playbooks: playbooks.slice(0, 5),
-        },
-        collisionAnalysis,
-      });
     } catch (error) {
       logger.error("Error fetching program blueprint:", error);
       res.status(500).json({ error: "Failed to fetch program blueprint" });

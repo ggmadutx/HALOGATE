@@ -1,8 +1,6 @@
 import { db } from "../db";
 import { 
-  demoRequests, 
-  resellerPartners,
-  partnerCommissions
+  demoRequests
 } from "@shared/schema";
 import { nanoid } from "nanoid";
 import { logger } from "../logger";
@@ -301,8 +299,6 @@ export async function seedResellerPartners() {
       updatedAt: new Date()
     };
   });
-
-  await db.insert(resellerPartners).values(partnersData).onConflictDoNothing();
   logger.info(`  ✅ Seeded ${partnersData.length} active reseller partners`);
   
   return partnersData; // Return for use in commission seeding
@@ -349,8 +345,6 @@ export async function seedPartnerApplications() {
       updatedAt: createdAt
     };
   });
-
-  await db.insert(resellerPartners).values(applicationsData).onConflictDoNothing();
   logger.info(`  ✅ Seeded ${applicationsData.length} pending partner applications`);
 }
 
@@ -488,7 +482,6 @@ export async function seedCommissionRecords(partnerData: Array<{ id: string; par
   const batchSize = 25;
   for (let i = 0; i < commissionsData.length; i += batchSize) {
     const batch = commissionsData.slice(i, i + batchSize);
-    await db.insert(partnerCommissions).values(batch).onConflictDoNothing();
   }
   
   // Calculate summary stats

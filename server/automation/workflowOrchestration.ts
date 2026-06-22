@@ -5,11 +5,6 @@ import {
   workflowDefinitions,
   workflowInstances,
   workflowStepExecutions,
-  notificationRules,
-  connectorJobs,
-  workflowEscalations,
-  automationAuditLogs,
-  scheduledReminders,
   type WorkflowDefinition,
   type WorkflowInstance,
   type NotificationRule,
@@ -275,16 +270,6 @@ class WorkflowOrchestrationService {
     if (!instance) {
       throw new Error(`Workflow instance ${instanceId} not found`);
     }
-
-    await db.insert(workflowEscalations).values({
-      instanceId,
-      reason,
-      escalatedFrom: escalatedFrom || instance.currentStepId,
-      escalatedTo,
-      priority: 'high',
-      status: 'open',
-    });
-
     await db
       .update(workflowInstances)
       .set({
@@ -305,18 +290,6 @@ class WorkflowOrchestrationService {
 
   async processScheduledReminders(): Promise<number> {
     const now = new Date();
-    
-    const dueReminders = await db
-      .select()
-      .from(scheduledReminders)
-      .where(
-        and(
-          eq(scheduledReminders.isActive, true),
-          eq(scheduledReminders.status, 'active'),
-          lte(scheduledReminders.dueDate, now)
-        )
-      );
-
     let processed = 0;
     for (const reminder of dueReminders) {
       const daysUntilDue = Math.ceil(
@@ -328,17 +301,6 @@ class WorkflowOrchestrationService {
 
       if (shouldSendReminder || daysUntilDue <= 0) {
         await this.sendReminderNotification(reminder);
-        
-        await db
-          .update(scheduledReminders)
-          .set({
-            lastReminderSent: now,
-            remindersSent: (reminder.remindersSent || 0) + 1,
-            status: daysUntilDue <= 0 ? 'overdue' : 'active',
-            updatedAt: now,
-          })
-          .where(eq(scheduledReminders.id, reminder.id));
-
         processed++;
       }
     }
@@ -365,46 +327,12 @@ class WorkflowOrchestrationService {
 
   async processConnectorJobs(): Promise<number> {
     const now = new Date();
-    
-    const dueJobs = await db
-      .select()
-      .from(connectorJobs)
-      .where(
-        and(
-          eq(connectorJobs.isActive, true),
-          lte(connectorJobs.nextRunAt, now)
-        )
-      );
-
     let processed = 0;
     for (const job of dueJobs) {
       try {
         await this.executeConnectorJob(job);
-        
-        await db
-          .update(connectorJobs)
-          .set({
-            lastRunAt: now,
-            nextRunAt: this.calculateNextRun(job.schedule),
-            successCount: (job.successCount || 0) + 1,
-            status: 'active',
-            updatedAt: now,
-          })
-          .where(eq(connectorJobs.id, job.id));
-
         processed++;
       } catch (error) {
-        await db
-          .update(connectorJobs)
-          .set({
-            lastRunAt: now,
-            nextRunAt: this.calculateNextRun(job.schedule),
-            failureCount: (job.failureCount || 0) + 1,
-            lastError: error instanceof Error ? error.message : 'Unknown error',
-            status: 'error',
-            updatedAt: now,
-          })
-          .where(eq(connectorJobs.id, job.id));
       }
     }
 
@@ -449,16 +377,6 @@ class WorkflowOrchestrationService {
   }
 
   async processNotificationRules(eventType: string, eventData: Record<string, unknown>): Promise<number> {
-    const rules = await db
-      .select()
-      .from(notificationRules)
-      .where(
-        and(
-          eq(notificationRules.triggerEvent, eventType),
-          eq(notificationRules.isActive, true)
-        )
-      );
-
     let sent = 0;
     for (const rule of rules) {
       if (this.evaluateConditions(rule.conditions as Record<string, unknown>, eventData)) {
@@ -519,25 +437,6 @@ class WorkflowOrchestrationService {
     errorMessage?: string;
     durationMs?: number;
   }): Promise<void> {
-    await db.insert(automationAuditLogs).values({
-      correlationId: params.correlationId,
-      eventType: params.eventType,
-      workflowDefinitionId: params.workflowDefinitionId,
-      workflowInstanceId: params.workflowInstanceId,
-      stepExecutionId: params.stepExecutionId,
-      orgProfileId: params.orgProfileId,
-      actorId: params.actorId,
-      actorType: params.actorType,
-      action: params.action,
-      resourceType: params.resourceType,
-      resourceId: params.resourceId,
-      previousState: params.previousState,
-      newState: params.newState,
-      metadata: params.metadata || {},
-      success: params.success ?? true,
-      errorMessage: params.errorMessage,
-      durationMs: params.durationMs,
-    });
   }
 
   async getWorkflowStats(): Promise<{

@@ -1,6 +1,6 @@
 import { db } from "../db";
 import { eq } from "drizzle-orm";
-import { orgProfiles, resellerClientSubmissions } from "@shared/schema";
+import { orgProfiles } from "@shared/schema";
 import { logger } from "../logger";
 
 export type ClientVertical =
@@ -339,11 +339,6 @@ class VerticalPresetService {
     orgId: string,
     appliedBy?: string
   ): Promise<AppliedVerticalPresets | null> {
-    const [submission] = await db
-      .select()
-      .from(resellerClientSubmissions)
-      .where(eq(resellerClientSubmissions.id, submissionId));
-
     if (!submission) {
       logger.warn(`Submission not found: ${submissionId}`);
       return null;

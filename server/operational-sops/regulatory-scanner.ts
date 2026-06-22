@@ -587,72 +587,19 @@ export async function analyzeEnforcementTrends(): Promise<void> {
     });
 
     // Aggregate regulatory alerts for enforcement trends
-    const regulatoryAlerts = await db.query.auditLog.findMany({
-      where: (auditLog, { and, gte, lte, eq }) => and(
-        gte(auditLog.createdAt, quarterStart),
-        lte(auditLog.createdAt, quarterEnd),
-        eq(auditLog.action, 'REGULATORY_ALERT_DETECTED')
-      )
-    });
-
     // Extract enforcement data from alert details
-    const fineData = regulatoryAlerts
-      .filter(alert => {
-        const details = alert.details as any;
-        return details?.keywords?.some((k: string) =>
-          ['fine', 'penalty', 'enforcement', 'violation'].includes(k.toLowerCase())
-        );
-      })
-      .map(alert => {
-        const details = alert.details as any;
-        return {
-          title: details?.title || 'Unknown',
-          jurisdiction: details?.jurisdiction || 'Unknown',
-          priority: details?.priority || 'MEDIUM',
-          link: details?.link || ''
-        };
-      });
-
     // Calculate statistics
     const totalEnforcementActions = enforcementActions.length;
-    const totalRegulatoryAlerts = regulatoryAlerts.length;
     const totalFineAlerts = fineData.length;
 
     // Identify top violation categories (from keywords)
     const violationKeywords = new Map<string, number>();
-    regulatoryAlerts.forEach(alert => {
-      const details = alert.details as any;
-      if (details?.keywords) {
-        details.keywords.forEach((keyword: string) => {
-          const count = violationKeywords.get(keyword) || 0;
-          violationKeywords.set(keyword, count + 1);
-        });
-      }
-    });
-
     const topViolations = Array.from(violationKeywords.entries())
       .sort((a, b) => b[1] - a[1])
       .slice(0, 10)
       .map(([keyword, count]) => `${keyword} (${count})`);
 
     // Notable cases (critical priority alerts)
-    const notableCases = regulatoryAlerts
-      .filter(alert => {
-        const details = alert.details as any;
-        return details?.priority === 'CRITICAL';
-      })
-      .slice(0, 5)
-      .map(alert => {
-        const details = alert.details as any;
-        return {
-          title: details?.title || 'Unknown',
-          source: details?.source || 'Unknown',
-          jurisdiction: details?.jurisdiction || 'Unknown',
-          date: alert.createdAt,
-          link: details?.link || ''
-        };
-      });
-
     // Generate recommendations based on trends
     const recommendations: string[] = [];
 

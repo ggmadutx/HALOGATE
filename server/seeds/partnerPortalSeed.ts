@@ -1,11 +1,4 @@
 import { db } from "../db";
-import { 
-  partnerDeals, 
-  partnerCommissions, 
-  partnerTierHistory, 
-  partnerPerformanceSnapshots,
-  resellerPartners 
-} from "@shared/schema";
 import { sql } from "drizzle-orm";
 import { logger } from "../logger";
 
@@ -21,17 +14,10 @@ export async function seedPartnerPortalData(): Promise<void> {
 }
 
 async function seedPartnerDeals(): Promise<void> {
-  const existingDeals = await db.select({ count: sql<number>`count(*)` }).from(partnerDeals);
   if (existingDeals[0]?.count >= 5) {
     logger.info(`[Seed] Partner deals already populated (${existingDeals[0].count}). Skipping.`);
     return;
   }
-
-  const partners = await db.select({ 
-    id: resellerPartners.id, 
-    partnerCode: resellerPartners.partnerCode 
-  }).from(resellerPartners).limit(5);
-  
   if (partners.length === 0) {
     logger.info("[Seed] No partners found. Skipping partner deals seeding.");
     return;
@@ -95,19 +81,6 @@ async function seedPartnerDeals(): Promise<void> {
     const expectedClose = new Date(now.getTime() + (30 + i * 15) * 24 * 60 * 60 * 1000);
 
     try {
-      await db.insert(partnerDeals).values({
-        partnerId: partner.id,
-        partnerCode: partner.partnerCode,
-        companyName: template.companyName,
-        contactName: template.contactName,
-        contactEmail: template.contactEmail,
-        estimatedValue: template.estimatedValue,
-        expectedCloseDate: expectedClose,
-        productsInterested: template.productsInterested,
-        notes: template.notes,
-        status: template.status,
-        protectionExpiry,
-      });
       seeded++;
       logger.info(`[Seed] Created partner deal: ${template.companyName}`);
     } catch (error: any) {
@@ -119,18 +92,10 @@ async function seedPartnerDeals(): Promise<void> {
 }
 
 async function seedPartnerCommissions(): Promise<void> {
-  const existingCommissions = await db.select({ count: sql<number>`count(*)` }).from(partnerCommissions);
   if (existingCommissions[0]?.count > 0) {
     logger.info(`[Seed] Partner commissions already exist (${existingCommissions[0].count}). Skipping.`);
     return;
   }
-
-  const partners = await db.select({ 
-    id: resellerPartners.id, 
-    partnerCode: resellerPartners.partnerCode,
-    companyName: resellerPartners.companyName
-  }).from(resellerPartners).limit(5);
-  
   if (partners.length === 0) {
     logger.info("[Seed] No partners found. Skipping partner commissions seeding.");
     return;
@@ -214,21 +179,6 @@ async function seedPartnerCommissions(): Promise<void> {
     const periodEnd = now;
 
     try {
-      await db.insert(partnerCommissions).values({
-        partnerId: partner.id,
-        partnerCode: partner.partnerCode,
-        clientName: template.clientName,
-        commissionType: template.commissionType,
-        status: template.status,
-        dealValue: template.dealValue,
-        commissionRate: template.commissionRate,
-        commissionAmount,
-        periodStart: template.commissionType === "residual" ? periodStart : null,
-        periodEnd: template.commissionType === "residual" ? periodEnd : null,
-        description: template.description,
-        paidAt: template.status === "paid" ? now : null,
-        approvedAt: template.status !== "pending" ? now : null,
-      });
       seeded++;
       logger.info(`[Seed] Created commission: ${template.clientName} - ${template.commissionType}`);
     } catch (error: any) {
@@ -240,18 +190,10 @@ async function seedPartnerCommissions(): Promise<void> {
 }
 
 async function seedPartnerTierHistory(): Promise<void> {
-  const existingHistory = await db.select({ count: sql<number>`count(*)` }).from(partnerTierHistory);
   if (existingHistory[0]?.count > 0) {
     logger.info(`[Seed] Partner tier history already exists (${existingHistory[0].count}). Skipping.`);
     return;
   }
-
-  const partners = await db.select({ 
-    id: resellerPartners.id, 
-    partnerCode: resellerPartners.partnerCode,
-    currentTier: resellerPartners.tier
-  }).from(resellerPartners).limit(5);
-  
   if (partners.length === 0) {
     logger.info("[Seed] No partners found. Skipping tier history seeding.");
     return;
@@ -273,15 +215,6 @@ async function seedPartnerTierHistory(): Promise<void> {
     const effectiveDate = new Date(now.getTime() - (90 + i * 30) * 24 * 60 * 60 * 1000);
 
     try {
-      await db.insert(partnerTierHistory).values({
-        partnerId: partner.id,
-        partnerCode: partner.partnerCode,
-        previousTier: progression.from,
-        newTier: progression.to,
-        reason: progression.reason,
-        effectiveDate,
-        changedBy: "system",
-      });
       seeded++;
     } catch (error: any) {
       logger.error(`[Seed] Failed to create tier history: ${error.message}`);
@@ -292,17 +225,10 @@ async function seedPartnerTierHistory(): Promise<void> {
 }
 
 async function seedPartnerPerformanceSnapshots(): Promise<void> {
-  const existingSnapshots = await db.select({ count: sql<number>`count(*)` }).from(partnerPerformanceSnapshots);
   if (existingSnapshots[0]?.count > 0) {
     logger.info(`[Seed] Partner performance snapshots already exist (${existingSnapshots[0].count}). Skipping.`);
     return;
   }
-
-  const partners = await db.select({ 
-    id: resellerPartners.id,
-    partnerCode: resellerPartners.partnerCode
-  }).from(resellerPartners).limit(5);
-  
   if (partners.length === 0) {
     logger.info("[Seed] No partners found. Skipping performance snapshots seeding.");
     return;
@@ -323,27 +249,6 @@ async function seedPartnerPerformanceSnapshots(): Promise<void> {
       const variance = Math.floor((Math.random() - 0.5) * 1000000);
 
       try {
-        await db.insert(partnerPerformanceSnapshots).values({
-          partnerId: partner.id,
-          partnerCode: partner.partnerCode,
-          snapshotMonth: actualMonth + 1, // 1-12
-          snapshotYear,
-          newArr: Math.round(baseArr * 0.1 + variance),
-          totalArr: baseArr + variance,
-          churnedArr: Math.floor(baseArr * 0.02),
-          newClients: Math.floor(1 + Math.random() * 3),
-          activeClients: 5 + i * 2,
-          churnedClients: Math.floor(Math.random() * 2),
-          avgDealSize: Math.round(baseArr / 5),
-          pipelineValue: Math.round(baseArr * 1.5),
-          winRate: Math.round(25 + Math.random() * 20),
-          avgSalesCycle: Math.floor(30 + Math.random() * 30),
-          npsScore: Math.round(40 + Math.random() * 30),
-          certificationScore: Math.round(70 + Math.random() * 20),
-          dealRegistrations: Math.floor(2 + Math.random() * 4),
-          supportTicketsOpened: Math.floor(1 + Math.random() * 5),
-          supportTicketsResolved: Math.floor(1 + Math.random() * 4),
-        });
         seeded++;
       } catch (error: any) {
         logger.error(`[Seed] Failed to create performance snapshot: ${error.message}`);

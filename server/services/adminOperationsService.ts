@@ -176,15 +176,9 @@ class AdminOperationsService {
    * Get partner/reseller metrics
    */
   async getPartnerMetrics(): Promise<PartnerMetrics> {
-    const partners = await db.query.resellerPartners.findMany({
-      limit: 100,
-    });
-
     const activePartners = partners.filter(p => p.status === "active");
 
     // Get client submissions count
-    const submissions = await db.query.resellerClientSubmissions.findMany();
-
     // Calculate top performers
     const partnerStats = new Map<string, { clients: number; revenue: number }>();
 

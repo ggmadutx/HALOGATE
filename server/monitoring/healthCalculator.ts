@@ -82,7 +82,6 @@ function calculatePolicyScore(policies: Policy[], orgId: string): number {
 }
 
 function calculateTrainingScore(trainingProgress: TrainingProgress[], orgId: string): number {
-  const orgProgress = trainingProgress.filter(t => t.orgProfileId === orgId);
   if (orgProgress.length === 0) return 60;
   
   const completed = orgProgress.filter(t => t.completed).length;
@@ -120,16 +119,8 @@ function calculateLoginActivityScore(org: OrgProfile): number {
 
 export async function calculateHealthScoreFromData(org: OrgProfile): Promise<HealthScore> {
   // SECURITY FIX: All queries now scoped to the organization
-  const [dsars, policies, controls, trainingProgress] = await Promise.all([
-    storage.getDsarRequests(org.id),
-    storage.getPolicies(),
-    storage.getPrivacyControls(org.id),
-    storage.getAllTrainingProgress(org.id),
-  ]);
-  
   const complianceScore = calculatePolicyScore(policies, org.id);
   const dataInventoryScore = calculateControlsScore(controls, org.id);
-  const trainingScore = calculateTrainingScore(trainingProgress, org.id);
   const dsarScore = calculateDSARScore(dsars, org.id);
   const loginActivityScore = calculateLoginActivityScore(org);
   

@@ -15,7 +15,6 @@ import {
   evidenceRequirements,
   integrations,
   privacyControls,
-  resellerClientSubmissions,
   securityQuestionnaires,
   thirdPartyVendors,
   trustCenterCertifications,
@@ -1565,7 +1564,6 @@ export async function getLatestPublicationVersion(orgProfileId: string): Promise
 
 export async function getResellerClientSubmissionByOrgId(orgId: string): Promise<ResellerClientSubmission | undefined> {
     return await withTenantRLS(orgId, async (tx) => {
-      const [submission] = await tx.select().from(resellerClientSubmissions).where(eq(resellerClientSubmissions.provisionedOrgId, orgId));
       return await submission;
     });
 }

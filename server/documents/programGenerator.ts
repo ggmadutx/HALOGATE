@@ -957,25 +957,6 @@ export async function generatePrivacyProgram(profile: OrgProfile): Promise<Progr
     },
     artifacts: [],
   };
-
-  const result: ProgramGenerationResult = {
-    orgProfileId: profile.id,
-    generated: {
-      policies: 0,
-      dataInventoryItems: 0,
-      pias: 0,
-      playbooks: [],
-      privacyControls: 0,
-      trainingModules: 0,
-      lifecycleTasks: 0,
-      ropaRecords: 0,
-      cookieCategories: 0,
-      vendorTemplates: 0,
-      privacyRisks: 0,
-    },
-    manifest,
-  };
-
   // 1. Generate Policies based on regulations
   const generatedPolicies = await generatePolicies(profile, manifest);
   result.generated.policies = generatedPolicies.length;
@@ -998,8 +979,6 @@ export async function generatePrivacyProgram(profile: OrgProfile): Promise<Progr
 
   // 6. Create Training Modules and initial assignments
   const generatedTraining = await generateTraining(profile, manifest);
-  result.generated.trainingModules = generatedTraining;
-
   // 7. Create prioritized Lifecycle Tasks
   const generatedTasks = await generateLifecycleTasks(profile, manifest);
   result.generated.lifecycleTasks = generatedTasks.length;

@@ -9,7 +9,6 @@
 import { awsSESService } from "../aws/awsSESService";
 import { marketingTemplates } from "./emailTemplates";
 import { db } from "../db";
-import { leads, newsletterSubscriptions, scorecardAssessments } from "../../shared/schema";
 import { eq } from "drizzle-orm";
 import { logger } from "../logger";
 
@@ -423,13 +422,6 @@ export async function welcomeNewSubscriber(email: string, name: string, source: 
 export async function sendScorecardResults(assessmentId: string): Promise<void> {
   try {
     // Fetch assessment and lead data
-    const assessment = await db.query.scorecardAssessments.findFirst({
-      where: eq(scorecardAssessments.id, assessmentId),
-      with: {
-        lead: true,
-      },
-    });
-
     if (!assessment || !assessment.lead) {
       logger.error(`[MarketingEmailService] Assessment ${assessmentId} not found or missing lead`);
       return;
@@ -468,14 +460,6 @@ export async function sendScorecardResults(assessmentId: string): Promise<void> 
  */
 export async function getActiveNewsletterSubscribers(): Promise<Array<{ email: string; name?: string }>> {
   try {
-    const subscribers = await db
-      .select({
-        email: newsletterSubscriptions.email,
-        name: newsletterSubscriptions.name,
-      })
-      .from(newsletterSubscriptions)
-      .where(eq(newsletterSubscriptions.status, "active"));
-
     return subscribers.map((sub) => ({
       email: sub.email,
       name: sub.name || undefined,

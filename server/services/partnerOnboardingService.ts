@@ -6,11 +6,8 @@
 import { db } from "../db";
 import { eq, and, sql, like } from "drizzle-orm";
 import {
-  resellerPartners,
   users,
-  orgProfiles,
-  partnerOnboardingStatus,
-  partnerOnboardingTasks,
+  orgProfiles
 } from "@shared/schema";
 import type {
   PartnerOnboardingStatus,
@@ -57,11 +54,6 @@ export async function generatePartnerCode(companyName: string): Promise<string> 
     .replace(/[^A-Z]/g, "");
 
   // Find highest existing sequence number for this abbreviation
-  const existingCodes = await db
-    .select({ partnerCode: resellerPartners.partnerCode })
-    .from(resellerPartners)
-    .where(like(resellerPartners.partnerCode, abbreviation + "-%"));
-
   let maxSequence = 0;
   existingCodes.forEach((row) => {
     const match = row.partnerCode?.match(/-(\d+)$/);
@@ -97,16 +89,6 @@ export async function onboardPartner(
   const partnerCode = await generatePartnerCode(input.companyName);
 
   // Update partner record with code
-  await db
-    .update(resellerPartners)
-    .set({
-      partnerCode,
-      status: "active",
-      approvedAt: new Date(),
-      updatedAt: new Date(),
-    })
-    .where(eq(resellerPartners.id, input.partnerId));
-
   // Step 2: Create portal user account
   const userId = await provisionPortalAccess({
     partnerId: input.partnerId,
@@ -123,28 +105,7 @@ export async function onboardPartner(
   });
 
   // Step 4: Create onboarding status record
-  const [onboardingStatus] = await db
-    .insert(partnerOnboardingStatus)
-    .values({
-      id: nanoid(),
-      partnerId: input.partnerId,
-      partnerCodeGenerated: true,
-      portalAccessProvisioned: true,
-      demoEnvironmentCreated: true,
-      welcomeEmailSent: false, // Will be set after email sends
-      onboardingChecklistCreated: false, // Will be set after tasks created
-      onboardingStatus: "in_progress",
-      onboardingStartedAt: new Date(),
-    })
-    .returning();
-
   // Step 5: Send welcome email sequence
-  const partner = await db
-    .select()
-    .from(resellerPartners)
-    .where(eq(resellerPartners.id, input.partnerId))
-    .limit(1);
-
   if (partner.length) {
     await sendWelcomeEmailSequence(partner[0], onboardingStatus);
   }
@@ -153,14 +114,6 @@ export async function onboardPartner(
   await createOnboardingChecklist(input.partnerId);
 
   // Update onboarding status with checklist created flag
-  await db
-    .update(partnerOnboardingStatus)
-    .set({
-      onboardingChecklistCreated: true,
-      updatedAt: new Date(),
-    })
-    .where(eq(partnerOnboardingStatus.partnerId, input.partnerId));
-
   return {
     partnerCode,
     userId,
@@ -318,14 +271,6 @@ async function sendWelcomeEmailSequence(
   await sendWelcomeEmail(partner, onboardingStatus);
 
   // Update welcome email sent flag
-  await db
-    .update(partnerOnboardingStatus)
-    .set({
-      welcomeEmailSent: true,
-      updatedAt: new Date(),
-    })
-    .where(eq(partnerOnboardingStatus.id, onboardingStatus.id));
-
   // Schedule follow-up emails
   // Note: In production, use a job queue (Bull, BullMQ) to schedule these
   // For now, these will be sent manually or via cron job
@@ -667,8 +612,6 @@ async function createOnboardingChecklist(partnerId: string) {
     dueDate: task.dueDate.toISOString().split("T")[0] as any,
     sortOrder: task.sortOrder,
   }));
-
-  await db.insert(partnerOnboardingTasks).values(taskValues);
 }
 
 function addDays(date: Date, days: number): Date {
@@ -685,27 +628,12 @@ export async function updateOnboardingProgress(
   partnerId: string,
   updates: Partial<PartnerOnboardingStatus>
 ): Promise<PartnerOnboardingStatus> {
-  const [updated] = await db
-    .update(partnerOnboardingStatus)
-    .set({
-      ...updates,
-      updatedAt: new Date(),
-    })
-    .where(eq(partnerOnboardingStatus.partnerId, partnerId))
-    .returning();
-
   return updated;
 }
 
 export async function getOnboardingStatus(
   partnerId: string
 ): Promise<PartnerOnboardingStatus | null> {
-  const results = await db
-    .select()
-    .from(partnerOnboardingStatus)
-    .where(eq(partnerOnboardingStatus.partnerId, partnerId))
-    .limit(1);
-
   return results.length ? results[0] : null;
 }
 
@@ -722,16 +650,6 @@ export async function getOnboardingTasks(
 export async function completeOnboardingTask(
   taskId: string
 ): Promise<PartnerOnboardingTask> {
-  const [updated] = await db
-    .update(partnerOnboardingTasks)
-    .set({
-      status: "completed",
-      completedAt: new Date(),
-      updatedAt: new Date(),
-    })
-    .where(eq(partnerOnboardingTasks.id, taskId))
-    .returning();
-
   return updated;
 }
 
