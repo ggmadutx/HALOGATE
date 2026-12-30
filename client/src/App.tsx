@@ -107,6 +107,10 @@ export default function App() {
     [receipts, filter],
   );
 
+  const installSnippet = consoleState
+    ? "npm install @halogate/guard"
+    : "";
+
   const snippet = consoleState
     ? `import { HalogateGuard } from "@halogate/guard";
 const guard = await HalogateGuard.quickStart({ apiKey: "${consoleState.apiKey}", ingestEndpointUrl: "${window.location.origin}/api/v1/receipts", limits: { perActionMaxUsd: ${consoleState.limits.perActionMaxUsd}, cumulativeWindowMaxUsd: ${consoleState.limits.cumulativeWindowMaxUsd}, maxCallsPerMinute: ${consoleState.limits.maxCallsPerMinute}, maxIdenticalCallStreak: ${consoleState.limits.maxIdenticalCallStreak} } });
@@ -114,7 +118,10 @@ await guard.guardToolCall({ toolName: "stripe.refund", params: { invoiceId: "inv
     : "";
 
   const mcpSnippet = consoleState
-    ? `HALOGATE_API_KEY=${consoleState.apiKey} HALOGATE_MCP_URL=${window.location.origin}/mcp npx tsx packages/mcp-sidecar/src/index.ts`
+    ? `curl -sS ${window.location.origin}/mcp \\
+  -H "content-type: application/json" \\
+  -H "x-api-key: ${consoleState.apiKey}" \\
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"echo","arguments":{"message":"hello"}}}'`
     : "";
 
   async function copy(label: string, value: string) {
@@ -305,17 +312,22 @@ await guard.guardToolCall({ toolName: "stripe.refund", params: { invoiceId: "inv
           </div>
           <div className="rounded-xl border border-white/10 bg-white/[0.03] p-5">
             <div className="flex items-center justify-between mb-3">
+              <h2 className="text-lg font-medium">Install the guard SDK</h2>
+              <button className="text-sm text-white/60" onClick={() => copy("install", installSnippet)}>{copied === "install" ? "Copied" : "Copy"}</button>
+            </div>
+            <pre className="overflow-auto rounded-md bg-black/40 p-4 text-xs leading-6 text-emerald-200 font-mono whitespace-pre-wrap">{installSnippet}</pre>
+            <div className="mt-4 flex items-center justify-between mb-3">
               <h2 className="text-lg font-medium">5-line TypeScript snippet</h2>
               <button className="text-sm text-white/60" onClick={() => copy("snippet", snippet)}>{copied === "snippet" ? "Copied" : "Copy"}</button>
             </div>
             <pre className="overflow-auto rounded-md bg-black/40 p-4 text-xs leading-6 text-emerald-200 font-mono whitespace-pre-wrap">{snippet}</pre>
             <div className="mt-4 flex items-center justify-between">
-              <h3 className="text-sm font-medium">MCP sidecar</h3>
+              <h3 className="text-sm font-medium">Hosted MCP intercept</h3>
               <button className="text-sm text-white/60" onClick={() => copy("mcp", mcpSnippet)}>{copied === "mcp" ? "Copied" : "Copy"}</button>
             </div>
             <pre className="mt-2 overflow-auto rounded-md bg-black/40 p-4 text-xs leading-6 text-emerald-200 font-mono whitespace-pre-wrap">{mcpSnippet}</pre>
             <p className="mt-3 text-xs text-white/45">
-              quickStart loads the issued human mandate and sidecar keypair. Amounts come from the tool payload. Point MCP clients at {window.location.origin}/mcp or the stdio sidecar.
+              Install @halogate/guard from npm, then guard tool calls with the snippet. Point MCP clients at {window.location.origin}/mcp with the sidecar API key.
             </p>
             {consoleState?.issuedMandate && (
               <p className="mt-2 text-xs text-white/45">
