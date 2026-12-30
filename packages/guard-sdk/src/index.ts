@@ -130,7 +130,7 @@ export class HalogateGuard {
 
   static async quickStart(options: QuickStartOptions): Promise<HalogateGuard> {
     const ingestEndpointUrl = options.ingestEndpointUrl || process.env.HALOGATE_INGEST_URL;
-    const bootstrap = await loadSidecarBootstrap(options.apiKey, ingestEndpointUrl, options);
+    const bootstrap = await loadSidecarBootstrap(options.apiKey, ingestEndpointUrl);
     const limits = normalizeLimits(options.limits);
     let privateKey: KeyObject;
     let publicKeyPem: string;
@@ -400,7 +400,6 @@ function resolveFallbackPath(fallback?: ReceiptFallback): string | undefined {
 async function loadSidecarBootstrap(
   apiKey: string,
   ingestEndpointUrl: string | undefined,
-  options: QuickStartOptions,
 ): Promise<SidecarBootstrap | null> {
   if (!ingestEndpointUrl) return null;
   try {

@@ -13,11 +13,11 @@ function renderInline(value: string): string {
   html = html.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+|\/[^)\s]*)\)/g, (_match, text, href) => {
     const index = links.length;
     links.push(`<a href="${href}">${text}</a>`);
-    return `\u0000LINK${index}\u0000`;
+    return `%%HALOGATE_LINK_${index}%%`;
   });
   html = html.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
   html = html.replace(/_([^_]+)_/g, "<em>$1</em>");
-  html = html.replace(/\u0000LINK(\d+)\u0000/g, (_match, index) => links[Number(index)] ?? "");
+  html = html.replace(/%%HALOGATE_LINK_(\d+)%%/g, (_match, index) => links[Number(index)] ?? "");
   return html;
 }
 

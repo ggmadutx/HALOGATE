@@ -88,8 +88,20 @@ export function verifyReceiptSignature(receipt: VerifiableExecutionReceipt, publ
 }
 
 export function recomputeReceiptHash(receipt: VerifiableExecutionReceipt): string {
-  const { receipt_hash: _hash, sidecar_signature_b64: _sig, ...payload } = receipt;
-  return receiptHashPayload(payload);
+  return receiptHashPayload({
+    id: receipt.id,
+    org_profile_id: receipt.org_profile_id,
+    mandate_id: receipt.mandate_id,
+    policy_id: receipt.policy_id,
+    policy_sha256: receipt.policy_sha256,
+    tool_name: receipt.tool_name,
+    params_sha256: receipt.params_sha256,
+    decision: receipt.decision,
+    decision_reason: receipt.decision_reason,
+    sequence_snapshot: receipt.sequence_snapshot,
+    prev_receipt_hash: receipt.prev_receipt_hash,
+    executed_at: receipt.executed_at,
+  });
 }
 
 export function verifyReceiptChain(
