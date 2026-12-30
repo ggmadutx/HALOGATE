@@ -17,6 +17,8 @@ function layout(title: string, description: string, body: string, canonicalPath:
     <title>${escapeHtml(title)} — Halogate</title>
     <meta name="description" content="${escapeHtml(description)}" />
     <link rel="canonical" href="https://halogate.io${canonicalPath}" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/halogate-logo.jpg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
@@ -25,7 +27,9 @@ function layout(title: string, description: string, body: string, canonicalPath:
       body { margin: 0; background: #0b0d10; color: #e8eaed; font-family: "IBM Plex Sans", sans-serif; }
       a { color: #9ad7b0; }
       header, main, footer { max-width: 820px; margin: 0 auto; padding: 24px; }
-      header { display: flex; justify-content: space-between; gap: 16px; border-bottom: 1px solid rgba(255,255,255,.1); }
+      header { display: flex; justify-content: space-between; align-items: center; gap: 16px; border-bottom: 1px solid rgba(255,255,255,.1); }
+      .brand { display: flex; align-items: center; gap: 10px; letter-spacing:.18em; text-decoration:none; color:#e8eaed; }
+      .brand img { width: 36px; height: 36px; border-radius: 8px; object-fit: cover; }
       nav { display: flex; gap: 16px; }
       h1, h2, h3 { font-weight: 500; }
       p, li { line-height: 1.65; color: #d5d8dc; }
@@ -39,7 +43,7 @@ function layout(title: string, description: string, body: string, canonicalPath:
   </head>
   <body>
     <header>
-      <a href="/" style="letter-spacing:.18em;text-decoration:none;color:#e8eaed;">HALOGATE</a>
+      <a class="brand" href="/"><img src="/halogate-logo.jpg" alt="Halogate" />HALOGATE</a>
       <nav>
         <a href="/blog">Blog</a>
         <a href="/insights">Insights</a>

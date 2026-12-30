@@ -201,9 +201,12 @@ await guard.guardToolCall({ toolName: "stripe.refund", params: { invoiceId: "inv
   return (
     <div className="min-h-screen bg-[#0b0d10] text-[#e8eaed]">
       <header className="border-b border-white/10 px-6 py-4 flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <div className="text-sm tracking-[0.22em] text-white/50">HALOGATE</div>
-          <h1 className="text-xl font-medium">Runtime Circuit Breaker & Verifiable Receipts</h1>
+        <div className="flex items-center gap-3">
+          <img src="/halogate-logo.jpg" alt="Halogate" className="h-12 w-12 rounded-md object-cover" />
+          <div>
+            <div className="text-sm tracking-[0.22em] text-white/50">HALOGATE</div>
+            <h1 className="text-xl font-medium">Runtime Circuit Breaker & Verifiable Receipts</h1>
+          </div>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <span className="rounded-full border border-emerald-400/30 bg-emerald-400/10 px-3 py-1 text-sm text-emerald-300">
