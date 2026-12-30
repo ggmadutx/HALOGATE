@@ -7,7 +7,7 @@
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "bin": {
-    "halogate-verify": "./dist/verify-cli.js"
+    "halogate-verify": "dist/verify-cli.js"
   },
   "exports": {
     ".": {
