@@ -3,16 +3,760 @@
 @tailwind utilities;
 
 :root {
+  color-scheme: light;
+  --paper: #f3efe6;
+  --paper-2: #e7e1d4;
+  --ink: #1c1915;
+  --ink-soft: #5c564c;
+  --rule: #cfc6b6;
+  --copper: #9a4a24;
+  --allow: #215c3a;
+  --deny: #8d2f24;
+  --step: #8a5a12;
+  --raised: #faf7f0;
+  --field: #fff;
+  --overlay: rgba(28, 25, 21, 0.35);
+}
+
+html.dark {
   color-scheme: dark;
 }
 
 html, body, #root {
   min-height: 100%;
-  background: #0b0d10;
-  color: #e8eaed;
+  background: var(--paper);
+  color: var(--ink);
   font-family: "IBM Plex Sans", sans-serif;
 }
 
 button, input {
   font: inherit;
+}
+
+button,
+.landing-ink,
+.console-btn {
+  cursor: pointer;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--copper);
+  outline-offset: 2px;
+}
+
+.mono {
+  font-family: "IBM Plex Mono", monospace;
+}
+
+.landing {
+  min-height: 100vh;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.landing a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.landing-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 20px 40px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.landing-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.landing-brand img {
+  width: 28px;
+  height: 28px;
+  object-fit: cover;
+}
+
+.landing-nav nav {
+  display: flex;
+  gap: 22px;
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+
+.landing-nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.landing-text-link {
+  font-size: 14px;
+  color: var(--ink);
+  border-bottom: 1px solid var(--ink);
+}
+
+.landing-ink,
+.landing-presets button,
+.landing-amount button,
+.landing-reset {
+  border: 1px solid var(--ink);
+  background: transparent;
+  color: var(--ink);
+  padding: 8px 12px;
+  font-size: 14px;
+}
+
+.landing-ink {
+  background: var(--ink);
+  color: var(--paper) !important;
+  display: inline-block;
+}
+
+.landing-hero,
+.landing-path,
+.landing-pricing,
+.landing-partner,
+.landing-footer {
+  width: min(1080px, calc(100% - 48px));
+  margin: 0 auto;
+}
+
+.landing-hero {
+  padding: 56px 0 72px;
+}
+
+.landing-kicker,
+.landing-label {
+  margin: 0 0 12px;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 12px;
+  color: var(--copper);
+}
+
+.landing-hero h1 {
+  margin: 0;
+  max-width: 18ch;
+  font-size: clamp(36px, 5.4vw, 58px);
+  line-height: 1.05;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+}
+
+.landing-lede {
+  max-width: 58ch;
+  margin: 20px 0 0;
+  font-size: 18px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+.landing-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px;
+  margin-top: 24px;
+}
+
+.landing-instrument {
+  margin-top: 40px;
+  border: 1px solid var(--ink);
+  background: var(--raised);
+}
+
+.landing-instrument-bar,
+.landing-instrument-body {
+  display: grid;
+}
+
+.landing-instrument-bar {
+  grid-template-columns: 1fr auto;
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--rule);
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 12px;
+}
+
+.landing-meter {
+  height: 6px;
+  background: var(--paper-2);
+}
+
+.landing-meter span {
+  display: block;
+  height: 100%;
+  background: var(--copper);
+}
+
+.landing-instrument-body {
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+}
+
+.landing-payload,
+.landing-receipt {
+  padding: 20px 18px 18px;
+}
+
+.landing-payload {
+  border-right: 1px solid var(--rule);
+}
+
+.landing-note,
+.landing-reason,
+.landing-empty,
+.landing-path p,
+.landing-partner p {
+  margin: 0;
+  color: var(--ink-soft);
+  line-height: 1.5;
+}
+
+.landing-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.landing-amount {
+  margin-top: 18px;
+}
+
+.landing-amount label {
+  display: block;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+.landing-amount div {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.landing-amount input {
+  flex: 1;
+  min-width: 0;
+  border: 1px solid var(--ink);
+  background: var(--field);
+  color: var(--ink);
+  padding: 8px 10px;
+}
+
+.landing-amount button,
+.landing-reset {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.landing-reset {
+  margin-top: 12px;
+  background: transparent;
+  color: var(--ink-soft);
+  border-color: transparent;
+  padding-left: 0;
+}
+
+.landing-stamp {
+  margin: 0;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 28px;
+  letter-spacing: -0.03em;
+}
+
+.landing-stamp-ALLOW { color: var(--allow); }
+.landing-stamp-DENY,
+.landing-stamp-LOOP_DETECTED_DENY { color: var(--deny); }
+.landing-stamp-STEP_UP_REQUIRED { color: var(--step); }
+
+.landing-reason {
+  margin-top: 8px;
+}
+
+.landing-receipt dl {
+  display: grid;
+  gap: 8px;
+  margin: 16px 0 0;
+}
+
+.landing-receipt dl div {
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  gap: 12px;
+  padding-top: 8px;
+  border-top: 1px solid var(--rule);
+}
+
+.landing-receipt dt {
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+
+.landing-receipt dd {
+  margin: 0;
+  font-size: 13px;
+}
+
+.landing-tape {
+  list-style: none;
+  margin: 18px 0 0;
+  padding: 0;
+}
+
+.landing-tape li {
+  display: grid;
+  grid-template-columns: 150px 1fr auto;
+  gap: 10px;
+  padding: 8px 0;
+  border-top: 1px solid var(--rule);
+  font-size: 12px;
+}
+
+.landing-path,
+.landing-pricing {
+  padding: 8px 0 64px;
+}
+
+.landing-path h2,
+.landing-pricing h2,
+.landing-partner h2 {
+  margin: 0 0 20px;
+  font-size: 28px;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+}
+
+.landing-path ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.landing-path li {
+  display: grid;
+  grid-template-columns: minmax(180px, 240px) 1fr;
+  gap: 24px;
+  padding: 18px 0;
+  border-top: 1px solid var(--rule);
+}
+
+.landing-path h3 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.landing-pricing table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.landing-pricing th,
+.landing-pricing td {
+  text-align: left;
+  padding: 14px 8px 14px 0;
+  border-top: 1px solid var(--rule);
+  font-weight: 400;
+}
+
+.landing-pricing th {
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+
+.landing-pricing td a {
+  border-bottom: 1px solid var(--ink);
+}
+
+.landing-partner {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 24px;
+  padding: 28px 0 64px;
+  border-top: 1px solid var(--rule);
+}
+
+.landing-partner p {
+  margin-top: 10px;
+  max-width: 58ch;
+}
+
+.landing-footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 22px;
+  padding: 20px 0 36px;
+  border-top: 1px solid var(--rule);
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+
+.console {
+  min-height: 100vh;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.console a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.console button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.console-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 28px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.console-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  margin-right: auto;
+}
+
+.console-brand img {
+  width: 28px;
+  height: 28px;
+  object-fit: cover;
+}
+
+.console-nav nav {
+  display: flex;
+  gap: 16px;
+  margin-left: 18px;
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+
+.console-nav-end {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.console-plan {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 12px;
+  color: var(--copper);
+}
+
+.console-main {
+  width: min(1120px, calc(100% - 40px));
+  margin: 0 auto;
+  padding: 28px 0 56px;
+}
+
+.console-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: end;
+  margin-bottom: 24px;
+}
+
+.console-head h1 {
+  margin: 6px 0 0;
+  font-size: 32px;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+}
+
+.console-kicker {
+  margin: 0;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 12px;
+  color: var(--copper);
+}
+
+.console-actions,
+.console-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.console button,
+.console .console-btn {
+  border: 1px solid var(--ink);
+  background: transparent;
+  color: var(--ink);
+  padding: 8px 12px;
+  font-size: 14px;
+  text-decoration: none;
+  display: inline-block;
+}
+
+.console .console-ink {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.console-status {
+  margin-bottom: 16px;
+  padding: 10px 12px;
+  border: 1px solid var(--copper);
+  color: var(--copper);
+  font-size: 14px;
+}
+
+.console-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+  margin-bottom: 28px;
+}
+
+.console-kpi {
+  padding: 16px 16px 16px 0;
+}
+
+.console-kpi span {
+  display: block;
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+
+.console-kpi strong {
+  display: block;
+  margin-top: 6px;
+  font-size: 24px;
+  font-weight: 500;
+}
+
+.console-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: 28px;
+}
+
+.console-grid > *,
+.console-panel,
+.console-ledger {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.console-panel h2,
+.console-ledger h2 {
+  margin: 0 0 14px;
+  font-size: 20px;
+  font-weight: 500;
+}
+
+.console-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.console-fields label,
+.console-span {
+  display: block;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+.console-span {
+  grid-column: 1 / -1;
+}
+
+.console input[type="number"],
+.console input[type="text"],
+.console input:not([type]) {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  border: 1px solid var(--rule);
+  background: var(--field);
+  color: var(--ink);
+  padding: 8px 10px;
+}
+
+.console-check {
+  grid-column: 1 / -1;
+  border-top: 1px solid var(--rule);
+  padding-top: 12px;
+}
+
+.console-check span,
+.console-help {
+  display: block;
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+
+.console pre {
+  overflow: auto;
+  max-width: 100%;
+  margin: 0;
+  padding: 12px;
+  background: var(--raised);
+  border: 1px solid var(--rule);
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 12px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.console-copyrow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin: 16px 0 8px;
+}
+
+.console-copyrow h2,
+.console-copyrow h3 {
+  margin: 0;
+}
+
+.console-key {
+  margin: 0;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 12px;
+}
+
+.console-ledger {
+  margin-top: 32px;
+}
+
+.console-ledger-scroll {
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+.console-ledger table {
+  width: 100%;
+  min-width: 640px;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.console-ledger th,
+.console-ledger td {
+  text-align: left;
+  padding: 10px 10px 10px 0;
+  border-top: 1px solid var(--rule);
+  font-weight: 400;
+}
+
+.console-ledger th {
+  color: var(--ink-soft);
+}
+
+.console-filter-on {
+  background: var(--ink) !important;
+  color: var(--paper) !important;
+}
+
+.console-modal {
+  position: fixed;
+  inset: 0;
+  background: var(--overlay);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.console-modal-card {
+  width: min(480px, 100%);
+  background: var(--paper);
+  border: 1px solid var(--ink);
+  padding: 20px;
+}
+
+.console-modal-card h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 500;
+}
+
+@media (max-width: 860px) {
+  .landing-nav,
+  .console-nav {
+    padding: 16px 20px;
+    flex-wrap: wrap;
+  }
+
+  .landing-nav nav,
+  .console-nav nav {
+    order: 3;
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .landing-hero,
+  .landing-path,
+  .landing-pricing,
+  .landing-partner,
+  .landing-footer,
+  .console-main {
+    width: min(1080px, calc(100% - 32px));
+  }
+
+  .landing-instrument-body,
+  .landing-path li,
+  .console-grid,
+  .console-kpis,
+  .console-fields {
+    grid-template-columns: 1fr;
+  }
+
+  .landing-payload {
+    border-right: 0;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .landing-partner,
+  .console-head {
+    flex-direction: column;
+    align-items: start;
+  }
+
+  .landing-tape li {
+    grid-template-columns: 1fr;
+  }
+
+  .landing-pricing table,
+  .landing-pricing thead,
+  .landing-pricing tbody,
+  .landing-pricing tr,
+  .landing-pricing th,
+  .landing-pricing td {
+    display: block;
+  }
+
+  .landing-pricing thead {
+    display: none;
+  }
+
+  .landing-pricing tr {
+    padding: 12px 0;
+    border-top: 1px solid var(--rule);
+  }
 }

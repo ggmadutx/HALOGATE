@@ -10,7 +10,7 @@ function postsOf(kind: SeoPost["kind"]): SeoPost[] {
 
 function layout(title: string, description: string, body: string, canonicalPath: string): string {
   return `<!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en" class="paper">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -23,37 +23,54 @@ function layout(title: string, description: string, body: string, canonicalPath:
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
     <style>
-      :root { color-scheme: dark; }
-      body { margin: 0; background: #0b0d10; color: #e8eaed; font-family: "IBM Plex Sans", sans-serif; }
-      a { color: #9ad7b0; }
+      :root {
+        color-scheme: light;
+        --paper: #f3efe6;
+        --ink: #1c1915;
+        --ink-soft: #5c564c;
+        --rule: #cfc6b6;
+        --raised: #faf7f0;
+        --font: "IBM Plex Sans", sans-serif;
+        --mono: "IBM Plex Mono", monospace;
+      }
+      body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--font); }
+      a { color: var(--ink); }
       header, main, footer { max-width: 820px; margin: 0 auto; padding: 24px; }
-      header { display: flex; justify-content: space-between; align-items: center; gap: 16px; border-bottom: 1px solid rgba(255,255,255,.1); }
-      .brand { display: flex; align-items: center; gap: 10px; letter-spacing:.18em; text-decoration:none; color:#e8eaed; }
-      .brand img { width: 36px; height: 36px; border-radius: 8px; object-fit: cover; }
+      header { display: flex; justify-content: space-between; align-items: center; gap: 16px; border-bottom: 1px solid var(--rule); }
+      .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); }
+      .brand img { width: 28px; height: 28px; object-fit: cover; }
       nav { display: flex; gap: 16px; }
+      nav a { color: var(--ink-soft); text-decoration: none; }
       h1, h2, h3 { font-weight: 500; }
-      p, li { line-height: 1.65; color: #d5d8dc; }
-      code, pre { font-family: "IBM Plex Mono", monospace; }
-      pre { overflow: auto; background: rgba(0,0,0,.35); padding: 16px; border-radius: 8px; }
+      p, li { line-height: 1.65; color: #3f3a33; }
+      code, pre { font-family: var(--mono); }
+      pre { overflow: auto; background: var(--raised); border: 1px solid var(--rule); padding: 16px; }
       table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 14px; }
-      th, td { border: 1px solid rgba(255,255,255,.12); padding: 8px; text-align: left; vertical-align: top; }
-      .card { display: block; padding: 16px 0; border-bottom: 1px solid rgba(255,255,255,.08); text-decoration: none; }
-      .muted { color: rgba(255,255,255,.5); font-size: 14px; }
+      th, td { border-top: 1px solid var(--rule); padding: 8px 8px 8px 0; text-align: left; vertical-align: top; }
+      .card { display: block; padding: 16px 0; border-bottom: 1px solid var(--rule); text-decoration: none; }
+      .muted { color: var(--ink-soft); font-size: 14px; }
     </style>
   </head>
   <body>
     <header>
-      <a class="brand" href="/"><img src="/halogate-logo.jpg" alt="Halogate" />HALOGATE</a>
+      <a class="brand" href="/"><img src="/halogate-logo.jpg" alt="" />Halogate</a>
       <nav>
         <a href="/blog">Blog</a>
         <a href="/insights">Insights</a>
-        <a href="/">Console</a>
+        <a href="/console">Console</a>
       </nav>
     </header>
     <main>${body}</main>
     <footer class="muted">Halogate runtime circuit breaker and cryptographic receipts.</footer>
   </body>
 </html>`;
+}
+
+function pointConsoleCtas(html: string): string {
+  return html.replace(
+    /Open the console:(?:<\/strong>)?\s*<a href="(?:https?:\/\/halogate\.io\/?|\/)">/g,
+    (match) => match.replace(/href="[^"]+"/, 'href="/console"'),
+  );
 }
 
 function escapeHtml(value: string): string {
@@ -76,7 +93,7 @@ function indexPage(kind: SeoPost["kind"], heading: string, description: string, 
 function articlePage(kind: SeoPost["kind"], slug: string, basePath: string): string | null {
   const post = SEO_POSTS.find((item) => item.kind === kind && item.slug === slug);
   if (!post) return null;
-  return layout(post.title, post.description, markdownToHtml(post.markdown), `${basePath}/${post.slug}`);
+  return layout(post.title, post.description, pointConsoleCtas(markdownToHtml(post.markdown)), `${basePath}/${post.slug}`);
 }
 
 router.get("/blog", (_req: Request, res: Response) => {
@@ -102,6 +119,7 @@ router.get("/insights/:slug", (req: Request, res: Response) => {
 router.get("/sitemap.xml", (_req: Request, res: Response) => {
   const urls = [
     "https://halogate.io/",
+    "https://halogate.io/console",
     "https://halogate.io/blog",
     "https://halogate.io/insights",
     ...SEO_POSTS.map((post) => `https://halogate.io/${post.kind === "blog" ? "blog" : "insights"}/${post.slug}`),
