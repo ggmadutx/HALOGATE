@@ -31,6 +31,8 @@ export const orgProfiles = pgTable("org_profiles", {
   maxCallsPerMinute: integer("max_calls_per_minute").default(60),
   maxIdenticalCallStreak: integer("max_identical_call_streak").default(3),
   stepUpWebhookUrl: text("step_up_webhook_url"),
+  killSwitchEnabled: boolean("kill_switch_enabled").default(false),
+  observeModeEnabled: boolean("observe_mode_enabled").default(false),
   monthlyGuardedCalls: integer("monthly_guarded_calls").default(0),
   usagePeriodStart: timestamp("usage_period_start", { withTimezone: true }).defaultNow(),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow(),
@@ -69,7 +71,23 @@ export const billingAccounts = pgTable("billing_accounts", {
   updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow(),
 });
 
+export const humanHolds = pgTable("human_holds", {
+  id: varchar("id", { length: 64 }).primaryKey(),
+  orgProfileId: varchar("org_profile_id", { length: 64 }).notNull(),
+  receiptId: varchar("receipt_id", { length: 64 }).notNull(),
+  mandateId: varchar("mandate_id", { length: 64 }).notNull(),
+  toolName: varchar("tool_name", { length: 128 }).notNull(),
+  paramsSha256: varchar("params_sha256", { length: 64 }).notNull(),
+  requestedUsd: numeric("requested_usd", { precision: 18, scale: 4 }).default("0"),
+  decisionReason: varchar("decision_reason", { length: 128 }).notNull(),
+  status: varchar("status", { length: 32 }).notNull().default("pending"),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow(),
+  answeredAt: timestamp("answered_at", { withTimezone: true }),
+  consumedAt: timestamp("consumed_at", { withTimezone: true }),
+});
+
 export type OrgProfile = typeof orgProfiles.$inferSelect;
 export type User = typeof users.$inferSelect;
 export type ApiKey = typeof apiKeys.$inferSelect;
 export type BillingAccount = typeof billingAccounts.$inferSelect;
+export type HumanHold = typeof humanHolds.$inferSelect;

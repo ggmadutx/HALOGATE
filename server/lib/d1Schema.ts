@@ -20,6 +20,8 @@ CREATE TABLE IF NOT EXISTS org_profiles (
   max_calls_per_minute INTEGER DEFAULT 60,
   max_identical_call_streak INTEGER DEFAULT 3,
   step_up_webhook_url TEXT,
+  kill_switch_enabled INTEGER DEFAULT 0,
+  observe_mode_enabled INTEGER DEFAULT 0,
   monthly_guarded_calls INTEGER DEFAULT 0,
   usage_period_start TEXT DEFAULT (datetime('now')),
   created_at TEXT DEFAULT (datetime('now'))
@@ -96,6 +98,21 @@ CREATE TABLE IF NOT EXISTS webhook_deliveries (
   delivered_at TEXT,
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
+CREATE TABLE IF NOT EXISTS human_holds (
+  id TEXT PRIMARY KEY,
+  org_profile_id TEXT NOT NULL,
+  receipt_id TEXT NOT NULL,
+  mandate_id TEXT NOT NULL,
+  tool_name TEXT NOT NULL,
+  params_sha256 TEXT NOT NULL,
+  requested_usd REAL DEFAULT 0,
+  decision_reason TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'pending',
+  created_at TEXT NOT NULL,
+  answered_at TEXT,
+  consumed_at TEXT
+);
 CREATE UNIQUE INDEX IF NOT EXISTS execution_receipts_receipt_hash_idx ON execution_receipts (receipt_hash);
 CREATE INDEX IF NOT EXISTS execution_receipts_org_mandate_idx ON execution_receipts (org_profile_id, mandate_id, executed_at);
+CREATE INDEX IF NOT EXISTS human_holds_org_call_idx ON human_holds (org_profile_id, tool_name, params_sha256, status);
 `;

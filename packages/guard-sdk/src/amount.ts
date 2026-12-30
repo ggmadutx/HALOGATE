@@ -1,8 +1,8 @@
 const MONEY_TOOL =
-  /(refund|payout|transfer|charge|payment|withdraw|disburse|remit|stripe|wallet\.|treasury\.|payment[_-]?intent|invoice|checkout)/i;
+  /(refund|payout|transfer|charge|payment|withdraw|disburse|remit|stripe|wallet\.|treasury\.|payment[_-]?intent|invoice|checkout|send[_-]?money|convert[_-]?currency|transfer[_-]?money)/i;
 
 const STRIPE_AMOUNT_TOOL =
-  /(stripe|refund|charge|payout|payment[_-]?intent|invoice|checkout)/i;
+  /(stripe|refund|charge|payout|payment[_-]?intent|invoice|checkout|send[_-]?money|convert[_-]?currency|transfer[_-]?money)/i;
 
 const STRIPE_OBJECTS = new Set([
   "charge",
@@ -105,9 +105,15 @@ export function extractUsdFromPayload(toolName: string, params: unknown): Extrac
   }
 
   for (const record of records) {
+    const currency = currencyOf(record);
+    const minorValue = asNumber(record.value);
+    if (minorValue !== null && currency) {
+      const usd = centsToUsd(minorValue, currency);
+      if (usd !== null) return { moneyTool, usd, source: "amount_value" };
+      continue;
+    }
     const amount = asNumber(record.amount);
     if (amount === null) continue;
-    const currency = currencyOf(record);
     if (stripe && Number.isInteger(amount)) {
       const usd = centsToUsd(amount, currency);
       if (usd !== null) return { moneyTool, usd, source: "amount_cents" };

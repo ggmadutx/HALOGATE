@@ -16,6 +16,7 @@ import {
   type ReceiptDecision,
 } from "@shared/schema";
 import { enqueueStepUpWebhook } from "../lib/webhookDelivery";
+import { createHoldFromReceipt } from "../lib/humanHolds";
 import { verifyMerkleProof, type MerkleProofStep } from "../lib/rfc3161";
 import { anchoringDisclosure } from "../lib/anchoringStatus";
 import { loadIssuedMandate } from "../lib/mandateIssuer";
@@ -153,19 +154,21 @@ async function notifyStepUp(orgProfileId: string, receipt: { id: string; toolNam
   const plan = resolvePlan(org.rows[0]?.plan);
   const url = org.rows[0]?.step_up_webhook_url as string | undefined;
   if (!plan.stepUpWebhook || !url) return;
-  void enqueueStepUpWebhook({
-    orgProfileId,
-    url,
-    payload: {
-      type: "halogate.step_up_required",
+  try {
+    await enqueueStepUpWebhook({
       orgProfileId,
-      receiptId: receipt.id,
-      toolName: receipt.toolName,
-      decision: receipt.decision,
-    },
-  }).catch((err) => {
+      url,
+      payload: {
+        type: "halogate.step_up_required",
+        orgProfileId,
+        receiptId: receipt.id,
+        toolName: receipt.toolName,
+        decision: receipt.decision,
+      },
+    });
+  } catch (err) {
     logger.warn("[receipts] step-up webhook failed", err instanceof Error ? err.message : err);
-  });
+  }
 }
 
 export async function ingestSignedReceipt(input: {
@@ -234,29 +237,31 @@ export async function ingestSignedReceipt(input: {
         return { kind: "conflict" as const, row: existing };
       }
 
-      if (!quota.ok) {
+      if (!quota.ok && parsed.data.decision === "ALLOW") {
         return { kind: "quota" as const };
       }
 
-      const mandateReceipts = (
-        await pool.query(
-          `SELECT receipt_hash, prev_receipt_hash FROM execution_receipts
-           WHERE org_profile_id = $1 AND mandate_id = $2
-           ORDER BY executed_at DESC, created_at DESC`,
-          [input.orgProfileId, parsed.data.mandate_id],
-        )
-      ).rows.map((row) => ({
-        receiptHash: String(row.receipt_hash ?? ""),
-        prevReceiptHash: String(row.prev_receipt_hash ?? ""),
-      }));
-
-      const knownHashes = new Set(mandateReceipts.map((row) => row.receiptHash));
-      const latestHash = mandateReceipts[0]?.receiptHash;
+      const latest = await pool.query(
+        `SELECT receipt_hash FROM execution_receipts
+         WHERE org_profile_id = $1 AND mandate_id = $2
+         ORDER BY executed_at DESC, created_at DESC
+         LIMIT 1`,
+        [input.orgProfileId, parsed.data.mandate_id],
+      );
+      const latestHash = latest.rows[0]?.receipt_hash ? String(latest.rows[0].receipt_hash) : undefined;
       const prevReceiptHash = parsed.data.prev_receipt_hash || latestHash || GENESIS_RECEIPT_HASH;
-      const chainOk =
+      let chainOk =
         prevReceiptHash === GENESIS_RECEIPT_HASH ||
-        prevReceiptHash === latestHash ||
-        knownHashes.has(prevReceiptHash);
+        prevReceiptHash === latestHash;
+      if (!chainOk) {
+        const known = await pool.query(
+          `SELECT 1 FROM execution_receipts
+           WHERE org_profile_id = $1 AND mandate_id = $2 AND receipt_hash = $3
+           LIMIT 1`,
+          [input.orgProfileId, parsed.data.mandate_id, prevReceiptHash],
+        );
+        chainOk = Boolean(known.rows[0]);
+      }
       if (!chainOk) {
         return { kind: "chain" as const, expected: latestHash || GENESIS_RECEIPT_HASH, received: prevReceiptHash };
       }
@@ -345,6 +350,16 @@ export async function ingestSignedReceipt(input: {
       logger.warn("[receipts] quota increment raced after insert", input.orgProfileId);
     }
     if (result.row.decision === "STEP_UP_REQUIRED") {
+      await createHoldFromReceipt({
+        orgProfileId: input.orgProfileId,
+        receiptId: result.row.id,
+        mandateId: result.row.mandateId,
+        toolName: result.row.toolName,
+        paramsSha256: result.row.paramsSha256,
+        decision: result.row.decision,
+        decisionReason: result.row.decisionReason,
+        sequenceSnapshot: result.row.sequenceSnapshot,
+      });
       await notifyStepUp(input.orgProfileId, result.row);
     }
     return { status: 201, body: { receipt: publicReceipt(result.row) } };

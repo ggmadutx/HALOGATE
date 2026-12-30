@@ -9,7 +9,10 @@ type QueryResult = {
 
 type PgPoolLike = {
   query: (text: string, params?: unknown[]) => Promise<{ rows: Array<Record<string, unknown>>; rowCount: number | null }>;
-  connect: () => Promise<{ query: (text: string, params?: unknown[]) => Promise<unknown>; release: () => void }>;
+  connect: () => Promise<{
+    query: (text: string, params?: unknown[]) => Promise<{ rows: Array<Record<string, unknown>> }>;
+    release: () => void;
+  }>;
   on: (event: "error", listener: (err: Error) => void) => void;
 };
 
@@ -74,11 +77,17 @@ export const pool = {
   async connect() {
     if (isCloudflareRuntime()) {
       return {
-        query: (text: string, params?: unknown[]) => pool.query(text, params),
+        query: async (text: string, params?: unknown[]) => {
+          const result = await pool.query(text, params);
+          return { rows: result.rows };
+        },
         release: () => undefined,
       };
     }
-    return (await getPgPool()).connect();
+    return (await getPgPool()).connect() as Promise<{
+      query: (text: string, params?: unknown[]) => Promise<{ rows: Array<Record<string, unknown>> }>;
+      release: () => void;
+    }>;
   },
 };
 

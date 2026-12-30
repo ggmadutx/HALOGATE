@@ -6,6 +6,7 @@ import {
   HalogateGuard,
   HalogatePolicyError,
   extractUsdFromPayload,
+  isMoneyTool,
   verifyExportPayload,
   verifyReceiptChain,
   type VerifiableExecutionReceipt,
@@ -132,6 +133,30 @@ describe("payload amount extraction", () => {
     expect(extractUsdFromPayload("wallet.transfer", { to: "acct", amount: 25 }).usd).toBe(25);
   });
 
+  it("treats Stripe MCP send_money and convert_currency as money tools", () => {
+    expect(isMoneyTool("send_money")).toBe(true);
+    expect(isMoneyTool("convert_currency")).toBe(true);
+    expect(extractUsdFromPayload("send_money", { amount: 2500, currency: "usd" }).usd).toBe(25);
+    expect(
+      extractUsdFromPayload("convert_currency", {
+        from: { amount: { value: 1999, currency: "usd" } },
+        to: { currency: "eur" },
+      }).usd,
+    ).toBe(19.99);
+    expect(
+      extractUsdFromPayload("convert_currency", {
+        from: { currency: "eur" },
+        to: { amount: { value: 2500, currency: "usd" } },
+      }).usd,
+    ).toBe(25);
+    expect(
+      extractUsdFromPayload("convert_currency", {
+        from: { amount: { value: 2500, currency: "eur" } },
+        to: { currency: "usd" },
+      }).usd,
+    ).toBeNull();
+  });
+
   it("ignores caller requestedUsd for money tools", async () => {
     const guard = await HalogateGuard.quickStart({
       apiKey: "hg_test_key",
@@ -141,6 +166,20 @@ describe("payload amount extraction", () => {
       guard.guardToolCall({
         toolName: "stripe.refund",
         params: { invoiceId: "inv_claim" },
+        requestedUsd: 10,
+      }),
+    ).rejects.toMatchObject({ code: "AMOUNT_UNDETERMINED", decision: "DENY" });
+  });
+
+  it("denies send_money when the payload has no readable USD", async () => {
+    const guard = await HalogateGuard.quickStart({
+      apiKey: "hg_test_key",
+      limits: { perActionMaxUsd: 250, cumulativeWindowMaxUsd: 1000 },
+    });
+    await expect(
+      guard.guardToolCall({
+        toolName: "send_money",
+        params: { recipient_account_id: "acct_1" },
         requestedUsd: 10,
       }),
     ).rejects.toMatchObject({ code: "AMOUNT_UNDETERMINED", decision: "DENY" });
@@ -320,6 +359,126 @@ describe("@halogate/guard offline resilience", () => {
     expect(receipt.decision).toBe("ALLOW");
     expect(emitted).toEqual(["ALLOW"]);
     expect(guard.getPendingReceipts()).toHaveLength(1);
+  });
+
+  it("allows a held call after a person approves it", async () => {
+    let claimed = false;
+    const guard = await HalogateGuard.quickStart({
+      apiKey: "hg_hold_approve",
+      limits: { perActionMaxUsd: 250, cumulativeWindowMaxUsd: 1000 },
+      holdCheck: async () => ({ id: "hold_approve", status: claimed ? "consumed" : "approved" }),
+      holdClaim: async () => {
+        claimed = true;
+        return true;
+      },
+    });
+    for (let i = 1; i <= 4; i += 1) {
+      await guard.guardToolCall({
+        toolName: "refund",
+        params: { invoiceId: `hold_${i}`, amountUsd: 250 },
+      });
+    }
+    const receipt = await guard.guardToolCall({
+      toolName: "refund",
+      params: { invoiceId: "hold_5", amountUsd: 250 },
+    });
+    expect(receipt.decision).toBe("ALLOW");
+    expect(receipt.decision_reason).toBe("HUMAN_HOLD_APPROVED");
+    expect(claimed).toBe(true);
+  });
+
+  it("denies a held call after a person denies it", async () => {
+    const guard = await HalogateGuard.quickStart({
+      apiKey: "hg_hold_deny",
+      limits: { perActionMaxUsd: 250, cumulativeWindowMaxUsd: 1000 },
+      holdCheck: async () => ({ id: "hold_deny", status: "denied" }),
+    });
+    for (let i = 1; i <= 4; i += 1) {
+      await guard.guardToolCall({
+        toolName: "refund",
+        params: { invoiceId: `denyhold_${i}`, amountUsd: 250 },
+      });
+    }
+    await expect(
+      guard.guardToolCall({
+        toolName: "refund",
+        params: { invoiceId: "denyhold_5", amountUsd: 250 },
+      }),
+    ).rejects.toMatchObject({ decision: "DENY", code: "HUMAN_HOLD_DENIED" });
+  });
+
+  it("still enforces the kill switch over an approved human hold", async () => {
+    const guard = await HalogateGuard.quickStart({
+      apiKey: "hg_hold_kill",
+      limits: { perActionMaxUsd: 250, cumulativeWindowMaxUsd: 1000 },
+      quotaCheck: async () => ({ exceeded: false, remaining: 100, killSwitchEnabled: true }),
+      holdCheck: async () => ({ id: "hold_kill", status: "approved" }),
+      holdClaim: async () => true,
+    });
+    await expect(
+      guard.guardToolCall({
+        toolName: "echo",
+        params: { message: "halt" },
+      }),
+    ).rejects.toMatchObject({ decision: "DENY", code: "KILL_SWITCH_ACTIVE" });
+  });
+
+  it("records a deny in observe mode without throwing", async () => {
+    const guard = await HalogateGuard.quickStart({
+      apiKey: "hg_observe",
+      limits: { perActionMaxUsd: 250, cumulativeWindowMaxUsd: 1000 },
+      quotaCheck: async () => ({ exceeded: false, remaining: 100, observeModeEnabled: true }),
+    });
+    const receipt = await guard.guardToolCall({
+      toolName: "stripe.refund",
+      params: { invoiceId: "observe", amountUsd: 400 },
+    });
+    expect(receipt.decision).toBe("DENY");
+    expect(receipt.decision_reason).toBe("PER_ACTION_MAX_USD_EXCEEDED");
+    expect((receipt.sequence_snapshot as { observeMode?: boolean }).observeMode).toBe(true);
+    expect((receipt.sequence_snapshot as { enforced?: boolean }).enforced).toBe(false);
+  });
+
+  it("still enforces the kill switch while observe mode is on", async () => {
+    const guard = await HalogateGuard.quickStart({
+      apiKey: "hg_observe_kill",
+      limits: { perActionMaxUsd: 250, cumulativeWindowMaxUsd: 1000 },
+      quotaCheck: async () => ({ exceeded: false, remaining: 100, observeModeEnabled: true, killSwitchEnabled: true }),
+    });
+    await expect(
+      guard.guardToolCall({
+        toolName: "echo",
+        params: { message: "halt" },
+      }),
+    ).rejects.toMatchObject({ decision: "DENY", code: "KILL_SWITCH_ACTIVE" });
+  });
+
+  it("denies every call when the workspace kill switch is on", async () => {
+    const guard = await HalogateGuard.quickStart({
+      apiKey: "hg_kill",
+      limits: { perActionMaxUsd: 250, cumulativeWindowMaxUsd: 1000 },
+      quotaCheck: async () => ({ exceeded: false, remaining: 100, killSwitchEnabled: true }),
+    });
+    await expect(
+      guard.guardToolCall({
+        toolName: "echo",
+        params: { message: "halt" },
+      }),
+    ).rejects.toMatchObject({ decision: "DENY", code: "KILL_SWITCH_ACTIVE" });
+  });
+
+  it("denies a call when the monthly quota is already exhausted", async () => {
+    const guard = await HalogateGuard.quickStart({
+      apiKey: "hg_quota",
+      limits: { perActionMaxUsd: 250, cumulativeWindowMaxUsd: 1000 },
+      quotaCheck: async () => ({ exceeded: true, remaining: 0 }),
+    });
+    await expect(
+      guard.guardToolCall({
+        toolName: "stripe.refund",
+        params: { invoiceId: "quota", amountUsd: 12 },
+      }),
+    ).rejects.toMatchObject({ decision: "DENY", code: "MONTHLY_QUOTA_EXCEEDED" });
   });
 });
 

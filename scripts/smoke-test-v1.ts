@@ -143,9 +143,18 @@ async function main() {
       params: { name: "echo", arguments: { message: "mcp-ok" } },
     }),
   });
-  const mcpBody = (await mcpCall.json()) as { result?: { _halogate?: { decision?: string } }; error?: { message?: string } };
+  const mcpBody = (await mcpCall.json()) as {
+    result?: { content?: Array<{ text?: string }>; _halogate?: { decision?: string; forwarded?: boolean } };
+    error?: { message?: string };
+  };
   if (mcpBody.result?._halogate?.decision !== "ALLOW") {
     throw new Error(`MCP intercept did not allow echo: ${JSON.stringify(mcpBody)}`);
+  }
+  if (mcpBody.result?._halogate?.forwarded !== false) {
+    throw new Error(`MCP intercept must not claim a forward without an upstream: ${JSON.stringify(mcpBody)}`);
+  }
+  if (!mcpBody.result?.content?.[0]?.text?.includes("not forwarded")) {
+    throw new Error(`MCP intercept returned a fake tool result: ${JSON.stringify(mcpBody)}`);
   }
 
   await guard.flushReceiptAsync();

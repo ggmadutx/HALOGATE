@@ -27,9 +27,9 @@ await guard.guardToolCall({
 });
 ```
 
-`quickStart()` loads the workspace sidecar keypair and the issuer-signed mandate from `GET /api/v1/sidecar/bootstrap` when an ingest URL is present.
+`quickStart()` loads the workspace sidecar keypair and the issuer-signed mandate from `GET /api/v1/sidecar/bootstrap` when an ingest URL is present. Each guarded call then reads `GET /api/v1/sidecar/quota` and denies with `MONTHLY_QUOTA_EXCEEDED` when the plan cap is already used, or `KILL_SWITCH_ACTIVE` when the workspace kill switch is on. Observe mode still writes the would-be decision and receipt, and it does not block the tool. The kill switch still enforces. A `STEP_UP_REQUIRED` call waits as a human hold. After a person approves it in the console, retry the same call and the receipt is `ALLOW` with `HUMAN_HOLD_APPROVED`. A deny answers the hold with `HUMAN_HOLD_DENIED`.
 
-Money-tool USD is read from the payload (`amountUsd`, Stripe integer cents, or `amount`). Nested Stripe writes are included. A money tool with no readable USD is denied as `AMOUNT_UNDETERMINED`.
+Money-tool USD is read from the payload (`amountUsd`, Stripe integer cents, `amount`, or a Stripe `{ value, currency }` minor-unit object). Nested Stripe writes and Treasury tools such as `send_money` and `convert_currency` are included. A money tool with no readable USD is denied as `AMOUNT_UNDETERMINED`.
 
 If the Halogate API is unreachable, the host agent keeps running and receipts fall back to a local queue.
 
