@@ -6,13 +6,23 @@ function escapeHtml(value: string): string {
     .replace(/"/g, "&quot;");
 }
 
+function consoleHref(text: string, href: string): string {
+  const label = text.replace(/<[^>]+>/g, "").trim().toLowerCase();
+  const target = href.replace(/\/+$/, "") || "/";
+  const pointsHome = target === "/" || target === "https://halogate.io" || target === "http://halogate.io";
+  if (pointsHome && (label === "console" || label.startsWith("open the console"))) {
+    return "/console";
+  }
+  return href;
+}
+
 function renderInline(value: string): string {
   let html = escapeHtml(value);
   html = html.replace(/`([^`]+)`/g, "<code>$1</code>");
   const links: string[] = [];
   html = html.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+|\/[^)\s]*)\)/g, (_match, text, href) => {
     const index = links.length;
-    links.push(`<a href="${href}">${text}</a>`);
+    links.push(`<a href="${consoleHref(text, href)}">${text}</a>`);
     return `@@HALOGATELINK${index}@@`;
   });
   html = html.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
