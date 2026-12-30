@@ -5,11 +5,28 @@ import { ensureV1Schema } from "./bootstrap";
 import { registerRfc3161AnchorJobs } from "./cron/rfc3161Anchor";
 import { registerBitcoinAnchoringJobs } from "./cron/bitcoinAnchoringJobs";
 import { registerWebhookRetryJobs } from "./lib/webhookDelivery";
+import { isServerRenderedPath } from "./lib/publicPaths";
+import { securityHeaderRecord } from "./lib/securityHeaders";
 import { logger } from "./logger";
 
 export async function createApp(options: { staticAssets?: boolean; scheduleJobs?: boolean } = {}): Promise<Express> {
   const app = express();
+  app.disable("x-powered-by");
   app.set("trust proxy", 1);
+  app.use((req, res, next) => {
+    const forwarded = String(req.headers["x-forwarded-proto"] || "")
+      .split(",")[0]
+      .trim();
+    const https = req.secure || forwarded === "https";
+    const headers = securityHeaderRecord({
+      https,
+      development: process.env.NODE_ENV !== "production",
+    });
+    for (const [name, value] of Object.entries(headers)) {
+      res.setHeader(name, value);
+    }
+    next();
+  });
   app.use("/api/v1/billing/webhook", express.raw({ type: "application/json" }));
   app.use(express.json({ limit: "2mb" }));
 
@@ -27,17 +44,7 @@ export async function createApp(options: { staticAssets?: boolean; scheduleJobs?
       const publicDir = path.resolve(process.cwd(), "dist/public");
       app.use(express.static(publicDir));
       app.get("*", (req, res, next) => {
-        if (
-          req.path.startsWith("/api/") ||
-          req.path.startsWith("/mcp") ||
-          req.path === "/blog" ||
-          req.path.startsWith("/blog/") ||
-          req.path === "/insights" ||
-          req.path.startsWith("/insights/") ||
-          req.path === "/sitemap.xml" ||
-          req.path === "/robots.txt" ||
-          req.path.startsWith("/sdk/")
-        ) {
+        if (isServerRenderedPath(req.path)) {
           return next();
         }
         res.sendFile(path.join(publicDir, "index.html"));

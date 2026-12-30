@@ -189,9 +189,26 @@ async function main() {
 
   const exportRes = await request(jar, "/api/v1/receipts/export-bundle");
   if (!exportRes.ok) throw new Error(`export failed: ${exportRes.status} ${await exportRes.text()}`);
-  const bundle = await exportRes.json();
+  const bundle = (await exportRes.json()) as {
+    format?: string;
+    controlMappings?: unknown;
+    policyEvidence?: unknown;
+    issuerPublicKeyPem?: string;
+    issuedMandate?: { signatureB64?: string };
+    verification?: { pendingAnchorCount?: number };
+  };
+  if (bundle.format !== "halogate.audit-bundle.v1") {
+    throw new Error(`unexpected bundle format: ${bundle.format}`);
+  }
+  if ("controlMappings" in bundle || "policyEvidence" in bundle) {
+    throw new Error("audit bundle still includes GRC catalogs or policy hashes");
+  }
+  if (!bundle.issuerPublicKeyPem || !bundle.issuedMandate?.signatureB64) {
+    throw new Error("audit bundle is missing the issuer-signed mandate");
+  }
   const verified = verifyExportPayload(bundle, dash.publicKeyPem);
   if (!verified.ok) throw new Error(verified.error || "bundle verification failed");
+  if (!verified.mandateChecked) throw new Error("bundle verification did not check the issued mandate");
 
   const dir = mkdtempSync(join(tmpdir(), "halogate-smoke-"));
   const bundlePath = join(dir, "bundle.json");

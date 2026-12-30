@@ -66,6 +66,7 @@ We will not pursue legal action against researchers who:
 - Console sessions use the HMAC cookie `halogate_session`.
 - API and MCP calls require `x-api-key`.
 - Receipts are Ed25519-signed and hash-chained, with write-time PII masking.
+- HTML, API, and static assets send CSP, HSTS on HTTPS, frame denial, and related browser security headers.
 - `SESSION_SECRET` is required on Cloudflare.
 - RFC 3161 is the active receipt anchor. Bitcoin OP_RETURN remains queued opt-in.
 

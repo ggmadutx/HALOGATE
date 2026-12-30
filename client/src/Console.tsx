@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link } from "wouter";
+import { SiteFooter, SiteHeader } from "./SiteChrome";
 
 type Decision = "ALL" | "ALLOW" | "DENY" | "STEP_UP_REQUIRED" | "LOOP_DETECTED_DENY";
 
@@ -239,21 +239,11 @@ await guard.guardToolCall({ toolName: "stripe.refund", params: { invoiceId: "inv
 
   return (
     <div className="console">
-      <header className="console-nav">
-        <Link className="console-brand" href="/">
-          <img src="/halogate-logo.jpg" alt="" />
-          <span>Halogate</span>
-        </Link>
-        <nav aria-label="Console">
-          <span>Console</span>
-          <a href="/blog">Blog</a>
-          <a href="/insights">Insights</a>
-        </nav>
-        <div className="console-nav-end">
-          <span className="console-plan">{consoleState?.planLabel || "Free"}</span>
-          <button type="button" onClick={() => setSettingsOpen(true)}>Settings</button>
-        </div>
-      </header>
+      <SiteHeader
+        consoleMode
+        planLabel={consoleState?.planLabel}
+        onSettings={() => setSettingsOpen(true)}
+      />
 
       <main className="console-main">
         {status && <div className="console-status">{status}</div>}
@@ -468,6 +458,7 @@ await guard.guardToolCall({ toolName: "stripe.refund", params: { invoiceId: "inv
           </div>
         </div>
       )}
+      <SiteFooter />
     </div>
   );
 }

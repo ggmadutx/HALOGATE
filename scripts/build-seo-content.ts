@@ -2,9 +2,10 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { SEO_SOURCES } from "../server/content/seoCatalog";
 import { firstHeading, firstParagraph } from "../server/lib/markdownHtml";
+import { softenPublicMarkdown } from "../server/lib/softenSeo";
 
 const posts = SEO_SOURCES.map((source) => {
-  const markdown = readFileSync(resolve(process.cwd(), source.sourcePath), "utf8");
+  const markdown = softenPublicMarkdown(readFileSync(resolve(process.cwd(), source.sourcePath), "utf8"));
   return {
     kind: source.kind,
     slug: source.slug,

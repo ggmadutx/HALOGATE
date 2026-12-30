@@ -35,7 +35,7 @@ curl -sS https://halogate.io/mcp \
 ## Offline verification
 
 ```bash
-halogate-verify ./receipts.json ./halogate-public-key.pem
+halogate-verify ./halogate-audit-bundle.json ./halogate-public-key.pem
 ```
 
 ## Architecture
@@ -52,7 +52,7 @@ Agent tool call or MCP tools/call
     -> POST /api/v1/receipts
     -> RFC 3161 TSA + Merkle inclusion proof (Bitcoin OP_RETURN queued opt-in on Scale)
     -> HMAC step-up webhook with retry
-    -> Developer Console + narrowed DORA / MiCA / OCC / SOC 2 audit bundle
+    -> Developer Console + Scale audit bundle (receipts, mandate, RFC 3161 anchors)
 ```
 
 ## Plans
