@@ -60,6 +60,7 @@ export interface QuickStartOptions {
   onReceiptEmitted?: (receipt: VerifiableExecutionReceipt) => void;
   receiptFallback?: ReceiptFallback;
   resumeChain?: boolean;
+  latestReceiptHashByMandate?: Record<string, string>;
 }
 
 export interface GuardToolCallInput {
@@ -168,9 +169,10 @@ export class HalogateGuard {
     mandate.limits = normalizeLimits(mandate.limits);
 
     const resume = options.resumeChain !== false;
+    const latestHeads = options.latestReceiptHashByMandate ?? bootstrap?.latestReceiptHashByMandate;
     const prevReceiptHash =
-      resume && bootstrap?.latestReceiptHashByMandate
-        ? bootstrap.latestReceiptHashByMandate[mandate.mandateId]
+      resume && latestHeads
+        ? latestHeads[mandate.mandateId]
         : undefined;
 
     return new HalogateGuard({
@@ -254,7 +256,7 @@ export class HalogateGuard {
       // Local inspection hooks must never break the host agent.
     }
 
-    void this.flushReceiptAsync(outcome.receipt);
+    await this.flushReceiptAsync(outcome.receipt);
 
     if (outcome.decision.decision !== "ALLOW") {
       throw new HalogatePolicyError(outcome.decision.decision, outcome.decision.code, outcome.receipt);
@@ -332,7 +334,6 @@ export class HalogateGuard {
           "x-sidecar-signature": receipt.sidecar_signature_b64,
         },
         body: JSON.stringify(receipt),
-        keepalive: true,
       });
       return response.ok;
     } catch {

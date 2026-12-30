@@ -51,6 +51,9 @@ export async function validateExternalUrl(urlString: string): Promise<{ valid: b
         ];
 
     if (addresses.length === 0) {
+      if (process.env.HALOGATE_RUNTIME === "cloudflare") {
+        return { valid: true };
+      }
       return { valid: false, reason: "Hostname did not resolve" };
     }
     for (const addr of addresses) {

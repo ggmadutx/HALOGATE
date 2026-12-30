@@ -1,5 +1,20 @@
 const MONEY_TOOL =
-  /(refund|payout|transfer|charge|payment|withdraw|disburse|remit|stripe\.|wallet\.|treasury\.)/i;
+  /(refund|payout|transfer|charge|payment|withdraw|disburse|remit|stripe|wallet\.|treasury\.|payment[_-]?intent|invoice|checkout)/i;
+
+const STRIPE_AMOUNT_TOOL =
+  /(stripe|refund|charge|payout|payment[_-]?intent|invoice|checkout)/i;
+
+const STRIPE_OBJECTS = new Set([
+  "charge",
+  "refund",
+  "payout",
+  "payment_intent",
+  "invoice",
+  "checkout.session",
+  "balance_transaction",
+  "transfer",
+  "application_fee",
+]);
 
 const DOLLAR_KEYS = [
   "amountUsd",
@@ -10,7 +25,9 @@ const DOLLAR_KEYS = [
   "value_usd",
 ];
 
-const CENT_KEYS = ["amountCents", "amount_cents", "cents"];
+const CENT_KEYS = ["amountCents", "amount_cents", "cents", "unit_amount", "unitAmount"];
+
+const ZERO_DECIMAL_SKIP = new Set(["jpy", "krw"]);
 
 export interface ExtractedAmount {
   moneyTool: boolean;
@@ -27,17 +44,36 @@ function asNumber(value: unknown): number | null {
   return null;
 }
 
-function readPath(params: unknown, key: string): unknown {
-  if (!params || typeof params !== "object") return undefined;
-  const record = params as Record<string, unknown>;
-  if (key in record) return record[key];
-  if (record.arguments && typeof record.arguments === "object") {
-    return (record.arguments as Record<string, unknown>)[key];
+function collectRecords(value: unknown, depth = 0, out: Record<string, unknown>[] = []): Record<string, unknown>[] {
+  if (!value || typeof value !== "object" || depth > 5) return out;
+  if (Array.isArray(value)) {
+    for (const item of value) collectRecords(item, depth + 1, out);
+    return out;
   }
-  if (record.input && typeof record.input === "object") {
-    return (record.input as Record<string, unknown>)[key];
-  }
-  return undefined;
+  const record = value as Record<string, unknown>;
+  out.push(record);
+  for (const nested of Object.values(record)) collectRecords(nested, depth + 1, out);
+  return out;
+}
+
+function currencyOf(record: Record<string, unknown>): string | null {
+  const raw = record.currency ?? record.Currency;
+  if (typeof raw === "string" && raw.trim()) return raw.trim().toLowerCase();
+  return null;
+}
+
+function stripeLike(toolName: string, records: Record<string, unknown>[]): boolean {
+  if (STRIPE_AMOUNT_TOOL.test(toolName)) return true;
+  return records.some((record) => {
+    const objectType = typeof record.object === "string" ? record.object.toLowerCase() : "";
+    return STRIPE_OBJECTS.has(objectType) || currencyOf(record) !== null;
+  });
+}
+
+function centsToUsd(cents: number, currency: string | null): number | null {
+  if (currency && ZERO_DECIMAL_SKIP.has(currency)) return null;
+  if (currency && currency !== "usd") return null;
+  return Number((cents / 100).toFixed(4));
 }
 
 export function isMoneyTool(toolName: string): boolean {
@@ -46,24 +82,41 @@ export function isMoneyTool(toolName: string): boolean {
 
 export function extractUsdFromPayload(toolName: string, params: unknown): ExtractedAmount {
   const moneyTool = isMoneyTool(toolName);
-  for (const key of DOLLAR_KEYS) {
-    const value = asNumber(readPath(params, key));
-    if (value !== null) {
-      return { moneyTool, usd: Number(value.toFixed(4)), source: key };
+  const records = collectRecords(params);
+  const stripe = stripeLike(toolName, records);
+
+  for (const record of records) {
+    for (const key of DOLLAR_KEYS) {
+      const value = asNumber(record[key]);
+      if (value !== null) {
+        return { moneyTool, usd: Number(value.toFixed(4)), source: key };
+      }
     }
   }
-  for (const key of CENT_KEYS) {
-    const value = asNumber(readPath(params, key));
-    if (value !== null) {
-      return { moneyTool, usd: Number((value / 100).toFixed(4)), source: key };
+
+  for (const record of records) {
+    const currency = currencyOf(record);
+    for (const key of CENT_KEYS) {
+      const value = asNumber(record[key]);
+      if (value === null) continue;
+      const usd = centsToUsd(value, currency);
+      if (usd !== null) return { moneyTool, usd, source: key };
     }
   }
-  const amount = asNumber(readPath(params, "amount"));
-  if (amount !== null) {
-    const stripeLike = /stripe/i.test(toolName) || /stripe/i.test(JSON.stringify(params ?? {}));
-    const usd = stripeLike && Number.isInteger(amount) ? amount / 100 : amount;
-    return { moneyTool, usd: Number(usd.toFixed(4)), source: stripeLike ? "amount_cents" : "amount" };
+
+  for (const record of records) {
+    const amount = asNumber(record.amount);
+    if (amount === null) continue;
+    const currency = currencyOf(record);
+    if (stripe && Number.isInteger(amount)) {
+      const usd = centsToUsd(amount, currency);
+      if (usd !== null) return { moneyTool, usd, source: "amount_cents" };
+      continue;
+    }
+    if (currency && currency !== "usd") continue;
+    return { moneyTool, usd: Number(amount.toFixed(4)), source: "amount" };
   }
+
   return { moneyTool, usd: null, source: null };
 }
 

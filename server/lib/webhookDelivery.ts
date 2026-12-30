@@ -104,9 +104,9 @@ async function scheduleRetry(id: string, attemptNumber: number, httpStatus: numb
   }
   await pool.query(
     `UPDATE webhook_deliveries
-     SET status = 'retry', attempt_number = $2, http_status = $3, next_retry_at = now() + ($4::int * interval '1 millisecond')
+     SET status = 'retry', attempt_number = $2, http_status = $3, next_retry_at = $4
      WHERE id = $1`,
-    [id, attemptNumber, httpStatus, delay],
+    [id, attemptNumber, httpStatus, new Date(Date.now() + delay).toISOString()],
   );
 }
 

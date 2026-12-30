@@ -714,7 +714,7 @@ Instead, DAOs are classified as:
 
 **Result:** DAOs achieve legal compliance in **8-12 weeks** (vs. 6+ months manual)
 
-[**Book a Demo →**](https://halogate.io/demo)
+[Open the console →](/)
 
 ---
 
@@ -762,9 +762,9 @@ A: Legal entity structure still works. Foundation operates transparently, but to
 3. Publish token white paper (MiCA-compliant)
 4. Transfer DAO treasury to legal entity custody
 
-**Need a custom roadmap?** Halogate's DAO Legal Assessment analyzes your specific DAO structure and provides step-by-step compliance plan.
+**Need verifiable agent actions?** Open the Halogate console to issue a mandate and review cryptographic receipts.
 
-[**Start Free Assessment →**](https://halogate.io/dao-assessment)
+[Open the console →](/)
 
 ---
 
@@ -774,12 +774,12 @@ A: Legal entity structure still works. Foundation operates transparently, but to
 - **Swiss Foundation Setup Guide:** [Swiss Foundation Code](https://www.admin.ch/opc/en/classified-compilation/19070042/index.html)
 - **Liechtenstein Token Act:** [Token and TT Service Provider Act (TVTG)](https://www.gesetze.li)
 - **DAO Legal Resources:** [a16z Crypto: DAO Legal Framework](https://a16zcrypto.com/dao-legal-framework/)
-- **Halogate DAO Hub:** [halogate.io/resources/dao](https://halogate.io/resources/dao)
+- **Halogate insights:** [halogate.io/insights](/insights)
 
 ---
 
 **Published by Halogate**
 _Compliance automation for crypto companies_
-[Website](https://halogate.io) | [Book Demo](https://halogate.io/demo) | [LinkedIn](https://linkedin.com/company/halogate)
+[Website](/) | [Console](/) | [LinkedIn](https://linkedin.com/company/halogate)
 
 **Disclaimer:** This guide is for informational purposes only and does not constitute legal, tax, or financial advice. DAOs should consult with qualified legal counsel in their jurisdiction before implementing any legal structure. Laws are evolving rapidly - this guide reflects status as of January 2026.

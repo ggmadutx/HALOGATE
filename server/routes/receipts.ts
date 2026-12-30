@@ -1,6 +1,5 @@
 import { Router, type NextFunction, type Request, type Response } from "express";
 import { createPublicKey, verify } from "node:crypto";
-import { and, desc, eq } from "drizzle-orm";
 import { z } from "zod";
 import { pool, withTenantRLS } from "../db";
 import { maskPii, maskPiiInObject } from "../lib/piiMasking";
@@ -85,6 +84,40 @@ function exposureFromSnapshot(snapshot: unknown): number {
   return 0;
 }
 
+function parseJsonField(value: unknown): unknown {
+  if (typeof value !== "string") return value;
+  try {
+    return JSON.parse(value);
+  } catch {
+    return value;
+  }
+}
+
+function hydrateReceipt(row: Record<string, unknown>): typeof executionReceipts.$inferSelect {
+  return {
+    id: String(row.id ?? ""),
+    orgProfileId: String(row.org_profile_id ?? row.orgProfileId ?? ""),
+    mandateId: String(row.mandate_id ?? row.mandateId ?? ""),
+    policyId: String(row.policy_id ?? row.policyId ?? ""),
+    policySha256: String(row.policy_sha256 ?? row.policySha256 ?? ""),
+    toolName: String(row.tool_name ?? row.toolName ?? ""),
+    paramsSha256: String(row.params_sha256 ?? row.paramsSha256 ?? ""),
+    decision: String(row.decision ?? "") as ReceiptDecision,
+    decisionReason: String(row.decision_reason ?? row.decisionReason ?? ""),
+    sequenceSnapshot: parseJsonField(row.sequence_snapshot ?? row.sequenceSnapshot) ?? {},
+    prevReceiptHash: String(row.prev_receipt_hash ?? row.prevReceiptHash ?? ""),
+    receiptHash: String(row.receipt_hash ?? row.receiptHash ?? ""),
+    sidecarSignatureB64: String(row.sidecar_signature_b64 ?? row.sidecarSignatureB64 ?? ""),
+    merkleBatchId: (row.merkle_batch_id ?? row.merkleBatchId ?? null) as string | null,
+    merkleProof: parseJsonField(row.merkle_proof ?? row.merkleProof) ?? null,
+    bitcoinAnchorProof: parseJsonField(row.bitcoin_anchor_proof ?? row.bitcoinAnchorProof) ?? null,
+    anchorType: String(row.anchor_type ?? row.anchorType ?? "RFC3161_TSA"),
+    anchorProof: (row.anchor_proof ?? row.anchorProof ?? null) as string | null,
+    executedAt: (row.executed_at ?? row.executedAt) as Date,
+    createdAt: (row.created_at ?? row.createdAt) as Date,
+  };
+}
+
 function publicReceipt(row: typeof executionReceipts.$inferSelect) {
   return {
     ...row,
@@ -96,6 +129,24 @@ function publicReceipt(row: typeof executionReceipts.$inferSelect) {
     anchorLabel: row.merkleBatchId ? "RFC 3161 TSA (active)" : "RFC 3161 TSA pending",
     bitcoinAnchorLabel: row.bitcoinAnchorProof ? "Opt-In Interest / Beta (Queued)" : null,
   };
+}
+
+async function loadReceiptById(orgProfileId: string, id: string) {
+  const result = await pool.query(
+    `SELECT * FROM execution_receipts WHERE id = $1 AND org_profile_id = $2 LIMIT 1`,
+    [id, orgProfileId],
+  );
+  return result.rows[0] ? hydrateReceipt(result.rows[0]) : null;
+}
+
+async function loadOrgReceipts(orgProfileId: string, limit?: number) {
+  const result = await pool.query(
+    limit
+      ? `SELECT * FROM execution_receipts WHERE org_profile_id = $1 ORDER BY executed_at DESC LIMIT $2`
+      : `SELECT * FROM execution_receipts WHERE org_profile_id = $1 ORDER BY executed_at ASC`,
+    limit ? [orgProfileId, limit] : [orgProfileId],
+  );
+  return result.rows.map(hydrateReceipt);
 }
 
 async function notifyStepUp(orgProfileId: string, receipt: { id: string; toolName: string; decision: string }) {
@@ -175,12 +226,8 @@ export async function ingestSignedReceipt(input: {
     sha256Hex(`${input.orgProfileId}:${canonicalJson(unsignedBody)}:${executedAt.toISOString()}`).slice(0, 64);
 
   try {
-    const result = await withTenantRLS(input.orgProfileId, async (tx) => {
-      const [existing] = await tx
-        .select()
-        .from(executionReceipts)
-        .where(eq(executionReceipts.id, id))
-        .limit(1);
+    const result = await withTenantRLS(input.orgProfileId, async () => {
+      const existing = await loadReceiptById(input.orgProfileId, id);
       if (existing) {
         if (existing.receiptHash === (providedReceiptHash || receiptHash).toLowerCase() || existing.receiptHash === receiptHash) {
           return { kind: "idempotent" as const, row: existing };
@@ -192,11 +239,17 @@ export async function ingestSignedReceipt(input: {
         return { kind: "quota" as const };
       }
 
-      const mandateReceipts = await tx
-        .select({ receiptHash: executionReceipts.receiptHash, prevReceiptHash: executionReceipts.prevReceiptHash })
-        .from(executionReceipts)
-        .where(and(eq(executionReceipts.orgProfileId, input.orgProfileId), eq(executionReceipts.mandateId, parsed.data.mandate_id)))
-        .orderBy(desc(executionReceipts.executedAt), desc(executionReceipts.createdAt));
+      const mandateReceipts = (
+        await pool.query(
+          `SELECT receipt_hash, prev_receipt_hash FROM execution_receipts
+           WHERE org_profile_id = $1 AND mandate_id = $2
+           ORDER BY executed_at DESC, created_at DESC`,
+          [input.orgProfileId, parsed.data.mandate_id],
+        )
+      ).rows.map((row) => ({
+        receiptHash: String(row.receipt_hash ?? ""),
+        prevReceiptHash: String(row.prev_receipt_hash ?? ""),
+      }));
 
       const knownHashes = new Set(mandateReceipts.map((row) => row.receiptHash));
       const latestHash = mandateReceipts[0]?.receiptHash;
@@ -228,30 +281,35 @@ export async function ingestSignedReceipt(input: {
             }),
           );
 
-      const [row] = await tx
-        .insert(executionReceipts)
-        .values({
+      const inserted = await pool.query(
+        `INSERT INTO execution_receipts (
+          id, org_profile_id, mandate_id, policy_id, policy_sha256, tool_name, params_sha256,
+          decision, decision_reason, sequence_snapshot, prev_receipt_hash, receipt_hash,
+          sidecar_signature_b64, merkle_batch_id, anchor_type, anchor_proof, executed_at
+        ) VALUES (
+          $1, $2, $3, $4, $5, $6, $7,
+          $8, $9, $10::jsonb, $11, $12,
+          $13, NULL, 'RFC3161_TSA', NULL, $14
+        ) RETURNING *`,
+        [
           id,
-          orgProfileId: input.orgProfileId,
-          mandateId: parsed.data.mandate_id,
-          policyId: parsed.data.policy_id,
-          policySha256: parsed.data.policy_sha256.toLowerCase(),
-          toolName: parsed.data.tool_name,
-          paramsSha256: parsed.data.params_sha256.toLowerCase(),
-          decision: parsed.data.decision as ReceiptDecision,
-          decisionReason: parsed.data.decision_reason.slice(0, 128),
-          sequenceSnapshot: parsed.data.sequence_snapshot ?? {},
+          input.orgProfileId,
+          parsed.data.mandate_id,
+          parsed.data.policy_id,
+          parsed.data.policy_sha256.toLowerCase(),
+          parsed.data.tool_name,
+          parsed.data.params_sha256.toLowerCase(),
+          parsed.data.decision,
+          parsed.data.decision_reason.slice(0, 128),
+          JSON.stringify(parsed.data.sequence_snapshot ?? {}),
           prevReceiptHash,
-          receiptHash: persistedHash,
-          sidecarSignatureB64: signatureB64,
-          merkleBatchId: null,
-          anchorType: "RFC3161_TSA",
-          anchorProof: null,
-          executedAt,
-        })
-        .returning();
+          persistedHash,
+          signatureB64,
+          executedAt.toISOString(),
+        ],
+      );
 
-      return { kind: "inserted" as const, row };
+      return { kind: "inserted" as const, row: hydrateReceipt(inserted.rows[0] ?? {}) };
     });
 
     if (result.kind === "idempotent") {
@@ -292,11 +350,8 @@ export async function ingestSignedReceipt(input: {
     }
     return { status: 201, body: { receipt: publicReceipt(result.row) } };
   } catch (err) {
-    if (pgErrorCode(err) === "23505") {
-      const existing = await withTenantRLS(input.orgProfileId, async (tx) => {
-        const [row] = await tx.select().from(executionReceipts).where(eq(executionReceipts.id, id)).limit(1);
-        return row;
-      });
+    if (pgErrorCode(err) === "23505" || /unique|constraint/i.test(err instanceof Error ? err.message : String(err))) {
+      const existing = await loadReceiptById(input.orgProfileId, id);
       if (existing) {
         return { status: 200, body: { receipt: publicReceipt(existing), idempotent: true } };
       }
@@ -340,18 +395,9 @@ router.get("/", isAuthenticated, async (req: Request, res: Response) => {
   }
 
   try {
-    const payload = await withTenantRLS(orgProfileId, async (tx) => {
-      const receipts = await tx
-        .select()
-        .from(executionReceipts)
-        .where(eq(executionReceipts.orgProfileId, orgProfileId))
-        .orderBy(desc(executionReceipts.executedAt))
-        .limit(100);
-
-      const allReceipts = await tx
-        .select()
-        .from(executionReceipts)
-        .where(eq(executionReceipts.orgProfileId, orgProfileId));
+    const payload = await withTenantRLS(orgProfileId, async () => {
+      const receipts = await loadOrgReceipts(orgProfileId, 100);
+      const allReceipts = await loadOrgReceipts(orgProfileId);
 
       const totalGuardedCalls = allReceipts.length;
       const loopsKilled = allReceipts.filter((r) => r.decision === "LOOP_DETECTED_DENY").length;
@@ -403,12 +449,8 @@ router.get("/export-bundle", isAuthenticated, async (req: Request, res: Response
   }
 
   try {
-    const bundle = await withTenantRLS(orgProfileId, async (tx) => {
-      const receipts = await tx
-        .select()
-        .from(executionReceipts)
-        .where(eq(executionReceipts.orgProfileId, orgProfileId))
-        .orderBy(executionReceipts.executedAt);
+    const bundle = await withTenantRLS(orgProfileId, async () => {
+      const receipts = await loadOrgReceipts(orgProfileId);
 
       return {
         exportedAt: new Date().toISOString(),

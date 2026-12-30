@@ -1,0 +1,32 @@
+---
+description: Keep Halogate and VybeCheck as separate products, repos, Workers, domains, and data.
+alwaysApply: true
+---
+
+# Separate Halogate and VybeCheck
+
+Never comingle VybeCheck work with Halogate work, ever.
+
+Halogate and VybeCheck do different jobs. Keep them on separate code, deploys, domains, databases, secrets, and branding.
+
+## Halogate
+
+- Repo: `HALOGATE`
+- Worker: `halogate`
+- D1: `halogate-v1`
+- Domain: `halogate.io`
+
+## VybeCheck
+
+- Repos: `VYBE`, `VYBE-1`
+- Workers: `vybecheck-web`, `vybecheck-api`, `vybe-*`
+- Domain: `vybecheck.tech`
+
+## Required behavior
+
+- Work in one product per task.
+- Deploy Halogate only to Worker `halogate`, D1 `halogate-v1`, and `halogate.io`.
+- Do not publish Halogate on `*.vybecheck.workers.dev`.
+- Do not rename the account `workers.dev` subdomain during Halogate work.
+- Do not copy routes, secrets, branding, or docs across products.
+- A shared Cloudflare account does not make the products shared.

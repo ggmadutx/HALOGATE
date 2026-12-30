@@ -41,7 +41,7 @@ Agent tool call or MCP tools/call
         4. cumulative spend + velocity
     -> signed hash-chained receipt (write-time PII mask)
     -> POST /api/v1/receipts
-    -> RFC 3161 TSA + Merkle inclusion proof (Bitcoin OP_RETURN on Scale)
+    -> RFC 3161 TSA + Merkle inclusion proof (Bitcoin OP_RETURN queued opt-in on Scale)
     -> HMAC step-up webhook with retry
     -> Developer Console + narrowed DORA / MiCA / OCC / SOC 2 audit bundle
 ```
@@ -50,9 +50,28 @@ Agent tool call or MCP tools/call
 
 - **Free** — 10,000 guarded calls / month
 - **Pro $99** — 250,000 calls / month + Step-Up webhook alerts
-- **Scale $399** — unlimited calls, audit bundle export, optional Bitcoin OP_RETURN anchoring
+- **Scale $399** — unlimited calls, audit bundle export, Bitcoin OP_RETURN Opt-In Interest / Beta (Queued)
 
 When `STRIPE_SECRET_KEY` is unset, checkout runs in simulation mode and upgrades the workspace immediately.
+
+## Cloudflare runtime
+
+Console, API, MCP, cron, and D1 run on Cloudflare Workers. Local Node + Postgres remains available for development.
+
+```bash
+npm install
+npx wrangler d1 migrations apply DB --local
+npm run cf:dev
+```
+
+Set `SESSION_SECRET` in `.dev.vars` for local Wrangler and as a Worker secret for deploy:
+
+```bash
+npx wrangler secret put SESSION_SECRET
+npm run cf:deploy
+```
+
+Do not publish Halogate on the account `workers.dev` subdomain. Serve it from `halogate.io`.
 
 ## Local development
 

@@ -713,7 +713,7 @@ System: "Transfer initiated. Est. confirmation in 10 minutes."
 
 **Result:** Clients achieve Travel Rule compliance in **4-6 weeks** (vs. 3+ months custom build)
 
-[**Book a Demo →**](https://halogate.io/demo)
+[Open the console →](/)
 
 ---
 
@@ -759,9 +759,9 @@ A: This is why multi-protocol support is important. Have backup provider pre-con
 2. UAT with partner VASPs (2 weeks)
 3. Launch Travel Rule in production
 
-**Need a detailed implementation plan?** Halogate's Travel Rule Assessment provides custom technical architecture and vendor recommendations.
+**Need a receipt for each guarded transfer check?** Open the Halogate console and keep the hash-chained ledger.
 
-[**Start Free Assessment →**](https://halogate.io/travel-rule-assessment)
+[Open the console →](/)
 
 ---
 
@@ -770,12 +770,12 @@ A: This is why multi-protocol support is important. Have backup provider pre-con
 - **FATF Guidance:** [FATF Recommendation 16 (Updated June 2023)](https://www.fatf-gafi.org/en/publications/Fatfrecommendations/Guidance-rba-virtual-assets-2021.html)
 - **MiCA Article 77:** [EUR-Lex Regulation 2023/1114](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32023R1114)
 - **Travel Rule Protocol Spec:** [TRP GitHub](https://github.com/coinbase/travel-rule-protocol)
-- **Halogate Travel Rule Hub:** [halogate.io/resources/travel-rule](https://halogate.io/resources/travel-rule)
+- **Halogate insights:** [halogate.io/insights](/insights)
 
 ---
 
 **Published by Halogate**
 _Compliance automation for crypto companies_
-[Website](https://halogate.io) | [Book Demo](https://halogate.io/demo) | [LinkedIn](https://linkedin.com/company/halogate)
+[Website](/) | [Console](/) | [LinkedIn](https://linkedin.com/company/halogate)
 
 **Disclaimer:** This guide is for informational purposes only and does not constitute legal advice. Consult with qualified legal counsel and compliance professionals for your specific situation.

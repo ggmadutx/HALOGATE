@@ -27,6 +27,10 @@ interface ConsoleState {
   mcpUrl?: string;
   mcpUpstreamUrl: string;
   bitcoinAnchoringEnabled: boolean;
+  anchoring?: {
+    active: { label: string; description: string };
+    bitcoin: { label: string; description: string };
+  };
   monthlyGuardedCalls: number;
   monthlyLimit: number | null;
   issuedMandate?: { mandateId: string; expiresAt: string; actorEmail?: string };
@@ -217,6 +221,12 @@ await guard.guardToolCall({ toolName: "stripe.refund", params: { invoiceId: "inv
           <button className="rounded-md border border-white/15 px-3 py-2 text-sm hover:bg-white/5" onClick={() => void issueMandate()} disabled={busy === "mandate"}>
             {busy === "mandate" ? "Issuing…" : "Issue Mandate"}
           </button>
+          <a className="rounded-md border border-white/15 px-3 py-2 text-sm hover:bg-white/5" href="/blog">
+            Blog
+          </a>
+          <a className="rounded-md border border-white/15 px-3 py-2 text-sm hover:bg-white/5" href="/insights">
+            Insights
+          </a>
           <button className="rounded-md bg-white text-black px-3 py-2 text-sm" onClick={() => setSettingsOpen(true)}>
             Settings / Billing
           </button>
@@ -265,14 +275,21 @@ await guard.guardToolCall({ toolName: "stripe.refund", params: { invoiceId: "inv
                     placeholder="https://mcp.example.com (optional; demo tools if empty)"
                   />
                 </label>
-                <label className="sm:col-span-2 flex items-center justify-between rounded-md border border-white/10 px-3 py-3 text-sm">
-                  Bitcoin OP_RETURN anchoring
-                  <input
-                    type="checkbox"
-                    checked={consoleState.bitcoinAnchoringEnabled}
-                    disabled={!consoleState.entitlements.bitcoinAnchoring}
-                    onChange={(e) => setConsoleState({ ...consoleState, bitcoinAnchoringEnabled: e.target.checked })}
-                  />
+                <label className="sm:col-span-2 rounded-md border border-white/10 px-3 py-3 text-sm">
+                  <span className="flex items-center justify-between">
+                    {consoleState.anchoring?.bitcoin.label || "Opt-In Interest / Beta (Queued)"}
+                    <input
+                      type="checkbox"
+                      checked={consoleState.bitcoinAnchoringEnabled}
+                      disabled={!consoleState.entitlements.bitcoinAnchoring}
+                      onChange={(e) => setConsoleState({ ...consoleState, bitcoinAnchoringEnabled: e.target.checked })}
+                    />
+                  </span>
+                  <span className="mt-2 block text-xs text-white/45">
+                    {consoleState.anchoring?.active.label || "RFC 3161 TSA (active)"} is the live timestamp.
+                    Bitcoin queues a Merkle payload and does not broadcast a mainnet TXID.
+                    {!consoleState.entitlements.bitcoinAnchoring ? " Available on Scale." : ""}
+                  </span>
                 </label>
               </div>
             )}
@@ -349,7 +366,7 @@ await guard.guardToolCall({ toolName: "stripe.refund", params: { invoiceId: "inv
                         {hash.slice(0, 12)}…
                         <button className="ml-2 text-white/50" onClick={() => copy(hash, hash)}>copy</button>
                       </td>
-                      <td className="py-3">{(receipt.anchorType || receipt.anchor_type) === "BITCOIN_OP_RETURN" ? "Bitcoin" : "RFC 3161"}</td>
+                      <td className="py-3">{(receipt.anchorType || receipt.anchor_type) === "BITCOIN_OP_RETURN" ? "Opt-In Interest / Beta (Queued)" : "RFC 3161 TSA"}</td>
                     </tr>
                   );
                 })}
@@ -374,14 +391,20 @@ await guard.guardToolCall({ toolName: "stripe.refund", params: { invoiceId: "inv
             <p className="text-sm text-white/60">
               {consoleState.monthlyGuardedCalls} / {consoleState.monthlyLimit ?? "unlimited"} guarded calls this month.
             </p>
-            <label className="flex items-center justify-between rounded-md border border-white/10 px-3 py-3 text-sm">
-              Bitcoin OP_RETURN anchoring
-              <input
-                type="checkbox"
-                checked={consoleState.bitcoinAnchoringEnabled}
-                disabled={!consoleState.entitlements.bitcoinAnchoring}
-                onChange={(e) => setConsoleState({ ...consoleState, bitcoinAnchoringEnabled: e.target.checked })}
-              />
+            <label className="rounded-md border border-white/10 px-3 py-3 text-sm">
+              <span className="flex items-center justify-between">
+                {consoleState.anchoring?.bitcoin.label || "Opt-In Interest / Beta (Queued)"}
+                <input
+                  type="checkbox"
+                  checked={consoleState.bitcoinAnchoringEnabled}
+                  disabled={!consoleState.entitlements.bitcoinAnchoring}
+                  onChange={(e) => setConsoleState({ ...consoleState, bitcoinAnchoringEnabled: e.target.checked })}
+                />
+              </span>
+              <span className="mt-2 block text-xs text-white/45">
+                {consoleState.anchoring?.active.label || "RFC 3161 TSA (active)"} is the live timestamp.
+                Bitcoin queues a Merkle payload and does not broadcast a mainnet TXID.
+              </span>
             </label>
             <div className="grid gap-2">
               <button className="rounded-md border border-white/15 px-3 py-2 text-left" onClick={() => void checkout("pro")}>Upgrade to Pro $99</button>

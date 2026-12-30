@@ -44,7 +44,7 @@ export function readSession(req: Request): string | null {
 export function setSessionCookie(res: Response, orgProfileId: string) {
   res.setHeader(
     "Set-Cookie",
-    `${COOKIE}=${signSession(orgProfileId)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=2592000`,
+    `${COOKIE}=${signSession(orgProfileId)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=2592000${(process.env.APP_URL || "").startsWith("https://") ? "; Secure" : ""}`,
   );
 }
 

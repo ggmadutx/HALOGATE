@@ -4,6 +4,7 @@ import consoleRouter from "./routes/console";
 import billingRouter from "./routes/billing";
 import sidecarRouter from "./routes/sidecar";
 import mcpRouter from "./routes/mcp";
+import seoRouter from "./routes/seo";
 import { mcpRateLimit, sidecarRateLimit } from "./lib/rateLimit";
 
 export async function registerRoutes(app: Express) {
@@ -16,4 +17,5 @@ export async function registerRoutes(app: Express) {
   app.use("/api/v1/sidecar", sidecarRateLimit, sidecarRouter);
   app.use("/mcp", mcpRateLimit, mcpRouter);
   app.use("/api/v1/mcp", mcpRateLimit, mcpRouter);
+  app.use(seoRouter);
 }

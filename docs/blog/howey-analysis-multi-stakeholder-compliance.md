@@ -393,7 +393,7 @@ Halogate provides the compliance technology layer that enables multi-stakeholder
 
 We work alongside your legal counsel, not instead of them. We provide the technology and evidence; they provide the legal judgment.
 
-Ready to build a defensible compliance posture? [Contact us](#).
+Ready to keep a verifiable action trail? [Open the Halogate console](/).
 
 ---
 

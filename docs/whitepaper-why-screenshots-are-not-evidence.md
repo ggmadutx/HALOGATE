@@ -298,7 +298,7 @@ Halogate is the first unified GRC platform that turns compliance evidence into c
 
 **Verify your compliance. Don't just claim it.**
 
-[Request a Demo](https://www.halogate.io/request-demo) | [Try Free Scanner](https://www.halogate.io/scanner)
+[Open the console](/) | [Read more insights](/insights)
 
 ---
 

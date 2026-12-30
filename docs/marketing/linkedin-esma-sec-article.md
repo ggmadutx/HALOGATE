@@ -398,11 +398,11 @@ Or will you implement it now, while you still can?
 
 I've written a comprehensive analysis comparing ESMA and SEC approaches to crypto regulation, breaking down the enforcement risks, classification conflicts, and unified evidence strategies for global platforms.
 
-**Read the full whitepaper**: [Two Watchdogs, One Market: How ESMA and the SEC Are Converging on Crypto Regulation](https://halogate.io/insights/esma-sec-convergence)
+**Read the related whitepaper**: [Layer 5: When the Stack Travels but the Business Model Cannot](https://halogate.io/insights/layer-5-regulatory-fragmentation)
 
-**Assess your classification risk**: [Dual-Jurisdiction Token Classification Tool](https://halogate.io/token-classifier)
+**Open the console**: [Guard a tool call and keep the receipt](https://halogate.io/)
 
-**Evaluate your compliance gap**: [ESMA-SEC Compliance Scorecard](https://halogate.io/dual-jurisdiction-scorecard)
+**Read more**: [Halogate insights](https://halogate.io/insights)
 
 ---
 

@@ -1,8 +1,11 @@
 import { HalogateGuard, HalogatePolicyError, PostgresWindowStateStore } from "../../packages/guard-sdk/src/index";
+import { D1WindowStateStore } from "../../packages/guard-sdk/src/stores/d1-store";
 import { pool } from "../db";
 import { logger } from "../logger";
+import { ingestEndpointUrl, isCloudflareRuntime } from "./cloudflareRuntime";
 import { loadIssuedMandate } from "./mandateIssuer";
 import { readStoredPrivateKey } from "./sidecarAuth";
+import { ingestSignedReceipt } from "../routes/receipts";
 import { safeFetch } from "./ssrfProtection";
 
 const DEMO_TOOLS = [
@@ -103,7 +106,10 @@ export async function handleMcpRpc(input: {
   }
 
   const issued = await loadIssuedMandate(input.orgProfileId);
-  const ingestUrl = `http://127.0.0.1:${process.env.PORT || 5000}/api/v1/receipts`;
+  const ingestUrl = isCloudflareRuntime() ? undefined : ingestEndpointUrl();
+  const latestReceiptHashByMandate = isCloudflareRuntime()
+    ? await loadLatestReceiptHeads(input.orgProfileId)
+    : undefined;
   const guard = await HalogateGuard.quickStart({
     apiKey: input.apiKey,
     ingestEndpointUrl: ingestUrl,
@@ -111,7 +117,9 @@ export async function handleMcpRpc(input: {
     privateKeyPem,
     publicKeyPem: input.publicKeyPem,
     mandate: issued.mandate ?? undefined,
-    stateStore: new PostgresWindowStateStore(),
+    latestReceiptHashByMandate,
+    receiptFallback: isCloudflareRuntime() ? "memory" : undefined,
+    stateStore: isCloudflareRuntime() ? new D1WindowStateStore(pool) : new PostgresWindowStateStore(),
     limits: {
       perActionMaxUsd: Number(row.per_action_max_usd ?? 250),
       cumulativeWindowMaxUsd: Number(row.cumulative_window_max_usd ?? 1000),
@@ -122,6 +130,7 @@ export async function handleMcpRpc(input: {
 
   try {
     const receipt = await guard.guardToolCall({ toolName, params });
+    await persistGuardReceipt(input.orgProfileId, input.publicKeyPem, receipt);
     await guard.flushReceiptAsync(receipt);
     if (upstream) {
       const forwarded = await forwardUpstream(upstream, request);
@@ -141,6 +150,7 @@ export async function handleMcpRpc(input: {
     });
   } catch (err) {
     if (err instanceof HalogatePolicyError) {
+      await persistGuardReceipt(input.orgProfileId, input.publicKeyPem, err.receipt);
       await guard.flushReceiptAsync(err.receipt);
       return rpcError(request.id, -32003, `${err.decision}: ${err.code}`, {
         decision: err.decision,
@@ -151,6 +161,38 @@ export async function handleMcpRpc(input: {
     }
     logger.error("[mcp] tools/call failed", err instanceof Error ? err.message : err);
     return rpcError(request.id, -32000, "MCP intercept failed");
+  }
+}
+
+async function loadLatestReceiptHeads(orgProfileId: string): Promise<Record<string, string>> {
+  const receipts = await pool.query(
+    `SELECT mandate_id, receipt_hash FROM execution_receipts
+     WHERE org_profile_id = $1
+     ORDER BY executed_at DESC, created_at DESC`,
+    [orgProfileId],
+  );
+  const heads: Record<string, string> = {};
+  for (const receipt of receipts.rows) {
+    const mandateId = String(receipt.mandate_id ?? "");
+    if (mandateId && !heads[mandateId]) heads[mandateId] = String(receipt.receipt_hash ?? "");
+  }
+  return heads;
+}
+
+async function persistGuardReceipt(
+  orgProfileId: string,
+  publicKeyPem: string | null | undefined,
+  receipt: { sidecar_signature_b64?: string },
+): Promise<void> {
+  if (!isCloudflareRuntime()) return;
+  const ingested = await ingestSignedReceipt({
+    orgProfileId,
+    publicKeyPem,
+    body: receipt,
+    signatureB64: receipt.sidecar_signature_b64,
+  });
+  if (ingested.status >= 400) {
+    logger.error("[mcp] in-process receipt ingest failed", ingested.body);
   }
 }
 

@@ -11,9 +11,7 @@
 set -euo pipefail
 
 echo "[post-merge] Installing npm dependencies (incl. dev)..."
-# Replit envs run with NODE_ENV=production, which makes npm skip
-# devDependencies (drizzle-kit, tsx, tsc, etc.). Force-include dev so
-# the toolchain stays whole after merges.
+# Force-include devDependencies so the toolchain stays whole after merges.
 NODE_ENV=development npm install --include=dev --ignore-scripts --no-audit --no-fund --prefer-offline
 
 # Drizzle: push the schema so any new/changed columns are reflected in the

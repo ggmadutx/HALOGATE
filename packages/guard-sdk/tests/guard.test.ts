@@ -40,11 +40,42 @@ const { poolQuery, withTenantRLS } = vi.hoisted(() => {
 
   return {
     inserted,
-    poolQuery: vi.fn(async (sql: string) => {
-      if (String(sql).includes("FROM org_profiles")) {
+    poolQuery: vi.fn(async (sql: string, params?: unknown[]) => {
+      const text = String(sql);
+      if (text.includes("FROM org_profiles")) {
         return { rows: [{ plan: "scale", monthly_guarded_calls: 0, usage_period_start: new Date(), sidecar_public_key_pem: process.env.SIDECAR_ED25519_PUBLIC_KEY }] };
       }
-      return { rows: [{ org_profile_id: "org-test", status: "active", expires_at: null, sidecar_public_key_pem: process.env.SIDECAR_ED25519_PUBLIC_KEY }] };
+      if (text.includes("FROM api_keys")) {
+        return { rows: [{ org_profile_id: "org-test", status: "active", expires_at: null, sidecar_public_key_pem: process.env.SIDECAR_ED25519_PUBLIC_KEY }] };
+      }
+      if (text.includes("INSERT INTO execution_receipts")) {
+        return {
+          rows: [{
+            id: params?.[0],
+            org_profile_id: params?.[1],
+            mandate_id: params?.[2],
+            policy_id: params?.[3],
+            policy_sha256: params?.[4],
+            tool_name: params?.[5],
+            params_sha256: params?.[6],
+            decision: params?.[7],
+            decision_reason: params?.[8],
+            sequence_snapshot: params?.[9],
+            prev_receipt_hash: params?.[10],
+            receipt_hash: params?.[11],
+            sidecar_signature_b64: params?.[12],
+            merkle_batch_id: null,
+            merkle_proof: null,
+            bitcoin_anchor_proof: null,
+            anchor_type: "RFC3161_TSA",
+            anchor_proof: null,
+            executed_at: params?.[13],
+            created_at: params?.[13],
+          }],
+          rowCount: 1,
+        };
+      }
+      return { rows: [], rowCount: 1 };
     }),
     withTenantRLS: vi.fn(async (_org: string, cb: (tx: typeof fakeTx) => Promise<unknown>) => cb(fakeTx)),
   };
@@ -71,6 +102,31 @@ async function collectReceipt(
 describe("payload amount extraction", () => {
   it("reads Stripe integer cents from the payload", () => {
     expect(extractUsdFromPayload("stripe.refund", { amount: 2500 }).usd).toBe(25);
+  });
+
+  it("reads nested Stripe MCP refund amounts as cents", () => {
+    expect(
+      extractUsdFromPayload("create_refund", {
+        arguments: { amount: 1999, currency: "usd", charge: "ch_123" },
+      }).usd,
+    ).toBe(19.99);
+    expect(
+      extractUsdFromPayload("refunds.create", {
+        data: { object: { object: "refund", amount: 2500, currency: "usd" } },
+      }).usd,
+    ).toBe(25);
+  });
+
+  it("prefers explicit USD keys over Stripe cents", () => {
+    expect(extractUsdFromPayload("stripe.refund", { amountUsd: 25, amount: 9900 }).usd).toBe(25);
+  });
+
+  it("does not treat non-USD Stripe amounts as dollars", () => {
+    expect(extractUsdFromPayload("create_refund", { amount: 2500, currency: "eur" }).usd).toBeNull();
+  });
+
+  it("keeps non-Stripe integer amounts in dollars", () => {
+    expect(extractUsdFromPayload("wallet.transfer", { to: "acct", amount: 25 }).usd).toBe(25);
   });
 
   it("ignores caller requestedUsd for money tools", async () => {

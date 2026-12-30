@@ -108,7 +108,7 @@ async function buildAll() {
 
   console.log("Build completed successfully!");
 
-  const isDeployment = process.env.REPLIT_DEPLOYMENT === '1' || process.env.NIXPACKS_BUILD === '1' || process.argv.includes('--deploy');
+  const isDeployment = process.env.NIXPACKS_BUILD === '1' || process.argv.includes('--deploy');
   if (isDeployment) {
     console.log("Running post-build cleanup to reduce deployment image size...");
 
@@ -152,7 +152,6 @@ async function buildAll() {
       ".eslintrc.json",
       ".prettierrc.json",
       ".prettierignore",
-      "replit.nix",
     ];
     for (const file of cleanupFiles) {
       await unlink(file).catch(() => {});

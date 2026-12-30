@@ -553,7 +553,7 @@ Financial entities are encouraged to:
 
 **Result:** Clients achieve DORA compliance in **60-90 days** (vs. 6+ months manual)
 
-[**Book a Demo →**](https://halogate.io/demo)
+[Open the console →](/)
 
 ---
 
@@ -600,9 +600,9 @@ A: Under DORA, you can't use them for critical services without audit rights. Ne
 3. Document all ICT policies
 4. Conduct first tabletop exercise
 
-**Need a structured approach?** Halogate's DORA Readiness Assessment provides a custom 90-day implementation roadmap.
+**Need a live control trail?** Open the Halogate console, issue a mandate, and keep hash-chained receipts for each guarded tool call.
 
-[**Start Free Assessment →**](https://halogate.io/dora-assessment)
+[Open the console →](/)
 
 ---
 
@@ -611,12 +611,12 @@ A: Under DORA, you can't use them for critical services without audit rights. Ne
 - **DORA Full Text:** [EUR-Lex Regulation 2022/2554](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32022R2554)
 - **EBA Guidelines:** [EBA/GL/2024/XX on ICT Risk Management](https://www.eba.europa.eu)
 - **ESMA Q&A:** [Common Questions on DORA Implementation](https://www.esma.europa.eu)
-- **Halogate DORA Resource Hub:** [halogate.io/resources/dora](https://halogate.io/resources/dora)
+- **Halogate insights:** [halogate.io/insights](/insights)
 
 ---
 
 **Published by Halogate**
 _Compliance automation for crypto companies_
-[Website](https://halogate.io) | [Book Demo](https://halogate.io/demo) | [LinkedIn](https://linkedin.com/company/halogate)
+[Website](/) | [Console](/) | [LinkedIn](https://linkedin.com/company/halogate)
 
 **Disclaimer:** This guide is for informational purposes only and does not constitute legal or technical advice. Consult with qualified professionals for your specific situation.

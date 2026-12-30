@@ -503,9 +503,9 @@ This whitepaper draws on publicly available court documents, SEC enforcement act
 
 **Next Steps:**
 
-- [Request a Demo](/request-demo) of cryptographic proof in action
-- [Download the CISO Personal Liability Assessment](/compliance-scorecard)
-- [Join our mailing list](/waitlist) for regulatory updates and breach case analysis
+- [Open the console](/) to issue a mandate and review receipts
+- [Read more insights](/insights) on cryptographic proof and executive liability
+- [Read the Halogate blog](/blog) for operational checklists
 
 ---
 

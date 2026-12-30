@@ -7,9 +7,8 @@
  */
 
 import { randomUUID } from "node:crypto";
-import { eq, isNull } from "drizzle-orm";
 import { withPlatformContext } from "../db";
-import { executionReceipts } from "@shared/schema";
+import { pool } from "../db";
 import { logger } from "../logger";
 import { buildTimestampRequest, merkleProof, merkleRoot } from "../lib/rfc3161";
 
@@ -20,21 +19,18 @@ export async function anchorUnanchoredReceipts(): Promise<{
   receiptCount: number;
   merkleRoot: string | null;
 }> {
-  return withPlatformContext(async (tx) => {
-    const pending = await tx
-      .select()
-      .from(executionReceipts)
-      .where(isNull(executionReceipts.merkleBatchId));
+  return withPlatformContext(async () => {
+    const pending = await pool.query(
+      `SELECT id, receipt_hash FROM execution_receipts WHERE merkle_batch_id IS NULL`,
+    );
 
-    if (pending.length === 0) {
+    if (pending.rows.length === 0) {
       logger.info("[rfc3161] No unanchored receipts");
       return { batchId: null, receiptCount: 0, merkleRoot: null };
     }
 
-    const ordered = [...pending].sort((a: { receiptHash: string }, b: { receiptHash: string }) =>
-      a.receiptHash.localeCompare(b.receiptHash),
-    );
-    const leaves = ordered.map((receipt: { receiptHash: string }) => receipt.receiptHash);
+    const ordered = [...pending.rows].sort((a, b) => String(a.receipt_hash).localeCompare(String(b.receipt_hash)));
+    const leaves = ordered.map((receipt) => String(receipt.receipt_hash));
     const root = merkleRoot(leaves);
     const request = buildTimestampRequest(Buffer.from(root, "hex"));
 
@@ -57,23 +53,28 @@ export async function anchorUnanchoredReceipts(): Promise<{
 
     for (let index = 0; index < ordered.length; index += 1) {
       const receipt = ordered[index];
-      await tx
-        .update(executionReceipts)
-        .set({
-          merkleBatchId: batchId,
-          anchorType: "RFC3161_TSA",
-          anchorProof: token,
-          merkleProof: {
+      await pool.query(
+        `UPDATE execution_receipts
+         SET merkle_batch_id = $2,
+             anchor_type = 'RFC3161_TSA',
+             anchor_proof = $3,
+             merkle_proof = $4::jsonb
+         WHERE id = $1`,
+        [
+          receipt.id,
+          batchId,
+          token,
+          JSON.stringify({
             merkleRoot: root,
             leafIndex: index,
             proof: merkleProof(leaves, index),
-          },
-        })
-        .where(eq(executionReceipts.id, receipt.id));
+          }),
+        ],
+      );
     }
 
-    logger.info(`[rfc3161] Anchored ${pending.length} receipts batch=${batchId} root=${root.slice(0, 16)}...`);
-    return { batchId, receiptCount: pending.length, merkleRoot: root };
+    logger.info(`[rfc3161] Anchored ${pending.rows.length} receipts batch=${batchId} root=${root.slice(0, 16)}...`);
+    return { batchId, receiptCount: pending.rows.length, merkleRoot: root };
   });
 }
 

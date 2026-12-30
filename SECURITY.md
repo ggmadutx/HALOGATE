@@ -2,8 +2,8 @@
 
 ## Reporting a Vulnerability
 
-Halogate is a compliance OS for digital-asset service providers and treats
-security reports with high priority. If you believe you have found a
+Halogate is an agent runtime circuit breaker and cryptographic receipt engine
+and treats security reports with high priority. If you believe you have found a
 vulnerability, please report it privately. **Do not open a public GitHub
 issue or pull request describing the vulnerability.**
 
@@ -38,17 +38,16 @@ release notes unless anonymity is requested.
 
 In scope:
 
-- Production deployment at `*.replit.app` and any Halogate-controlled
-  custom domains.
-- The application code in this repository (`server/`, `client/`, `shared/`).
-- Cross-tenant data isolation, authentication, session handling, secret
-  management, and the Griot AI provider routing layer.
+- Production deployment at `halogate.io` and the Halogate Cloudflare Worker.
+- The application code in this repository (`server/`, `client/`, `packages/`,
+  `worker/`).
+- Workspace isolation, API key handling, session handling, receipt signing,
+  and secret management.
 
 Out of scope:
 
-- Findings against third-party services (Replit hosting, Postgres provider,
-  Anthropic / OpenAI APIs, Resend) — please report those directly to the
-  vendor.
+- Findings against third-party services (Cloudflare, Postgres provider,
+  Stripe, RFC 3161 TSA) — please report those directly to the vendor.
 - Self-XSS, social engineering, physical attacks, denial-of-service that
   requires sustained traffic.
 - Reports from automated scanners without a working proof-of-concept.
@@ -64,17 +63,11 @@ We will not pursue legal action against researchers who:
 
 ## Known security controls
 
-For context, Halogate enforces the following controls (see
-`docs/audit-package/findings/` for the audit trail):
-
-- Per-tenant `org_profile_id` scoping on all enterprise data routes; the
-  `loadOwnedRecord` helper returns 404 (not 403) on cross-tenant access to
-  avoid existence leaks via id enumeration.
-- `SESSION_SECRET`, `RIP_SECRET`, and `FILE_ENCRYPTION_KEY` are required at
-  boot, must be ≥32 chars, and are checked against a known-fallback denylist.
-- `DEV_AUTH_BYPASS=true` causes startup failure unless `NODE_ENV=development`.
-- All evidence chain entries are anchored to Bitcoin via the
-  AutoAnchoring service for tamper-evident audit trails.
+- Console sessions use the HMAC cookie `halogate_session`.
+- API and MCP calls require `x-api-key`.
+- Receipts are Ed25519-signed and hash-chained, with write-time PII masking.
+- `SESSION_SECRET` is required on Cloudflare.
+- RFC 3161 is the active receipt anchor. Bitcoin OP_RETURN remains queued opt-in.
 
 ## Hall of fame
 

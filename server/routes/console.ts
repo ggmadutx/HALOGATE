@@ -8,11 +8,28 @@ import { readStoredPrivateKey } from "../lib/sidecarAuth";
 import { HalogateGuard, HalogatePolicyError } from "../../packages/guard-sdk/src/index";
 import { issueAndStoreMandate, loadIssuedMandate } from "../lib/mandateIssuer";
 import { loadPolicyEvidence } from "../lib/policyEvidence";
+import { ingestEndpointUrl, isCloudflareRuntime } from "../lib/cloudflareRuntime";
+import { ingestSignedReceipt } from "./receipts";
 import { validateExternalUrl } from "../lib/ssrfProtection";
 import { anchoringDisclosure } from "../lib/anchoringStatus";
 import { logger } from "../logger";
 
 const router = Router();
+
+async function loadLatestReceiptHeads(orgProfileId: string): Promise<Record<string, string>> {
+  const receipts = await pool.query(
+    `SELECT mandate_id, receipt_hash FROM execution_receipts
+     WHERE org_profile_id = $1
+     ORDER BY executed_at DESC, created_at DESC`,
+    [orgProfileId],
+  );
+  const heads: Record<string, string> = {};
+  for (const receipt of receipts.rows) {
+    const mandateId = String(receipt.mandate_id ?? "");
+    if (mandateId && !heads[mandateId]) heads[mandateId] = String(receipt.receipt_hash ?? "");
+  }
+  return heads;
+}
 
 function requireOrg(req: Request, res: Response): string | null {
   const orgProfileId = readSession(req);
@@ -214,13 +231,18 @@ router.post("/simulate", async (req: Request, res: Response) => {
 
   const issued = await loadIssuedMandate(orgProfileId);
   const collected: Array<Record<string, unknown>> = [];
+  const latestReceiptHashByMandate = isCloudflareRuntime()
+    ? await loadLatestReceiptHeads(orgProfileId)
+    : undefined;
   const guard = await HalogateGuard.quickStart({
     apiKey,
     orgProfileId,
     privateKeyPem,
     publicKeyPem: row.sidecar_public_key_pem,
     mandate: issued.mandate ?? undefined,
-    ingestEndpointUrl: `http://127.0.0.1:${process.env.PORT || 5000}/api/v1/receipts`,
+    ingestEndpointUrl: isCloudflareRuntime() ? undefined : ingestEndpointUrl(),
+    latestReceiptHashByMandate,
+    receiptFallback: "memory",
     limits: {
       perActionMaxUsd: Number(row.per_action_max_usd ?? 250),
       cumulativeWindowMaxUsd: Number(row.cumulative_window_max_usd ?? 1000),
@@ -266,6 +288,19 @@ router.post("/simulate", async (req: Request, res: Response) => {
     await run(loopPayload);
 
     await guard.flushReceiptAsync();
+    if (isCloudflareRuntime()) {
+      for (const receipt of collected) {
+        const persisted = await ingestSignedReceipt({
+          orgProfileId,
+          publicKeyPem: row.sidecar_public_key_pem,
+          body: receipt,
+          signatureB64: typeof receipt.sidecar_signature_b64 === "string" ? receipt.sidecar_signature_b64 : undefined,
+        });
+        if (persisted.status >= 400) {
+          logger.error("[console] in-process receipt ingest failed", persisted.body);
+        }
+      }
+    }
     const ingested = collected.map((receipt) => ({
       status: 201,
       decision: receipt.decision,

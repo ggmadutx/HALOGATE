@@ -3,6 +3,8 @@ import { pool } from "./db";
 import { encryptSecret } from "./lib/session";
 import { issueAndStoreMandate } from "./lib/mandateIssuer";
 import { ensureWebhookSecret } from "./lib/webhookDelivery";
+import { isCloudflareRuntime } from "./lib/cloudflareRuntime";
+import { D1_SCHEMA_SQL } from "./lib/d1Schema";
 import { logger } from "./logger";
 
 const RECEIPTS_RLS_SQL = `
@@ -24,7 +26,12 @@ CREATE POLICY tenant_isolation_policy ON execution_receipts
 `;
 
 export async function ensureV1Schema(): Promise<void> {
-  await pool.query(`
+  if (isCloudflareRuntime()) {
+    for (const statement of D1_SCHEMA_SQL.split(";").map((part) => part.trim()).filter(Boolean)) {
+      await pool.query(statement);
+    }
+  } else {
+    await pool.query(`
     CREATE TABLE IF NOT EXISTS org_profiles (
       id varchar PRIMARY KEY DEFAULT gen_random_uuid(),
       name varchar NOT NULL,
@@ -164,6 +171,7 @@ export async function ensureV1Schema(): Promise<void> {
   await pool.query(`CREATE UNIQUE INDEX IF NOT EXISTS execution_receipts_receipt_hash_idx ON execution_receipts (receipt_hash)`);
   await pool.query(`CREATE INDEX IF NOT EXISTS execution_receipts_org_mandate_idx ON execution_receipts (org_profile_id, mandate_id, executed_at)`);
   await pool.query(RECEIPTS_RLS_SQL);
+  }
 
   const plaintextKeys = await pool.query(
     `SELECT id, sidecar_private_key_pem FROM org_profiles WHERE sidecar_private_key_pem LIKE '-----BEGIN%'`,

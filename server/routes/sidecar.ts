@@ -1,10 +1,8 @@
 import { Router, type Request, type Response } from "express";
-import { and, desc, eq } from "drizzle-orm";
 import { withTenantRLS } from "../db";
 import { authenticateSidecar } from "../lib/sidecarAuth";
 import { resolvePlan } from "../lib/plans";
 import { pool } from "../db";
-import { executionReceipts } from "@shared/schema";
 import { loadIssuedMandate } from "../lib/mandateIssuer";
 
 const router = Router();
@@ -24,19 +22,18 @@ router.get("/bootstrap", async (req: Request, res: Response) => {
   const row = org.rows[0] ?? {};
   const plan = resolvePlan(row.plan);
 
-  const latestByMandate = await withTenantRLS(auth.orgProfileId, async (tx) => {
-    const receipts = await tx
-      .select({
-        mandateId: executionReceipts.mandateId,
-        receiptHash: executionReceipts.receiptHash,
-      })
-      .from(executionReceipts)
-      .where(eq(executionReceipts.orgProfileId, auth.orgProfileId))
-      .orderBy(desc(executionReceipts.executedAt), desc(executionReceipts.createdAt));
+  const latestByMandate = await withTenantRLS(auth.orgProfileId, async () => {
+    const receipts = await pool.query(
+      `SELECT mandate_id, receipt_hash FROM execution_receipts
+       WHERE org_profile_id = $1
+       ORDER BY executed_at DESC, created_at DESC`,
+      [auth.orgProfileId],
+    );
 
     const heads: Record<string, string> = {};
-    for (const receipt of receipts) {
-      if (!heads[receipt.mandateId]) heads[receipt.mandateId] = receipt.receiptHash;
+    for (const receipt of receipts.rows) {
+      const mandateId = String(receipt.mandate_id ?? "");
+      if (mandateId && !heads[mandateId]) heads[mandateId] = String(receipt.receipt_hash ?? "");
     }
     return heads;
   });
@@ -66,14 +63,15 @@ router.get("/chain-head", async (req: Request, res: Response) => {
   const mandateId = typeof req.query.mandateId === "string" ? req.query.mandateId : "";
   if (!mandateId) return res.status(400).json({ error: "mandateId is required" });
 
-  const head = await withTenantRLS(auth.orgProfileId, async (tx) => {
-    const [row] = await tx
-      .select({ receiptHash: executionReceipts.receiptHash })
-      .from(executionReceipts)
-      .where(and(eq(executionReceipts.orgProfileId, auth.orgProfileId), eq(executionReceipts.mandateId, mandateId)))
-      .orderBy(desc(executionReceipts.executedAt), desc(executionReceipts.createdAt))
-      .limit(1);
-    return row?.receiptHash ?? null;
+  const head = await withTenantRLS(auth.orgProfileId, async () => {
+    const result = await pool.query(
+      `SELECT receipt_hash FROM execution_receipts
+       WHERE org_profile_id = $1 AND mandate_id = $2
+       ORDER BY executed_at DESC, created_at DESC
+       LIMIT 1`,
+      [auth.orgProfileId, mandateId],
+    );
+    return result.rows[0]?.receipt_hash ? String(result.rows[0].receipt_hash) : null;
   });
 
   return res.json({ mandateId, receiptHash: head });

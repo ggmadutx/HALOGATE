@@ -5,6 +5,12 @@
   "license": "MIT",
   "scripts": {
     "dev": "NODE_ENV=development node --env-file=.env node_modules/.bin/tsx server/index.ts",
+    "cf:build": "tsx scripts/build-seo-content.ts && vite build",
+    "cf:dev": "tsx scripts/build-seo-content.ts && vite build && wrangler dev --test-scheduled",
+    "cf:types": "wrangler types",
+    "cf:migrate:local": "wrangler d1 migrations apply DB --local",
+    "cf:migrate": "wrangler d1 migrations apply DB --remote",
+    "cf:deploy": "tsx scripts/build-seo-content.ts && vite build && wrangler d1 migrations apply DB --remote && wrangler deploy",
     "dev:light": "NODE_OPTIONS='--import tsx --max-old-space-size=1536' tsx --env-file=.env server/index.ts",
     "build": "tsx script/build.ts",
     "start": "NODE_ENV=production node dist/index.cjs",
@@ -14,18 +20,16 @@
     "smoke:v1": "tsx scripts/smoke-test-v1.ts",
     "mcp:sidecar": "tsx packages/mcp-sidecar/src/index.ts",
     "db:push": "drizzle-kit push",
-    "test": "vitest run",
+    "test": "vitest run -c packages/guard-sdk/vitest.config.ts",
     "test:client": "vitest run -c vitest.client.config.ts",
-    "test:watch": "vitest",
-    "test:coverage": "vitest run --coverage",
+    "test:watch": "vitest -c packages/guard-sdk/vitest.config.ts",
+    "test:coverage": "vitest run -c packages/guard-sdk/vitest.config.ts --coverage",
     "lint": "eslint . --quiet",
     "lint:fix": "eslint . --fix",
     "format": "prettier --write \"**/*.{ts,tsx,js,jsx,json,md,yml,yaml}\"",
     "format:check": "prettier --check \"**/*.{ts,tsx,js,jsx,json,md,yml,yaml}\"",
     "prepare": "husky",
-    "check:integrity": "NODE_OPTIONS='--max-old-space-size=4096' tsc",
-    "check:security": "tsx --env-file=.env server/scripts/ghost-check.ts",
-    "check:compliance": "tsx --env-file=.env scripts/run_compliance_check.ts"
+    "check:integrity": "NODE_OPTIONS='--max-old-space-size=4096' tsc"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.71.2",
@@ -197,9 +201,7 @@
     "zod-validation-error": "^3.5.4"
   },
   "devDependencies": {
-    "@replit/vite-plugin-cartographer": "^0.4.11",
-    "@replit/vite-plugin-dev-banner": "^0.1.2",
-    "@replit/vite-plugin-runtime-error-modal": "^0.0.3",
+    "@cloudflare/workers-types": "^5.20261227.1",
     "@tailwindcss/typography": "^0.5.19",
     "@tailwindcss/vite": "^4.2.4",
     "@testing-library/jest-dom": "^6.9.1",
@@ -229,7 +231,8 @@
     "ts-morph": "^28.0.0",
     "tsx": "^4.21.0",
     "typescript": "^6.0.3",
-    "vite": "^7.3.8"
+    "vite": "^7.3.8",
+    "wrangler": "^4.177.0"
   },
   "overrides": {
     "drizzle-kit": {
@@ -237,8 +240,5 @@
     },
     "uuid": "^14.0.0",
     "protobufjs": "^8.0.1"
-  },
-  "optionalDependencies": {
-    "bufferutil": "^4.0.8"
   }
 }
