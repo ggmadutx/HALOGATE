@@ -35,3 +35,10 @@ logs/
 # Operational Artifacts
 docs/ops/
 scripts/*.tgz
+
+# Local agent / scratch / generated output
+.gemini/
+scratch/
+test-results/
+generated_reports/
+.halogate/
