@@ -1,5 +1,6 @@
-import { createPublicKey, verify } from "node:crypto";
+import { createHash, createPublicKey, verify } from "node:crypto";
 import { canonicalJson, GENESIS_RECEIPT_HASH, sha256Hex, type ReceiptDecision } from "./canonical.js";
+import { verifyMandateSignature, type HumanMandateToken } from "./mandate.js";
 
 export interface VerifiableExecutionReceipt {
   id: string;
@@ -18,11 +19,19 @@ export interface VerifiableExecutionReceipt {
   executed_at: string;
 }
 
+export interface MerkleProofStep {
+  hash: string;
+  position: "left" | "right";
+}
+
 export interface VerifyResult {
   ok: boolean;
   checked: number;
   failedAt?: number;
   error?: string;
+  mandateChecked?: boolean;
+  anchorsChecked?: number;
+  pendingAnchors?: number;
 }
 
 export function receiptHashPayload(
@@ -164,6 +173,126 @@ export function verifyReceiptChain(
   return { ok: true, checked: receipts.length };
 }
 
+function hashPair(left: Buffer, right: Buffer): Buffer {
+  return createHash("sha256").update(Buffer.concat([left, right])).digest();
+}
+
+export function verifyMerkleProof(leaf: string, proof: MerkleProofStep[], root: string): boolean {
+  let current: Buffer = Buffer.from(leaf, "hex");
+  for (const step of proof) {
+    const sibling = Buffer.from(step.hash, "hex");
+    current = step.position === "right" ? hashPair(current, sibling) : hashPair(sibling, current);
+  }
+  return current.toString("hex") === root;
+}
+
+function asRecord(value: unknown): Record<string, unknown> | null {
+  return value && typeof value === "object" ? (value as Record<string, unknown>) : null;
+}
+
+function verifyBundleMandate(bundle: Record<string, unknown>): VerifyResult {
+  const mandate = asRecord(bundle.issuedMandate) as HumanMandateToken | null;
+  if (!mandate) return { ok: true, checked: 0, mandateChecked: false };
+  if (!mandate.signatureB64) {
+    return { ok: false, checked: 0, error: "Issued mandate is missing a signature" };
+  }
+  const issuerKey = String(bundle.issuerPublicKeyPem || mandate.issuerPublicKeyPem || mandate.publicKeyPem || "");
+  if (issuerKey && mandate.issuerPublicKeyPem && mandate.issuerPublicKeyPem !== issuerKey) {
+    return { ok: false, checked: 0, error: "Issued mandate issuer key does not match the bundle issuer key" };
+  }
+  if (!verifyMandateSignature(mandate)) {
+    return { ok: false, checked: 0, error: "Issued mandate signature is invalid" };
+  }
+  return { ok: true, checked: 0, mandateChecked: true };
+}
+
+function verifyBundleAnchors(
+  bundle: Record<string, unknown>,
+  receipts: VerifiableExecutionReceipt[],
+): VerifyResult {
+  if (!Array.isArray(bundle.anchors)) {
+    return { ok: true, checked: 0, anchorsChecked: 0, pendingAnchors: 0 };
+  }
+  const byId = new Map(receipts.map((receipt) => [receipt.id, receipt]));
+  let anchorsChecked = 0;
+  let pendingAnchors = 0;
+
+  for (const item of bundle.anchors) {
+    const anchor = asRecord(item);
+    if (!anchor) {
+      return { ok: false, checked: 0, error: "Anchor entry is not an object" };
+    }
+    const receiptId = String(anchor.receiptId ?? anchor.receipt_id ?? "");
+    const receipt = byId.get(receiptId);
+    if (!receipt) {
+      return { ok: false, checked: 0, error: `Anchor references unknown receipt ${receiptId || "(missing id)"}` };
+    }
+    const status = String(anchor.status ?? "");
+    const proof = asRecord(anchor.merkleProof ?? anchor.merkle_proof);
+    const token = anchor.anchorProof ?? anchor.anchor_proof;
+    const pending = status === "pending" || (!token && !proof);
+    if (pending) {
+      pendingAnchors += 1;
+      continue;
+    }
+    if (!token) {
+      return { ok: false, checked: 0, error: `RFC 3161 token missing for receipt ${receiptId}` };
+    }
+    if (!proof || typeof proof.merkleRoot !== "string" || !Array.isArray(proof.proof)) {
+      return { ok: false, checked: 0, error: `Merkle proof missing for receipt ${receiptId}` };
+    }
+    if (!verifyMerkleProof(receipt.receipt_hash, proof.proof as MerkleProofStep[], proof.merkleRoot)) {
+      return { ok: false, checked: 0, error: `Merkle inclusion failed for receipt ${receiptId}` };
+    }
+    anchorsChecked += 1;
+  }
+
+  return { ok: true, checked: 0, anchorsChecked, pendingAnchors };
+}
+
+function orderReceiptsByChain(receipts: VerifiableExecutionReceipt[]): VerifiableExecutionReceipt[] | VerifyResult {
+  if (receipts.length <= 1) return receipts;
+  const byHash = new Map(receipts.map((receipt) => [receipt.receipt_hash, receipt]));
+  const children = new Map<string, VerifiableExecutionReceipt[]>();
+  const starts: VerifiableExecutionReceipt[] = [];
+
+  for (const receipt of receipts) {
+    if (receipt.prev_receipt_hash === GENESIS_RECEIPT_HASH || !byHash.has(receipt.prev_receipt_hash)) {
+      starts.push(receipt);
+      continue;
+    }
+    const next = children.get(receipt.prev_receipt_hash) ?? [];
+    next.push(receipt);
+    children.set(receipt.prev_receipt_hash, next);
+  }
+
+  for (const [hash, next] of children) {
+    if (next.length > 1) {
+      return { ok: false, checked: 0, error: `Hash chain forks after ${hash.slice(0, 12)}` };
+    }
+  }
+
+  starts.sort((a, b) => Date.parse(a.executed_at) - Date.parse(b.executed_at) || a.id.localeCompare(b.id));
+  const ordered: VerifiableExecutionReceipt[] = [];
+  const seen = new Set<string>();
+  for (const start of starts) {
+    let current: VerifiableExecutionReceipt | undefined = start;
+    while (current) {
+      if (seen.has(current.receipt_hash)) {
+        return { ok: false, checked: ordered.length, error: "Hash chain contains a cycle" };
+      }
+      seen.add(current.receipt_hash);
+      ordered.push(current);
+      current = children.get(current.receipt_hash)?.[0];
+    }
+  }
+
+  if (ordered.length !== receipts.length) {
+    return { ok: false, checked: ordered.length, error: "Hash chain is discontinuous" };
+  }
+  return ordered;
+}
+
 export function verifyExportPayload(payload: unknown, publicKeyPem: string): VerifyResult {
   const receipts = extractReceipts(payload);
   const byMandate = new Map<string, VerifiableExecutionReceipt[]>();
@@ -176,12 +305,30 @@ export function verifyExportPayload(payload: unknown, publicKeyPem: string): Ver
 
   let checked = 0;
   for (const group of byMandate.values()) {
-    group.sort((a, b) => Date.parse(a.executed_at) - Date.parse(b.executed_at) || a.id.localeCompare(b.id));
-    const result = verifyReceiptChain(group, publicKeyPem);
+    const ordered = orderReceiptsByChain(group);
+    if (!Array.isArray(ordered)) {
+      return { ...ordered, checked };
+    }
+    const result = verifyReceiptChain(ordered, publicKeyPem);
     checked += result.checked;
     if (!result.ok) {
       return { ...result, checked };
     }
   }
-  return { ok: true, checked };
+
+  const bundle = asRecord(payload);
+  let mandateChecked = false;
+  let anchorsChecked = 0;
+  let pendingAnchors = 0;
+  if (bundle && !Array.isArray(payload)) {
+    const mandate = verifyBundleMandate(bundle);
+    if (!mandate.ok) return { ...mandate, checked };
+    mandateChecked = Boolean(mandate.mandateChecked);
+    const anchors = verifyBundleAnchors(bundle, receipts);
+    if (!anchors.ok) return { ...anchors, checked };
+    anchorsChecked = anchors.anchorsChecked ?? 0;
+    pendingAnchors = anchors.pendingAnchors ?? 0;
+  }
+
+  return { ok: true, checked, mandateChecked, anchorsChecked, pendingAnchors };
 }

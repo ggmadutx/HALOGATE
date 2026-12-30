@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "wouter";
 import { emptyPlayState, PLAYGROUND_LIMITS, runPlaygroundCall, type PlayState } from "./playground";
+import { SiteFooter, SiteHeader } from "./SiteChrome";
 
 const PRESETS = [
   { label: "Refund $25", toolName: "stripe.refund", params: { invoiceId: "inv_25", amountUsd: 25 } },
@@ -40,27 +41,11 @@ export default function Landing() {
 
   return (
     <div className="landing">
-      <header className="landing-nav">
-        <a className="landing-brand" href="/">
-          <img src="/halogate-logo.jpg" alt="" />
-          <span>Halogate</span>
-        </a>
-        <nav aria-label="Primary">
-          <a href="#demo">Product</a>
-          <a href="#pricing">Pricing</a>
-          <a href="/blog">Blog</a>
-          <a href="/insights">Insights</a>
-        </nav>
-        <div className="landing-nav-actions">
-          <a className="landing-text-link" href="/console">Open console</a>
-          <Link className="landing-ink" href="/console">Start a workspace</Link>
-        </div>
-      </header>
+      <SiteHeader />
 
       <main>
         <section className="landing-hero">
           <div className="landing-hero-copy">
-            <p className="landing-kicker">Circuit breaker for agent spend</p>
             <h1>Agents can move money. You decide if they should.</h1>
             <p className="landing-lede">
               Halogate sits in front of Stripe MCP and other money tools. It reads the payload USD, applies your mandate, and writes a signed receipt.
@@ -68,6 +53,7 @@ export default function Landing() {
             <div className="landing-hero-actions">
               <a className="landing-ink" href="#demo">Try a refund</a>
               <Link className="landing-text-link" href="/console">Open the live console</Link>
+              <a className="landing-text-link" href="/docs">Read the docs</a>
             </div>
           </div>
 
@@ -236,12 +222,7 @@ export default function Landing() {
         </section>
       </main>
 
-      <footer className="landing-footer">
-        <span>Halogate</span>
-        <a href="/blog">Blog</a>
-        <a href="/insights">Insights</a>
-        <a href="/console">Console</a>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }

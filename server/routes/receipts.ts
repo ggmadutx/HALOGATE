@@ -15,11 +15,10 @@ import {
   RECEIPT_DECISIONS,
   type ReceiptDecision,
 } from "@shared/schema";
-import { receiptControlMappings } from "../compliance-controls/receipt-evidence";
-import { loadPolicyEvidence } from "../lib/policyEvidence";
 import { enqueueStepUpWebhook } from "../lib/webhookDelivery";
 import { verifyMerkleProof, type MerkleProofStep } from "../lib/rfc3161";
 import { anchoringDisclosure } from "../lib/anchoringStatus";
+import { loadIssuedMandate } from "../lib/mandateIssuer";
 
 const router = Router();
 
@@ -449,13 +448,44 @@ router.get("/export-bundle", isAuthenticated, async (req: Request, res: Response
   }
 
   try {
+    const issued = await loadIssuedMandate(orgProfileId);
     const bundle = await withTenantRLS(orgProfileId, async () => {
       const receipts = await loadOrgReceipts(orgProfileId);
+      const anchors = receipts.map((receipt) => {
+        const anchored = Boolean(receipt.anchorProof);
+        return {
+          receiptId: receipt.id,
+          merkleBatchId: receipt.merkleBatchId,
+          merkleProof: receipt.merkleProof,
+          bitcoinAnchorProof: receipt.bitcoinAnchorProof,
+          anchor_type: "RFC3161_TSA",
+          anchorType: "RFC3161_TSA",
+          status: anchored ? "active" : "pending",
+          label: anchored ? "RFC 3161 TSA (active)" : "RFC 3161 TSA pending",
+          bitcoin: receipt.bitcoinAnchorProof
+            ? {
+                anchor_type: "BITCOIN_OP_RETURN",
+                status: "on-request",
+                label: "Opt-In Interest / Beta (Queued)",
+                broadcast: false,
+                txid: null,
+              }
+            : null,
+          anchorProof: receipt.anchorProof,
+          inclusionValid: inclusionValid(receipt.receiptHash, receipt.merkleProof),
+        };
+      });
+      const anchoredCount = anchors.filter((anchor) => anchor.status === "active").length;
+      const pendingAnchorCount = anchors.length - anchoredCount;
+      const bitcoinQueuedCount = anchors.filter((anchor) => anchor.bitcoin).length;
 
       return {
+        format: "halogate.audit-bundle.v1",
         exportedAt: new Date().toISOString(),
         orgProfileId,
         publicKeyPem: planRow.rows[0]?.sidecar_public_key_pem || null,
+        issuerPublicKeyPem: issued.issuerPublicKeyPem,
+        issuedMandate: issued.mandate,
         hashChain: receipts.map((receipt) => ({
           id: receipt.id,
           mandateId: receipt.mandateId,
@@ -481,36 +511,22 @@ router.get("/export-bundle", isAuthenticated, async (req: Request, res: Response
           executed_at: receipt.executedAt instanceof Date ? receipt.executedAt.toISOString() : receipt.executedAt,
         })),
         anchoring: anchoringDisclosure(Boolean(planRow.rows[0]?.bitcoin_anchoring_enabled)),
-        anchors: receipts
-          .filter((receipt) => receipt.anchorProof || receipt.bitcoinAnchorProof)
-          .map((receipt) => ({
-            receiptId: receipt.id,
-            merkleBatchId: receipt.merkleBatchId,
-            merkleProof: receipt.merkleProof,
-            bitcoinAnchorProof: receipt.bitcoinAnchorProof,
-            anchor_type: receipt.anchorProof ? "RFC3161_TSA" : "BITCOIN_OP_RETURN",
-            anchorType: receipt.anchorProof ? "RFC3161_TSA" : "BITCOIN_OP_RETURN",
-            status: receipt.anchorProof ? "active" : "on-request",
-            label: receipt.anchorProof ? "RFC 3161 TSA (active)" : "Opt-In Interest / Beta (Queued)",
-            bitcoin: receipt.bitcoinAnchorProof
-              ? {
-                  anchor_type: "BITCOIN_OP_RETURN",
-                  status: "on-request",
-                  label: "Opt-In Interest / Beta (Queued)",
-                  broadcast: false,
-                  txid: null,
-                }
-              : null,
-            anchorProof: receipt.anchorProof,
-            inclusionValid: inclusionValid(receipt.receiptHash, receipt.merkleProof),
-          })),
-        controlMappings: receiptControlMappings(),
-        policyEvidence: loadPolicyEvidence(),
+        anchors,
+        verification: {
+          receiptCount: receipts.length,
+          anchoredCount,
+          pendingAnchorCount,
+          bitcoinQueuedCount,
+          note:
+            pendingAnchorCount > 0
+              ? "RFC 3161 timestamps are applied on the 15-minute Worker cron. Pending receipts are signed and chained, and are not yet anchored."
+              : "Every exported receipt includes an RFC 3161 timestamp and a Merkle inclusion proof.",
+        },
       };
     });
 
     res.setHeader("Content-Type", "application/json");
-    res.setHeader("Content-Disposition", `attachment; filename="halogate-receipts-${orgProfileId}.json"`);
+    res.setHeader("Content-Disposition", `attachment; filename="halogate-audit-bundle.json"`);
     return res.json(bundle);
   } catch (err) {
     logger.error("[receipts] export failed:", err instanceof Error ? err.message : err);

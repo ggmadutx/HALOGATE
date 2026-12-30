@@ -1,9 +1,16 @@
 const EMAIL = /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g;
 const STRIPE_KEY = /\b(?:sk|pk|rk)_(?:live|test)_[A-Za-z0-9]+\b/g;
 const CARD = /\b(?:\d[ -]*?){13,19}\b/g;
+const SSN = /\b\d{3}-\d{2}-\d{4}\b/g;
+const PHONE = /(?:\+1[-.\s]?)?(?:\(?\d{3}\)?[-.\s])\d{3}[-.\s]\d{4}\b/g;
 
 export function maskReceiptText(value: string): string {
-  return value.replace(EMAIL, "[EMAIL]").replace(STRIPE_KEY, "[STRIPE_KEY]").replace(CARD, "[CARD]");
+  return value
+    .replace(EMAIL, "[EMAIL]")
+    .replace(STRIPE_KEY, "[STRIPE_KEY]")
+    .replace(SSN, "[SSN]")
+    .replace(CARD, "[CARD]")
+    .replace(PHONE, "[PHONE]");
 }
 
 export function maskReceiptValue(value: unknown, depth = 0): unknown {

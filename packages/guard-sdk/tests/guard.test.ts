@@ -1,4 +1,4 @@
-import { createHash } from "node:crypto";
+import { createHash, generateKeyPairSync } from "node:crypto";
 import express from "express";
 import request from "supertest";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -6,9 +6,12 @@ import {
   HalogateGuard,
   HalogatePolicyError,
   extractUsdFromPayload,
+  verifyExportPayload,
   verifyReceiptChain,
   type VerifiableExecutionReceipt,
 } from "../src/index.ts";
+import { maskReceiptText } from "../src/pii.ts";
+import { issueMandate } from "../src/mandate.ts";
 
 const { poolQuery, withTenantRLS } = vi.hoisted(() => {
   const inserted: Record<string, unknown>[] = [];
@@ -317,5 +320,79 @@ describe("@halogate/guard offline resilience", () => {
     expect(receipt.decision).toBe("ALLOW");
     expect(emitted).toEqual(["ALLOW"]);
     expect(guard.getPendingReceipts()).toHaveLength(1);
+  });
+});
+
+describe("write-time PII masking", () => {
+  it("masks email, Stripe keys, cards, SSNs, and phone numbers", () => {
+    expect(maskReceiptText("reach me at ops@example.com")).toContain("[EMAIL]");
+    expect(maskReceiptText("key sk_live_abc123XYZ")).toContain("[STRIPE_KEY]");
+    expect(maskReceiptText("card 4111 1111 1111 1111")).toContain("[CARD]");
+    expect(maskReceiptText("ssn 123-45-6789")).toContain("[SSN]");
+    expect(maskReceiptText("call 415-555-0134")).toContain("[PHONE]");
+  });
+});
+
+describe("audit bundle verification", () => {
+  it("checks the issued mandate and reports pending anchors", async () => {
+    const guard = await HalogateGuard.quickStart({
+      apiKey: "hg_bundle",
+      orgProfileId: "org-bundle",
+      limits: { perActionMaxUsd: 250, cumulativeWindowMaxUsd: 1000 },
+    });
+    const receipt = await guard.guardToolCall({
+      toolName: "stripe.refund",
+      params: { invoiceId: "bundle", amountUsd: 20 },
+    });
+    const issuer = generateKeyPairSync("ed25519");
+    const issuerPublicKeyPem = issuer.publicKey.export({ type: "spki", format: "pem" }).toString();
+    const issuedMandate = issueMandate({
+      issuerPrivateKey: issuer.privateKey,
+      issuerPublicKeyPem,
+      orgProfileId: "org-bundle",
+      limits: { perActionMaxUsd: 250, cumulativeWindowMaxUsd: 1000 },
+    });
+    const bundle = {
+      format: "halogate.audit-bundle.v1",
+      publicKeyPem: guard.getSidecarPublicKeyPem(),
+      issuerPublicKeyPem,
+      issuedMandate,
+      receipts: [receipt],
+      anchors: [{ receiptId: receipt.id, status: "pending" }],
+    };
+    const verified = verifyExportPayload(bundle, guard.getSidecarPublicKeyPem());
+    expect(verified.ok).toBe(true);
+    expect(verified.mandateChecked).toBe(true);
+    expect(verified.pendingAnchors).toBe(1);
+
+    const tampered = {
+      ...bundle,
+      issuedMandate: { ...issuedMandate, actorEmail: "attacker@example.com" },
+    };
+    const failed = verifyExportPayload(tampered, guard.getSidecarPublicKeyPem());
+    expect(failed.ok).toBe(false);
+    expect(failed.error).toMatch(/mandate/i);
+  });
+
+  it("verifies a mandate chain even when receipts share a timestamp", async () => {
+    const guard = await HalogateGuard.quickStart({
+      apiKey: "hg_chain",
+      orgProfileId: "org-chain",
+      limits: { perActionMaxUsd: 250, cumulativeWindowMaxUsd: 1000 },
+    });
+    const first = await guard.guardToolCall({
+      toolName: "stripe.refund",
+      params: { invoiceId: "chain_1", amountUsd: 10 },
+    });
+    const second = await guard.guardToolCall({
+      toolName: "stripe.refund",
+      params: { invoiceId: "chain_2", amountUsd: 11 },
+    });
+    const verified = verifyExportPayload(
+      { receipts: [second, first] },
+      guard.getSidecarPublicKeyPem(),
+    );
+    expect(verified.ok).toBe(true);
+    expect(verified.checked).toBe(2);
   });
 });

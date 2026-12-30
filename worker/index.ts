@@ -5,6 +5,8 @@ import { ensureV1Schema } from "../server/bootstrap";
 import { anchorUnanchoredReceipts } from "../server/cron/rfc3161Anchor";
 import { anchorBitcoinReceipts } from "../server/cron/bitcoinAnchoringJobs";
 import { processWebhookRetries } from "../server/lib/webhookDelivery";
+import { isServerRenderedPath } from "../server/lib/publicPaths";
+import { withSecurityHeaders } from "../server/lib/securityHeaders";
 import { logger } from "../server/logger";
 
 let ready: Promise<void> | null = null;
@@ -33,20 +35,10 @@ export default {
   async fetch(request: Request, env: CloudflareBindings, ctx: ExecutionContext): Promise<Response> {
     await boot(env, request.url);
     const url = new URL(request.url);
-    const workerFirst =
-      url.pathname.startsWith("/api/") ||
-      url.pathname === "/mcp" ||
-      url.pathname.startsWith("/mcp/") ||
-      url.pathname === "/blog" ||
-      url.pathname.startsWith("/blog/") ||
-      url.pathname === "/insights" ||
-      url.pathname.startsWith("/insights/") ||
-      url.pathname === "/sitemap.xml" ||
-      url.pathname === "/robots.txt";
-    if (!workerFirst && env.ASSETS) {
-      return env.ASSETS.fetch(request);
+    if (!isServerRenderedPath(url.pathname) && env.ASSETS) {
+      return withSecurityHeaders(await env.ASSETS.fetch(request), request);
     }
-    return handler.fetch(request, env, ctx);
+    return withSecurityHeaders(await handler.fetch(request, env, ctx), request);
   },
 
   async scheduled(_controller: ScheduledController, env: CloudflareBindings): Promise<void> {

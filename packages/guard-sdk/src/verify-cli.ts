@@ -19,7 +19,14 @@ try {
     process.stderr.write(`${result.error ?? "Verification failed"}\n`);
     process.exit(1);
   }
-  process.stdout.write(`OK ${result.checked} receipt(s) verified\n`);
+  const extras = [
+    result.mandateChecked ? "mandate ok" : null,
+    typeof result.anchorsChecked === "number" ? `${result.anchorsChecked} anchor(s) checked` : null,
+    typeof result.pendingAnchors === "number" ? `${result.pendingAnchors} pending` : null,
+  ].filter(Boolean);
+  process.stdout.write(
+    `OK ${result.checked} receipt(s) verified${extras.length ? `; ${extras.join("; ")}` : ""}\n`,
+  );
 } catch (err) {
   const message = err instanceof Error ? err.message : String(err);
   process.stderr.write(`${message}\n`);
