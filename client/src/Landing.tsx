@@ -46,7 +46,6 @@ export default function Landing() {
       <main>
         <section className="landing-hero">
           <div className="landing-hero-copy">
-            <p className="landing-kicker">Circuit breaker for agent spend</p>
             <h1>Agents can move money. You decide if they should.</h1>
             <p className="landing-lede">
               Halogate sits in front of Stripe MCP and other money tools. It reads the payload USD, applies your mandate, and writes a signed receipt.
