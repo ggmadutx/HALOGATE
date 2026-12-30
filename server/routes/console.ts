@@ -40,21 +40,18 @@ function requireOrg(req: Request, res: Response): string | null {
   return orgProfileId;
 }
 
+function workspaceEmail(value: unknown): string {
+  const email = typeof value === "string" ? value.trim() : "";
+  return email.includes("@") ? email : `dev-${randomBytes(12).toString("hex")}@workspace.halogate.local`;
+}
+
 router.post("/bootstrap", async (req: Request, res: Response) => {
   const existing = readSession(req);
   if (existing) {
     return res.json({ orgProfileId: existing });
   }
-  const email = typeof req.body?.email === "string" ? req.body.email : "developer@halogate.local";
-  const name = typeof req.body?.name === "string" ? req.body.name : "Halogate Developer";
-  const existingUser = await pool.query(
-    `SELECT org_profile_id FROM users WHERE email = $1 AND org_profile_id IS NOT NULL ORDER BY created_at ASC LIMIT 1`,
-    [email],
-  );
-  if (existingUser.rows[0]?.org_profile_id) {
-    setSessionCookie(res, existingUser.rows[0].org_profile_id);
-    return res.json({ orgProfileId: existingUser.rows[0].org_profile_id });
-  }
+  const email = workspaceEmail(req.body?.email);
+  const name = typeof req.body?.name === "string" && req.body.name.trim() ? req.body.name.trim() : "Halogate Developer";
   const workspace = await createDeveloperWorkspace(email, name);
   setSessionCookie(res, workspace.orgId);
   return res.status(201).json({ orgProfileId: workspace.orgId });
