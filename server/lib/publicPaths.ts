@@ -16,8 +16,7 @@ export function isServerRenderedPath(pathname: string): boolean {
     pathname === "/terms" ||
     pathname === "/sitemap.xml" ||
     pathname === "/robots.txt" ||
-    pathname === "/.well-known/security.txt" ||
-    pathname.startsWith("/sdk/")
+    pathname === "/.well-known/security.txt"
   );
 }
 
