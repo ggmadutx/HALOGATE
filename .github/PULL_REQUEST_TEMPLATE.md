@@ -1,36 +1,29 @@
-# Pull Request Template: Halogate Compliance Enforcement
+# Pull Request Template: Halogate V1
 
 ## Summary
 
-Provide a brief description of the changes and the problem they solve.
+Describe the change and the product behavior it protects or adds.
 
-## Type of Change
+## Type of change
 
-- [ ] Bug fix (non-breaking change which fixes an issue)
-- [ ] New feature (non-breaking change which adds functionality)
-- [ ] Breaking change (fix or feature that would cause existing functionality to not work as expected)
-- [ ] Security/Hardening update (no feature change, but improves security posture)
+- [ ] Bug fix
+- [ ] New feature
+- [ ] Breaking change
+- [ ] Security or hardening
 
-## Compliance & Security Checklist (SOC 2 CC6.1 / CC7.1)
+## V1 checklist
 
-- [ ] **Multi-tenant Isolation**: Does this change touch data? If so, have you verified `orgProfileId` scoping?
-- [ ] **Audit Logging**: Does this change add or modify sensitive operations? Are they logged in `audit_logs`?
-- [ ] **Read-side Auditing**: If accessing PII/Evidence, is `auditReadSide` middleware applied?
-- [ ] **Data Validation**: Have you used Zod schemas (`validateBody`/`validateQuery`) for all new inputs?
-- [ ] **Sensitive Data Handling**: Are secrets/PII properly masked or encrypted?
+- [ ] Change stays inside Halogate. VybeCheck Workers, domains, and data are untouched.
+- [ ] Guard decisions remain `ALLOW`, `DENY`, `STEP_UP_REQUIRED`, or `LOOP_DETECTED_DENY`.
+- [ ] Money tools still extract payload-true USD or deny as `AMOUNT_UNDETERMINED`.
+- [ ] Receipts stay hash-chained, signed, and PII-masked at write time.
+- [ ] Node + Postgres and Cloudflare + D1 paths stay aligned when persistence changes.
+- [ ] Secrets are not committed.
 
-## Evidence for Audit
+## Verification
 
-Please attach evidence of successful implementation and testing. This is required for our SOC 2 Type 1 evidence package.
-
-- [ ] CI Pipeline passing (Attach screenshot or link)
-- [ ] Unit/Integration tests added/updated
-- [ ] Manual verification logs (e.g., successful audit log entries)
-
-## Auditor Verification
-
-- [ ] Verified that this change does not break "Auditor Verification Mode" (Read-only for auditors).
-
----
-
-_Note: Any PR missing evidence of testing or compliance checks will be automatically rejected._
+- [ ] `npx tsc --noEmit`
+- [ ] `npx vitest run -c packages/guard-sdk/vitest.config.ts`
+- [ ] `npx tsx scripts/smoke-test-v1.ts`
+- [ ] UI changes were exercised in the browser
+- [ ] Cloudflare changes were checked on local Wrangler `/api/health`

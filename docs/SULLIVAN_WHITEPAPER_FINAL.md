@@ -447,8 +447,8 @@ It's about what could happen to _you_.
 
 **Call to Action**:
 
-- [See Cryptographic Proof in Action](/verify-hash)
-- [Take CISO Liability Assessment](/compliance-scorecard)
+- [Open the console](/) to review signed receipts
+- [Read more insights](/insights)
 
 ---
 

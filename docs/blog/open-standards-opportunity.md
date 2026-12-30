@@ -98,7 +98,7 @@ But we can't build this alone.
 
 What standards would make your job easier? What's the first problem we should solve together? Who else should be at the table?
 
-**[Read the full whitepaper →](/insights/whitepapers/open-standards-opportunity)**
+**[Read more Halogate insights →](/insights)**
 
 ---
 

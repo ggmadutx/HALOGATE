@@ -1,0 +1,20 @@
+---
+description: Verify Halogate changes with typecheck, tests, smoke, and live UI behavior.
+alwaysApply: true
+---
+
+# Halogate verification
+
+Do not claim a change is done until the affected path is checked.
+
+```bash
+npx tsc --noEmit
+npx vitest run -c packages/guard-sdk/vitest.config.ts
+npx tsx scripts/smoke-test-v1.ts
+```
+
+- Guard, amount, mandate, or receipt changes need the guard tests.
+- Console, billing, or UI changes need a browser pass of the real flow, not a single screenshot.
+- Cloudflare runtime changes need local Wrangler on `http://127.0.0.1:8787` and `/api/health`.
+- Deploy only when asked, and only after the isolation checks in `separate-halogate-vybecheck`.
+- Report what was verified and what is still blocked, such as remaining `halogate.io` DNS cache.

@@ -35,3 +35,19 @@ logs/
 # Operational Artifacts
 docs/ops/
 scripts/*.tgz
+
+# Local agent / scratch / generated output
+.gemini/
+scratch/
+test-results/
+generated_reports/
+.halogate/
+.wrangler/
+.dev.vars
+.dev.vars.*
+
+# Replit leftovers must not return
+.replit
+replit.md
+replit.nix
+.replit-artifact/

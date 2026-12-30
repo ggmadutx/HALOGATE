@@ -1,14 +1,19 @@
 {
-  "include": ["client/src/**/*", "shared/**/*", "server/**/*"],
+  "include": [
+    "client/src/**/*",
+    "shared/**/*",
+    "server/**/*",
+    "packages/guard-sdk/src/**/*",
+    "packages/mcp-sidecar/src/**/*",
+    "scripts/**/*"
+  ],
   "exclude": ["node_modules", "build", "dist", "**/*.test.ts"],
   "compilerOptions": {
-    "incremental": true,
-    "tsBuildInfoFile": "./node_modules/typescript/tsbuildinfo",
     "noEmit": true,
     "module": "ESNext",
     "strict": true,
     "lib": ["esnext", "dom", "dom.iterable"],
-    "jsx": "preserve",
+    "jsx": "react-jsx",
     "esModuleInterop": true,
     "skipLibCheck": true,
     "allowImportingTsExtensions": true,
@@ -19,7 +24,6 @@
     "paths": {
       "@/*": ["./client/src/*"],
       "@shared/schema": ["./shared/schema.ts"],
-      "@shared/schema/*": ["./shared/schema_modules/*"],
       "@shared/*": ["./shared/*"]
     }
   }

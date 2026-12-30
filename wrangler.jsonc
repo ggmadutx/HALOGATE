@@ -1,0 +1,45 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "halogate",
+  "main": "./worker/index.ts",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [
+    { "pattern": "halogate.io/*", "zone_name": "halogate.io" },
+    { "pattern": "www.halogate.io/*", "zone_name": "halogate.io" }
+  ],
+  "compatibility_date": "2026-12-30",
+  "compatibility_flags": ["nodejs_compat"],
+  "alias": {
+    "iconv-lite": "./worker/shims/iconv-lite.cjs"
+  },
+  "upload_source_maps": true,
+  "observability": {
+    "enabled": true,
+    "traces": {
+      "enabled": true
+    }
+  },
+  "assets": {
+    "directory": "./dist/public",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api", "/api/*", "/mcp", "/mcp/*", "/blog", "/blog/*", "/insights", "/insights/*", "/sitemap.xml", "/robots.txt"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "halogate-v1",
+      "database_id": "430aa8f9-01d8-4b05-aeeb-d8656babe8de",
+      "migrations_dir": "db/d1/migrations"
+    }
+  ],
+  "triggers": {
+    "crons": ["*/15 * * * *"]
+  },
+  "vars": {
+    "NODE_ENV": "production",
+    "RFC3161_TSA_URL": "https://freetsa.org/tsr",
+    "HALOGATE_ALLOW_PRIVATE_EGRESS": "false"
+  }
+}

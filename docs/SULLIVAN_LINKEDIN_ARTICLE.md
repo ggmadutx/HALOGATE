@@ -320,9 +320,9 @@ I've written a comprehensive 30-minute deep-dive analyzing the Sullivan case, br
 
 **Read the full whitepaper**: [The Sullivan Precedent: When 'I Didn't Know' Becomes a Felony](https://halogate.io/insights/sullivan-precedent?utm_source=linkedin&utm_medium=article&utm_campaign=sullivan-launch)
 
-**Try cryptographic proof**: [Interactive Demo - See Hash Verification in Action](https://halogate.io/verify-hash)
+**Try cryptographic proof**: [Open the console and review a receipt](https://halogate.io/)
 
-**Assess your risk**: [Take the CISO Liability Assessment](https://halogate.io/compliance-scorecard)
+**Read more**: [Halogate insights](https://halogate.io/insights)
 
 ---
 

@@ -374,7 +374,7 @@ Once authorized in **one** EU member state, you can:
 
 **Result:** Clients go from application to authorization in **6-8 months** (vs. 12+ months manual)
 
-[**Book a Demo →**](https://halogate.io/demo)
+[Open the console →](/)
 
 ---
 
@@ -427,9 +427,9 @@ A: No. MiCA Article 64 requires compliance officer to be an **employee** with di
 - Pay application fee
 - Appoint local legal counsel to liaise with NCA
 
-**Need help getting started?** Halogate's MiCA Readiness Assessment takes 15 minutes and provides a custom gap analysis report.
+**Need a live receipt trail?** Open the Halogate console and start guarding agent tool calls with payload-true USD limits.
 
-[**Start Free Assessment →**](https://halogate.io/mica-assessment)
+[Open the console →](/)
 
 ---
 
@@ -438,12 +438,12 @@ A: No. MiCA Article 64 requires compliance officer to be an **employee** with di
 - **MiCA Full Text:** [EUR-Lex Regulation 2023/1114](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32023R1114)
 - **ESMA Guidelines:** [ESMA80-187-1640](https://www.esma.europa.eu/document/guidelines-mica)
 - **NCA Application Portals:** See individual NCA websites above
-- **Halogate MiCA Resource Hub:** [halogate.io/resources/mica](https://halogate.io/resources/mica)
+- **Halogate insights:** [halogate.io/insights](/insights)
 
 ---
 
 **Published by Halogate**
 _Compliance automation for crypto companies_
-[Website](https://halogate.io) | [Book Demo](https://halogate.io/demo) | [LinkedIn](https://linkedin.com/company/halogate)
+[Website](/) | [Console](/) | [LinkedIn](https://linkedin.com/company/halogate)
 
 **Disclaimer:** This guide is for informational purposes only and does not constitute legal advice. Consult with qualified legal counsel for your specific situation.

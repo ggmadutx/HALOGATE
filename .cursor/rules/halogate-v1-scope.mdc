@@ -1,0 +1,24 @@
+---
+description: Halogate V1 product scope, stack, and standing constraints.
+alwaysApply: true
+---
+
+# Halogate V1 scope
+
+Halogate is a self-serve agent runtime circuit breaker and cryptographic receipt engine.
+
+Ship work that strengthens:
+- Guarded tool calls and MCP intercept
+- Issuer-signed money mandates and payload-true USD
+- Hash-chained Ed25519 receipts with write-time PII masking
+- Developer console, Stripe plans, step-up webhooks, RFC 3161 anchors
+
+Keep published blogs, articles, and whitepapers for SEO.
+
+Do not restore GRC portals, 112 frameworks, RAG, ZK, DSAR, partner channel, or legal e-sign.
+
+Use TypeScript and `node:crypto`. Stay on the current stack majors unless a stronger reason exists.
+
+Bitcoin OP_RETURN is **Opt-In Interest / Beta (Queued)**. RFC 3161 is the active anchor.
+
+Do not commit `.env`, `.dev.vars`, or other secrets.

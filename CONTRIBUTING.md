@@ -34,8 +34,8 @@ By participating in this project, you agree to maintain a respectful, inclusive,
 1. **Clone the repository:**
 
    ```bash
-   git clone https://github.com/your-org/halogate.git
-   cd halogate
+   git clone https://github.com/ggmadutx/HALOGATE.git
+   cd HALOGATE
    ```
 
 2. **Install dependencies:**
@@ -62,7 +62,7 @@ By participating in this project, you agree to maintain a respectful, inclusive,
    npm run dev
    ```
 
-The application will be available at `http://localhost:5000`.
+The Node app is available at `http://localhost:5000`. Local Wrangler is available at `http://localhost:8787`.
 
 ### Using Docker (Alternative)
 
@@ -94,10 +94,11 @@ git checkout -b feature/your-feature-name
 
 1. Make your changes in your feature branch
 2. Write or update tests for your changes
-3. Ensure all tests pass: `npm test`
-4. Ensure code passes type checking: `npm run check`
-5. Format code: `npm run format`
-6. Lint code: `npm run lint:fix`
+3. Ensure guard tests pass: `npm test`
+4. Ensure code passes type checking: `npx tsc --noEmit`
+5. Run the V1 smoke test: `npx tsx scripts/smoke-test-v1.ts`
+6. Format code: `npm run format`
+7. Lint code: `npm run lint:fix`
 
 ### Pre-commit Hooks
 
@@ -133,22 +134,12 @@ If the pre-commit hook fails, fix the issues before committing.
 ### File Organization
 
 ```
-server/
-├── routes/          # API route handlers (split by domain)
-├── services/        # Business logic services
-├── lib/             # Utility functions
-├── middleware/      # Express middleware
-└── storage.ts       # Database access layer
-
-client/
-├── src/
-│   ├── components/  # Reusable UI components
-│   ├── pages/       # Page components
-│   ├── hooks/       # Custom React hooks
-│   └── lib/         # Utility functions
-
-shared/
-└── schema.ts        # Database schema and types
+packages/guard-sdk/  # Circuit breaker SDK and receipt verification
+packages/mcp-sidecar/# MCP intercept proxy
+server/routes/       # Console, receipts, sidecar, MCP, billing
+worker/              # Cloudflare Worker entry
+db/d1/               # D1 schema and migrations
+client/src/App.tsx   # Developer console
 ```
 
 ### Naming Conventions
@@ -168,17 +159,10 @@ shared/
 
 ```typescript
 /**
- * Validates a DSAR request and checks if it meets regulatory requirements.
- *
- * @param request - The DSAR request to validate
- * @returns True if valid, false otherwise
- * @throws {ValidationError} If the request format is invalid
+ * Resolves payload-true USD for a guarded money tool call.
  */
-function validateDsarRequest(request: DsarRequest): boolean {
-  // Check if request is within 30-day SLA requirement
-  // Required by GDPR Article 12(3)
-  const dueDate = addDays(request.createdAt, 30);
-  return isBefore(new Date(), dueDate);
+function resolveGuardedUsd(toolName: string, params: unknown): number | null {
+  return extractUsdFromPayload(toolName, params);
 }
 ```
 
@@ -208,37 +192,11 @@ npm run test:coverage
 
 ```typescript
 import { describe, it, expect } from "vitest";
-import { validateDsarRequest } from "./dsar-validator";
+import { extractUsdFromPayload } from "../src/amount";
 
-describe("DSAR Validator", () => {
-  it("should validate a valid DSAR request", () => {
-    // Arrange
-    const request = {
-      requesterId: "user@example.com",
-      type: "access",
-      createdAt: new Date(),
-    };
-
-    // Act
-    const result = validateDsarRequest(request);
-
-    // Assert
-    expect(result).toBe(true);
-  });
-
-  it("should reject DSAR request past 30-day SLA", () => {
-    // Arrange
-    const request = {
-      requesterId: "user@example.com",
-      type: "access",
-      createdAt: new Date("2024-01-01"),
-    };
-
-    // Act
-    const result = validateDsarRequest(request);
-
-    // Assert
-    expect(result).toBe(false);
+describe("amount extraction", () => {
+  it("reads amountUsd from a money-tool payload", () => {
+    expect(extractUsdFromPayload("stripe.refund", { amountUsd: 25 })).toBe(25);
   });
 });
 ```
@@ -342,7 +300,7 @@ We follow the [Conventional Commits](https://www.conventionalcommits.org/) speci
 
 ```bash
 # Feature
-git commit -m "feat(dsar): add auto-response for simple requests"
+git commit -m "feat(guard): deny money tools with undetermined USD"
 
 # Bug fix
 git commit -m "fix(auth): resolve session timeout issue"
@@ -356,22 +314,11 @@ git commit -m "feat(api)!: migrate to v2 endpoints
 BREAKING CHANGE: API v1 endpoints have been removed. Migrate to v2."
 ```
 
-### Auto-generated Footer
-
-All commits made through the application include:
-
-```
-🤖 Generated with [Claude Code](https://claude.com/claude-code)
-
-Co-Authored-By: Claude Sonnet 4.5 <noreply@anthropic.com>
-```
-
 ---
 
 ## Questions?
 
-- 📧 Email: support@halogate.io
-- 💬 Discord: https://discord.gg/halogate
-- 📖 Docs: https://docs.halogate.io
+- Email: support@halogate.io
+- Product: https://halogate.io
 
 Thank you for contributing to Halogate! 🚀

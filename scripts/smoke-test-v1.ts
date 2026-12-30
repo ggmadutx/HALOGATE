@@ -1,0 +1,198 @@
+/**
+ * End-to-end Halogate V1 smoke test against a running server.
+ *
+ * Usage:
+ *   HALOGATE_URL=http://localhost:5001 npx tsx scripts/smoke-test-v1.ts
+ */
+
+import { mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { HalogateGuard, HalogatePolicyError, verifyExportPayload } from "../packages/guard-sdk/src/index.ts";
+
+const BASE = process.env.HALOGATE_URL || "http://localhost:5001";
+
+class CookieJar {
+  cookie = "";
+  capture(response: Response) {
+    const raw = response.headers.getSetCookie?.() ?? [];
+    const fallback = response.headers.get("set-cookie");
+    const values = raw.length > 0 ? raw : fallback ? [fallback] : [];
+    for (const value of values) {
+      const pair = value.split(";")[0];
+      if (pair.startsWith("halogate_session=")) this.cookie = pair;
+    }
+  }
+}
+
+async function request(jar: CookieJar, path: string, init: RequestInit = {}) {
+  const headers = new Headers(init.headers);
+  if (jar.cookie) headers.set("cookie", jar.cookie);
+  const response = await fetch(`${BASE}${path}`, { ...init, headers });
+  jar.capture(response);
+  return response;
+}
+
+async function collect(
+  guard: HalogateGuard,
+  input: { toolName: string; params: unknown; requestedUsd?: number },
+) {
+  try {
+    const receipt = await guard.guardToolCall(input);
+    await guard.flushReceiptAsync(receipt);
+    return receipt;
+  } catch (err) {
+    if (err instanceof HalogatePolicyError) {
+      await guard.flushReceiptAsync(err.receipt);
+      return err.receipt;
+    }
+    throw err;
+  }
+}
+
+async function main() {
+  const health = await fetch(`${BASE}/api/health`);
+  if (!health.ok) throw new Error(`Server is not healthy at ${BASE}`);
+
+  const jar = new CookieJar();
+  const email = `smoke-${Date.now()}@halogate.local`;
+  const bootstrap = await request(jar, "/api/v1/console/bootstrap", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ email, name: "Smoke Test" }),
+  });
+  if (!bootstrap.ok) throw new Error(`bootstrap failed: ${bootstrap.status} ${await bootstrap.text()}`);
+
+  const dashRes = await request(jar, "/api/v1/console");
+  const dash = (await dashRes.json()) as { apiKey: string; publicKeyPem: string; orgProfileId: string };
+  if (!dash.apiKey || !dash.publicKeyPem) throw new Error("console did not provision sidecar credentials");
+
+  const sidecar = await fetch(`${BASE}/api/v1/sidecar/bootstrap`, {
+    headers: { "x-api-key": dash.apiKey },
+  });
+  if (!sidecar.ok) throw new Error(`sidecar bootstrap failed: ${sidecar.status}`);
+  const sidecarBody = (await sidecar.json()) as { issuedMandate?: { signatureB64?: string }; issuerPublicKeyPem?: string };
+  if (!sidecarBody.issuedMandate?.signatureB64 || !sidecarBody.issuerPublicKeyPem) {
+    throw new Error("sidecar bootstrap did not return an issued mandate");
+  }
+
+  const decisions: string[] = [];
+  const guard = await HalogateGuard.quickStart({
+    apiKey: dash.apiKey,
+    ingestEndpointUrl: `${BASE}/api/v1/receipts`,
+    orgProfileId: dash.orgProfileId,
+    limits: { perActionMaxUsd: 250, cumulativeWindowMaxUsd: 1000, maxIdenticalCallStreak: 3 },
+    onReceiptEmitted: (receipt) => decisions.push(receipt.decision),
+  });
+
+  const allow = await collect(guard, { toolName: "stripe.refund", params: { invoiceId: "allow", amountUsd: 25 } });
+  const deny = await collect(guard, { toolName: "stripe.refund", params: { invoiceId: "deny", amountUsd: 400 } });
+  const missing = await collect(guard, { toolName: "stripe.refund", params: { invoiceId: "missing" }, requestedUsd: 10 });
+  for (let i = 1; i <= 3; i += 1) {
+    await collect(guard, { toolName: "stripe.refund", params: { invoiceId: `slice_${i}`, amountUsd: 250 } });
+  }
+  const stepUp = await collect(guard, { toolName: "stripe.refund", params: { invoiceId: "slice_4", amountUsd: 250 } });
+  const loopPayload = { toolName: "wallet.transfer", params: { to: "same", amountUsd: 5 } };
+  await collect(guard, loopPayload);
+  await collect(guard, loopPayload);
+  const loop = await collect(guard, loopPayload);
+
+  const mcpInit = await fetch(`${BASE}/mcp`, {
+    method: "POST",
+    headers: { "content-type": "application/json", "x-api-key": dash.apiKey },
+    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "initialize", params: {} }),
+  });
+  if (!mcpInit.ok) throw new Error(`MCP initialize failed: ${mcpInit.status}`);
+  const mcpCall = await fetch(`${BASE}/mcp`, {
+    method: "POST",
+    headers: { "content-type": "application/json", "x-api-key": dash.apiKey },
+    body: JSON.stringify({
+      jsonrpc: "2.0",
+      id: 2,
+      method: "tools/call",
+      params: { name: "echo", arguments: { message: "mcp-ok" } },
+    }),
+  });
+  const mcpBody = (await mcpCall.json()) as { result?: { _halogate?: { decision?: string } }; error?: { message?: string } };
+  if (mcpBody.result?._halogate?.decision !== "ALLOW") {
+    throw new Error(`MCP intercept did not allow echo: ${JSON.stringify(mcpBody)}`);
+  }
+
+  await guard.flushReceiptAsync();
+  await new Promise((resolve) => setTimeout(resolve, 250));
+
+  if (allow.decision !== "ALLOW") throw new Error(`expected ALLOW, got ${allow.decision}`);
+  if (deny.decision !== "DENY") throw new Error(`expected DENY, got ${deny.decision}`);
+  if (missing.decision !== "DENY" || missing.decision_reason !== "AMOUNT_UNDETERMINED") {
+    throw new Error(`expected AMOUNT_UNDETERMINED, got ${missing.decision} ${missing.decision_reason}`);
+  }
+  if (stepUp.decision !== "STEP_UP_REQUIRED") throw new Error(`expected STEP_UP_REQUIRED, got ${stepUp.decision}`);
+  if (loop.decision !== "LOOP_DETECTED_DENY") throw new Error(`expected LOOP_DETECTED_DENY, got ${loop.decision}`);
+
+  const retry = await fetch(`${BASE}/api/v1/receipts`, {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      "x-api-key": dash.apiKey,
+      "x-sidecar-signature": allow.sidecar_signature_b64,
+    },
+    body: JSON.stringify(allow),
+  });
+  if (retry.status !== 200 && retry.status !== 201) {
+    throw new Error(`idempotent retry failed: ${retry.status} ${await retry.text()}`);
+  }
+
+  const ledgerRes = await request(jar, "/api/v1/receipts");
+  const ledger = (await ledgerRes.json()) as { receipts: Array<{ decision: string }>; metrics: { totalGuardedCalls: number } };
+  if (!ledgerRes.ok) throw new Error(`receipt list failed: ${ledgerRes.status}`);
+  const persisted = new Set(ledger.receipts.map((receipt) => receipt.decision));
+  for (const decision of ["ALLOW", "DENY", "STEP_UP_REQUIRED", "LOOP_DETECTED_DENY"]) {
+    if (!persisted.has(decision)) throw new Error(`missing persisted decision ${decision}`);
+  }
+
+  const checkout = await request(jar, "/api/v1/billing/checkout", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ plan: "scale" }),
+  });
+  if (!checkout.ok) throw new Error(`scale checkout failed: ${checkout.status} ${await checkout.text()}`);
+
+  const exportRes = await request(jar, "/api/v1/receipts/export-bundle");
+  if (!exportRes.ok) throw new Error(`export failed: ${exportRes.status} ${await exportRes.text()}`);
+  const bundle = await exportRes.json();
+  const verified = verifyExportPayload(bundle, dash.publicKeyPem);
+  if (!verified.ok) throw new Error(verified.error || "bundle verification failed");
+
+  const dir = mkdtempSync(join(tmpdir(), "halogate-smoke-"));
+  const bundlePath = join(dir, "bundle.json");
+  const pemPath = join(dir, "public.pem");
+  writeFileSync(bundlePath, JSON.stringify(bundle, null, 2));
+  writeFileSync(pemPath, dash.publicKeyPem);
+  const { spawnSync } = await import("node:child_process");
+  const cli = spawnSync("npx", ["tsx", "packages/guard-sdk/src/verify-cli.ts", bundlePath, pemPath], {
+    encoding: "utf8",
+  });
+  if (cli.status !== 0) {
+    throw new Error(`halogate-verify exited ${cli.status}: ${cli.stderr || cli.stdout}`);
+  }
+
+  console.log(
+    JSON.stringify(
+      {
+        ok: true,
+        orgProfileId: dash.orgProfileId,
+        decisions,
+        persisted: ledger.metrics.totalGuardedCalls,
+        verified: verified.checked,
+        cli: cli.stdout.trim(),
+      },
+      null,
+      2,
+    ),
+  );
+}
+
+main().catch((err) => {
+  console.error(err instanceof Error ? err.message : err);
+  process.exit(1);
+});

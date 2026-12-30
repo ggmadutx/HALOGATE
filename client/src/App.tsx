@@ -1,234 +1,446 @@
-import { useEffect, useRef, useState } from "react";
-import { useLocation, Redirect } from "wouter";
-import { queryClient, apiRequest } from "./lib/queryClient";
-import { QueryClientProvider } from "@tanstack/react-query";
-import { Toaster } from "@/components/ui/toaster";
-import { TooltipProvider } from "@/components/ui/tooltip";
-import { ThemeProvider } from "@/components/ui/ThemeProvider";
-import { PageTransition } from "@/components/navigation/PageTransition";
-import { CommandInterface } from "@/components/ui/CommandInterface";
-import { VersionCheck } from "@/components/ui/VersionCheck";
-import { useAuth, isPlatformStaff, isReseller, canAccessPlatformAdmin, canAccessPartnerPortal, canAccessMainApp } from "@/hooks/use-auth";
-import { DemoModeBanner } from "@/components/ui/DemoModeBanner";
-import { usePageTracking } from "@/hooks/use-analytics";
-import { DemoExplorer } from "@/components/demo/DemoExplorer";
-import { useOnboarding } from "@/hooks/use-onboarding";
-import { Skeleton } from "@/components/ui/skeleton";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { AlertCircle, Loader2 } from "lucide-react";
-import { publicAuthenticatedPaths } from "@/routes";
-import {
-  PublicRouter,
-  AuthenticatedRouter,
-  HalogateAdminRouter,
-  PartnerRouter,
-} from "@/routes/registry";
+import { useEffect, useMemo, useState } from "react";
 
-function AppContent() {
-  usePageTracking();
-  const { user, isLoading, isAuthenticated } = useAuth();
-  const { shouldRedirectToTour, isOnboardingComplete } = useOnboarding();
-  const [location, setLocation] = useLocation();
-  const isAdminRoute = location.startsWith("/halogate-admin") || location.startsWith("/admin");
-  const publicPartnerPaths = ["/partners/apply", "/partners/showcase", "/partner-program"];
-  const isPartnerRoute = location.startsWith("/partners") && !publicPartnerPaths.some(p => location.startsWith(p));
-  const hasRedirectedRef = useRef(false);
-  const hasOnboardingRedirectedRef = useRef(false);
-  const [demoReconnecting, setDemoReconnecting] = useState(false);
-  const [demoExpired, setDemoExpired] = useState(false);
-  const demoReconnectAttemptedRef = useRef(false);
+type Decision = "ALL" | "ALLOW" | "DENY" | "STEP_UP_REQUIRED" | "LOOP_DETECTED_DENY";
 
-  useEffect(() => {
-    if (isAuthenticated) {
-      if (user?.isDemo) return;
-      const returnTo = sessionStorage.getItem("halogate_return_to");
-      if (returnTo) {
-        sessionStorage.removeItem("halogate_return_to");
-        setLocation(returnTo === "/dashboard" ? "/mission-control" : returnTo);
-        return;
-      }
-      
-      if (location === "/dashboard") {
-        setLocation("/mission-control");
-        return;
-      }
-      
-      if (shouldRedirectToTour && !hasOnboardingRedirectedRef.current && !isPlatformStaff(user) && !isReseller(user)) {
-        hasOnboardingRedirectedRef.current = true;
-        setLocation("/guided-tour");
-        return;
-      }
-      
-      if (location === "/" && !hasRedirectedRef.current) {
-        hasRedirectedRef.current = true;
-        if (isPlatformStaff(user)) {
-          setLocation("/halogate-admin");
-          return;
-        }
-        if (isReseller(user)) {
-          setLocation("/partners/portal");
-          return;
-        }
-        if (!isOnboardingComplete) {
-          setLocation("/guided-tour");
-          return;
-        }
-        setLocation("/mission-control");
-        return;
-      }
-    }
-  }, [isAuthenticated, user, location, setLocation, isOnboardingComplete, shouldRedirectToTour]);
-
-  useEffect(() => {
-    if (isLoading || isAuthenticated || demoReconnectAttemptedRef.current) return;
-
-    const savedToken = localStorage.getItem("halogate_demo_token");
-    if (!savedToken) return;
-
-    demoReconnectAttemptedRef.current = true;
-    setDemoReconnecting(true);
-
-    (async () => {
-      try {
-        await apiRequest("POST", `/api/demo-access/enter/${savedToken}`);
-        queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
-      } catch {
-        localStorage.removeItem("halogate_demo_token");
-        setDemoExpired(true);
-      } finally {
-        setDemoReconnecting(false);
-      }
-    })();
-  }, [isLoading, isAuthenticated]);
-
-  if (isLoading || demoReconnecting) {
-    return (
-      <div className="flex items-center justify-center h-screen">
-        <div className="space-y-4 text-center">
-          {demoReconnecting ? (
-            <>
-              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-primary/10">
-                <Loader2 className="h-6 w-6 animate-spin text-primary" />
-              </div>
-              <p className="text-sm text-muted-foreground" data-testid="text-demo-reconnecting">Reconnecting to your demo session...</p>
-            </>
-          ) : (
-            <>
-              <Skeleton className="h-12 w-12 rounded-full mx-auto" />
-              <Skeleton className="h-4 w-32 mx-auto" />
-            </>
-          )}
-        </div>
-      </div>
-    );
-  }
-
-  if (demoExpired) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-background p-4" data-testid="demo-expired-page">
-        <Card className="w-full max-w-md">
-          <CardHeader className="text-center">
-            <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-destructive/10">
-              <AlertCircle className="h-6 w-6 text-destructive" />
-            </div>
-            <CardTitle data-testid="text-demo-expired-title">Demo Session Expired</CardTitle>
-            <CardDescription data-testid="text-demo-expired-description">
-              Your demo session has expired or been revoked. Please request a new link from the person who shared it with you.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="flex flex-col items-center gap-3">
-            <Button
-              onClick={() => { setDemoExpired(false); window.location.href = "/"; }}
-              className="w-full"
-              data-testid="button-demo-expired-home"
-            >
-              Go to Homepage
-            </Button>
-          </CardContent>
-        </Card>
-      </div>
-    );
-  }
-
-  if (isAuthenticated) {
-    if (user?.isDemo) {
-      return (
-        <>
-          <DemoModeBanner label={user.demoLabel} />
-          <AuthenticatedRouter />
-          <DemoExplorer
-            demoLabel={user.demoLabel}
-            demoScenario={user.demoScenario}
-            demoScenarioMeta={user.demoScenarioMeta}
-          />
-        </>
-      );
-    }
-
-    if (isAdminRoute) {
-      if (canAccessPlatformAdmin(user)) {
-        return <HalogateAdminRouter />;
-      }
-      return <Redirect to="/" />;
-    }
-    
-    if (isPartnerRoute) {
-      if (canAccessPartnerPortal(user)) {
-        return <PartnerRouter />;
-      }
-      return <Redirect to="/" />;
-    }
-    
-    if (location === "/integrations") {
-      return <PublicRouter />;
-    }
-    if (publicAuthenticatedPaths.some(path => location === path || (path !== "/" && location.startsWith(path + "/")))) {
-      return <PublicRouter />;
-    }
-    
-    if (canAccessMainApp(user)) {
-      return <AuthenticatedRouter />;
-    }
-    
-    if (isReseller(user)) {
-      return <Redirect to="/partners/portal" />;
-    }
-    
-    return <Redirect to="/" />;
-  }
-
-  if (isAdminRoute || isPartnerRoute) {
-    sessionStorage.setItem("halogate_return_to", location);
-    window.location.href = "/login";
-    return (
-      <div className="flex items-center justify-center h-screen">
-        <div className="space-y-4 text-center">
-          <Skeleton className="h-12 w-12 rounded-full mx-auto" />
-          <Skeleton className="h-4 w-32 mx-auto" />
-        </div>
-      </div>
-    );
-  }
-
-  return <PublicRouter />;
+interface Receipt {
+  id: string;
+  toolName?: string;
+  tool_name?: string;
+  decision: string;
+  receiptHash?: string;
+  receipt_hash?: string;
+  executedAt?: string;
+  executed_at?: string;
+  sequenceSnapshot?: { requestedUsd?: number; amountSource?: string };
+  sequence_snapshot?: { requestedUsd?: number; amountSource?: string };
+  anchorType?: string;
+  anchor_type?: string;
 }
 
-function App() {
+interface ConsoleState {
+  orgProfileId: string;
+  plan: string;
+  planLabel: string;
+  apiKey: string;
+  publicKeyPem: string;
+  issuerPublicKeyPem?: string;
+  mcpUrl?: string;
+  mcpUpstreamUrl: string;
+  bitcoinAnchoringEnabled: boolean;
+  anchoring?: {
+    active: { label: string; description: string };
+    bitcoin: { label: string; description: string };
+  };
+  monthlyGuardedCalls: number;
+  monthlyLimit: number | null;
+  issuedMandate?: { mandateId: string; expiresAt: string; actorEmail?: string };
+  limits: {
+    perActionMaxUsd: number;
+    cumulativeWindowMaxUsd: number;
+    maxCallsPerMinute: number;
+    maxIdenticalCallStreak: number;
+    stepUpWebhookUrl: string;
+  };
+  entitlements: {
+    stepUpWebhook: boolean;
+    auditExport: boolean;
+    bitcoinAnchoring: boolean;
+  };
+}
+
+const FILTERS: Decision[] = ["ALL", "ALLOW", "DENY", "STEP_UP_REQUIRED", "LOOP_DETECTED_DENY"];
+
+async function api<T>(path: string, init?: RequestInit): Promise<T> {
+  const response = await fetch(path, {
+    credentials: "include",
+    headers: { "Content-Type": "application/json", ...(init?.headers || {}) },
+    ...init,
+  });
+  if (!response.ok) {
+    const body = await response.json().catch(() => ({}));
+    throw new Error(body.error || `Request failed (${response.status})`);
+  }
+  return response.json() as Promise<T>;
+}
+
+export default function App() {
+  const [consoleState, setConsoleState] = useState<ConsoleState | null>(null);
+  const [receipts, setReceipts] = useState<Receipt[]>([]);
+  const [metrics, setMetrics] = useState({ totalGuardedCalls: 0, exposurePreventedUsd: 0, loopsKilled: 0 });
+  const [anchor, setAnchor] = useState<{ type: string; batchId: string | null }>({ type: "RFC3161_TSA", batchId: null });
+  const [filter, setFilter] = useState<Decision>("ALL");
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [status, setStatus] = useState("Loading console…");
+  const [copied, setCopied] = useState("");
+  const [busy, setBusy] = useState("");
+
+  async function refresh() {
+    const [dash, ledger] = await Promise.all([
+      api<ConsoleState>("/api/v1/console"),
+      api<{ receipts: Receipt[]; metrics: typeof metrics; anchor: typeof anchor }>("/api/v1/receipts"),
+    ]);
+    setConsoleState(dash);
+    setReceipts(ledger.receipts || []);
+    setMetrics(ledger.metrics);
+    setAnchor(ledger.anchor);
+    setStatus("");
+  }
+
+  useEffect(() => {
+    (async () => {
+      try {
+        await fetch("/api/v1/console/bootstrap", {
+          method: "POST",
+          credentials: "include",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({}),
+        });
+        await refresh();
+      } catch (err) {
+        setStatus(err instanceof Error ? err.message : "Failed to load console");
+      }
+    })();
+  }, []);
+
+  const visible = useMemo(
+    () => receipts.filter((receipt) => filter === "ALL" || receipt.decision === filter),
+    [receipts, filter],
+  );
+
+  const snippet = consoleState
+    ? `import { HalogateGuard } from "@halogate/guard";
+const guard = await HalogateGuard.quickStart({ apiKey: "${consoleState.apiKey}", ingestEndpointUrl: "${window.location.origin}/api/v1/receipts", limits: { perActionMaxUsd: ${consoleState.limits.perActionMaxUsd}, cumulativeWindowMaxUsd: ${consoleState.limits.cumulativeWindowMaxUsd}, maxCallsPerMinute: ${consoleState.limits.maxCallsPerMinute}, maxIdenticalCallStreak: ${consoleState.limits.maxIdenticalCallStreak} } });
+await guard.guardToolCall({ toolName: "stripe.refund", params: { invoiceId: "inv_1", amountUsd: 25 } });`
+    : "";
+
+  const mcpSnippet = consoleState
+    ? `HALOGATE_API_KEY=${consoleState.apiKey} HALOGATE_MCP_URL=${window.location.origin}/mcp npx tsx packages/mcp-sidecar/src/index.ts`
+    : "";
+
+  async function copy(label: string, value: string) {
+    await navigator.clipboard.writeText(value);
+    setCopied(label);
+    setTimeout(() => setCopied(""), 1500);
+  }
+
+  async function saveSettings(closeModal = false) {
+    if (!consoleState) return;
+    await api("/api/v1/console/settings", {
+      method: "PUT",
+      body: JSON.stringify({
+        limits: consoleState.limits,
+        bitcoinAnchoringEnabled: consoleState.bitcoinAnchoringEnabled,
+        mcpUpstreamUrl: consoleState.mcpUpstreamUrl,
+      }),
+    });
+    if (closeModal) setSettingsOpen(false);
+    await refresh();
+  }
+
+  async function checkout(plan: "pro" | "scale") {
+    const result = await api<{ url?: string; simulated?: boolean }>("/api/v1/billing/checkout", {
+      method: "POST",
+      body: JSON.stringify({ plan }),
+    });
+    if (result.url) window.location.href = result.url;
+    else await refresh();
+  }
+
+  async function exportBundle() {
+    const response = await fetch("/api/v1/receipts/export-bundle", { credentials: "include" });
+    if (!response.ok) {
+      const body = await response.json().catch(() => ({}));
+      setStatus(body.error || "Export requires Scale");
+      return;
+    }
+    const blob = await response.blob();
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "halogate-audit-bundle.json";
+    link.click();
+    URL.revokeObjectURL(url);
+  }
+
+  async function simulate() {
+    setBusy("simulate");
+    try {
+      await api("/api/v1/console/simulate", { method: "POST", body: JSON.stringify({}) });
+      await refresh();
+    } catch (err) {
+      setStatus(err instanceof Error ? err.message : "Simulation failed");
+    } finally {
+      setBusy("");
+    }
+  }
+
+  async function issueMandate() {
+    setBusy("mandate");
+    try {
+      await api("/api/v1/console/mandate/issue", { method: "POST", body: JSON.stringify({}) });
+      await refresh();
+    } catch (err) {
+      setStatus(err instanceof Error ? err.message : "Mandate issue failed");
+    } finally {
+      setBusy("");
+    }
+  }
+
+  async function rotateKeys() {
+    setBusy("rotate");
+    try {
+      await api("/api/v1/console/keys/rotate", { method: "POST", body: JSON.stringify({}) });
+      await refresh();
+    } catch (err) {
+      setStatus(err instanceof Error ? err.message : "Key rotation failed");
+    } finally {
+      setBusy("");
+    }
+  }
+
   return (
-    <QueryClientProvider client={queryClient}>
-      <ThemeProvider>
-        <TooltipProvider>
-          <PageTransition>
-            <AppContent />
-          </PageTransition>
-          <Toaster />
-          <CommandInterface />
-          <VersionCheck />
-        </TooltipProvider>
-      </ThemeProvider>
-    </QueryClientProvider>
+    <div className="min-h-screen bg-[#0b0d10] text-[#e8eaed]">
+      <header className="border-b border-white/10 px-6 py-4 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <div className="text-sm tracking-[0.22em] text-white/50">HALOGATE</div>
+          <h1 className="text-xl font-medium">Runtime Circuit Breaker & Verifiable Receipts</h1>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="rounded-full border border-emerald-400/30 bg-emerald-400/10 px-3 py-1 text-sm text-emerald-300">
+            {consoleState?.planLabel || "Free"}
+          </span>
+          <button className="rounded-md border border-white/15 px-3 py-2 text-sm hover:bg-white/5" onClick={() => consoleState && copy("key", consoleState.apiKey)}>
+            {copied === "key" ? "Copied" : "Copy Sidecar API Key"}
+          </button>
+          <a className="rounded-md border border-white/15 px-3 py-2 text-sm hover:bg-white/5" href="/api/v1/console/public-key.pem">
+            Download Public Key PEM
+          </a>
+          <a className="rounded-md border border-white/15 px-3 py-2 text-sm hover:bg-white/5" href="/api/v1/console/issuer-public-key.pem">
+            Download Issuer Key PEM
+          </a>
+          <button className="rounded-md border border-white/15 px-3 py-2 text-sm hover:bg-white/5" onClick={() => void issueMandate()} disabled={busy === "mandate"}>
+            {busy === "mandate" ? "Issuing…" : "Issue Mandate"}
+          </button>
+          <a className="rounded-md border border-white/15 px-3 py-2 text-sm hover:bg-white/5" href="/blog">
+            Blog
+          </a>
+          <a className="rounded-md border border-white/15 px-3 py-2 text-sm hover:bg-white/5" href="/insights">
+            Insights
+          </a>
+          <button className="rounded-md bg-white text-black px-3 py-2 text-sm" onClick={() => setSettingsOpen(true)}>
+            Settings / Billing
+          </button>
+        </div>
+      </header>
+
+      <main className="mx-auto max-w-7xl px-6 py-6 space-y-6">
+        {status && <div className="rounded-md border border-amber-400/30 bg-amber-400/10 px-4 py-3 text-sm text-amber-200">{status}</div>}
+
+        <section className="grid gap-4 md:grid-cols-4">
+          <Kpi label="Guarded Tool Calls" value={String(metrics.totalGuardedCalls)} />
+          <Kpi
+            label="Exposure Prevented ($)"
+            value={`$${metrics.exposurePreventedUsd.toFixed(2)}`}
+            accent={metrics.exposurePreventedUsd > 0 ? "amber" : "emerald"}
+          />
+          <Kpi label="Runaway Loops Killed" value={String(metrics.loopsKilled)} />
+          <Kpi label="Timestamp Anchor Status" value={anchor.batchId ? `${anchor.type} ${anchor.batchId.slice(0, 10)}` : "RFC 3161 TSA pending"} />
+        </section>
+
+        <section className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
+          <div className="rounded-xl border border-white/10 bg-white/[0.03] p-5">
+            <h2 className="text-lg font-medium mb-4">Policy & Circuit Breaker</h2>
+            {consoleState && (
+              <div className="grid gap-3 sm:grid-cols-2">
+                <Field label="Max USD / Action" value={consoleState.limits.perActionMaxUsd} onChange={(v) => setConsoleState({ ...consoleState, limits: { ...consoleState.limits, perActionMaxUsd: v } })} />
+                <Field label="Max USD / 24h Window" value={consoleState.limits.cumulativeWindowMaxUsd} onChange={(v) => setConsoleState({ ...consoleState, limits: { ...consoleState.limits, cumulativeWindowMaxUsd: v } })} />
+                <Field label="Max Calls / Minute" value={consoleState.limits.maxCallsPerMinute} onChange={(v) => setConsoleState({ ...consoleState, limits: { ...consoleState.limits, maxCallsPerMinute: v } })} />
+                <Field label="Identical-Call Loop Threshold" value={consoleState.limits.maxIdenticalCallStreak} onChange={(v) => setConsoleState({ ...consoleState, limits: { ...consoleState.limits, maxIdenticalCallStreak: v } })} />
+                <label className="sm:col-span-2 text-sm text-white/60">
+                  Step-Up Approval Webhook URL
+                  <input
+                    className="mt-1 w-full rounded-md border border-white/10 bg-black/30 px-3 py-2 text-white"
+                    value={consoleState.limits.stepUpWebhookUrl}
+                    disabled={!consoleState.entitlements.stepUpWebhook}
+                    onChange={(e) => setConsoleState({ ...consoleState, limits: { ...consoleState.limits, stepUpWebhookUrl: e.target.value } })}
+                    placeholder={consoleState.entitlements.stepUpWebhook ? "https://hooks.example.com/halogate" : "Available on Pro and Scale"}
+                  />
+                </label>
+                <label className="sm:col-span-2 text-sm text-white/60">
+                  MCP upstream URL
+                  <input
+                    className="mt-1 w-full rounded-md border border-white/10 bg-black/30 px-3 py-2 text-white"
+                    value={consoleState.mcpUpstreamUrl}
+                    onChange={(e) => setConsoleState({ ...consoleState, mcpUpstreamUrl: e.target.value })}
+                    placeholder="https://mcp.example.com (optional; demo tools if empty)"
+                  />
+                </label>
+                <label className="sm:col-span-2 rounded-md border border-white/10 px-3 py-3 text-sm">
+                  <span className="flex items-center justify-between">
+                    {consoleState.anchoring?.bitcoin.label || "Opt-In Interest / Beta (Queued)"}
+                    <input
+                      type="checkbox"
+                      checked={consoleState.bitcoinAnchoringEnabled}
+                      disabled={!consoleState.entitlements.bitcoinAnchoring}
+                      onChange={(e) => setConsoleState({ ...consoleState, bitcoinAnchoringEnabled: e.target.checked })}
+                    />
+                  </span>
+                  <span className="mt-2 block text-xs text-white/45">
+                    {consoleState.anchoring?.active.label || "RFC 3161 TSA (active)"} is the live timestamp.
+                    Bitcoin queues a Merkle payload and does not broadcast a mainnet TXID.
+                    {!consoleState.entitlements.bitcoinAnchoring ? " Available on Scale." : ""}
+                  </span>
+                </label>
+              </div>
+            )}
+            <div className="mt-4 flex flex-wrap gap-2">
+              <button className="rounded-md bg-white text-black px-3 py-2 text-sm" onClick={() => void saveSettings()}>Save policy</button>
+              <button className="rounded-md border border-emerald-400/40 bg-emerald-400/10 px-3 py-2 text-sm text-emerald-200" onClick={() => void simulate()} disabled={busy === "simulate"}>
+                {busy === "simulate" ? "Simulating…" : "Test Circuit Breaker"}
+              </button>
+            </div>
+          </div>
+          <div className="rounded-xl border border-white/10 bg-white/[0.03] p-5">
+            <div className="flex items-center justify-between mb-3">
+              <h2 className="text-lg font-medium">5-line TypeScript snippet</h2>
+              <button className="text-sm text-white/60" onClick={() => copy("snippet", snippet)}>{copied === "snippet" ? "Copied" : "Copy"}</button>
+            </div>
+            <pre className="overflow-auto rounded-md bg-black/40 p-4 text-xs leading-6 text-emerald-200 font-mono whitespace-pre-wrap">{snippet}</pre>
+            <div className="mt-4 flex items-center justify-between">
+              <h3 className="text-sm font-medium">MCP sidecar</h3>
+              <button className="text-sm text-white/60" onClick={() => copy("mcp", mcpSnippet)}>{copied === "mcp" ? "Copied" : "Copy"}</button>
+            </div>
+            <pre className="mt-2 overflow-auto rounded-md bg-black/40 p-4 text-xs leading-6 text-emerald-200 font-mono whitespace-pre-wrap">{mcpSnippet}</pre>
+            <p className="mt-3 text-xs text-white/45">
+              quickStart loads the issued human mandate and sidecar keypair. Amounts come from the tool payload. Point MCP clients at {window.location.origin}/mcp or the stdio sidecar.
+            </p>
+            {consoleState?.issuedMandate && (
+              <p className="mt-2 text-xs text-white/45">
+                Active mandate {consoleState.issuedMandate.mandateId.slice(0, 12)}… expires {new Date(consoleState.issuedMandate.expiresAt).toLocaleString()}
+              </p>
+            )}
+          </div>
+        </section>
+
+        <section className="rounded-xl border border-white/10 bg-white/[0.03] p-5">
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <h2 className="text-lg font-medium">Live Receipt Ledger</h2>
+            <div className="flex flex-wrap gap-2">
+              {FILTERS.map((item) => (
+                <button
+                  key={item}
+                  className={`rounded-full px-3 py-1 text-xs border ${filter === item ? "border-white bg-white text-black" : "border-white/15 text-white/70"}`}
+                  onClick={() => setFilter(item)}
+                >
+                  {item}
+                </button>
+              ))}
+              <button className="rounded-md bg-emerald-400 text-black px-3 py-2 text-sm font-medium" onClick={() => void exportBundle()}>
+                Export DORA / OCC / SOC 2 Audit Bundle
+              </button>
+            </div>
+          </div>
+          <div className="overflow-auto">
+            <table className="w-full text-sm">
+              <thead className="text-left text-white/50">
+                <tr>
+                  <th className="py-2 pr-4">Timestamp</th>
+                  <th className="py-2 pr-4">Tool</th>
+                  <th className="py-2 pr-4">USD</th>
+                  <th className="py-2 pr-4">Decision</th>
+                  <th className="py-2 pr-4">Receipt hash</th>
+                  <th className="py-2">Anchor</th>
+                </tr>
+              </thead>
+              <tbody>
+                {visible.map((receipt) => {
+                  const hash = receipt.receiptHash || receipt.receipt_hash || "";
+                  const usd = receipt.sequenceSnapshot?.requestedUsd ?? receipt.sequence_snapshot?.requestedUsd ?? 0;
+                  return (
+                    <tr key={receipt.id} className="border-t border-white/10">
+                      <td className="py-3 pr-4 text-white/70">{new Date(receipt.executedAt || receipt.executed_at || "").toLocaleString()}</td>
+                      <td className="py-3 pr-4">{receipt.toolName || receipt.tool_name}</td>
+                      <td className="py-3 pr-4">${Number(usd).toFixed(2)}</td>
+                      <td className="py-3 pr-4">{receipt.decision}</td>
+                      <td className="py-3 pr-4 font-mono text-xs">
+                        {hash.slice(0, 12)}…
+                        <button className="ml-2 text-white/50" onClick={() => copy(hash, hash)}>copy</button>
+                      </td>
+                      <td className="py-3">{(receipt.anchorType || receipt.anchor_type) === "BITCOIN_OP_RETURN" ? "Opt-In Interest / Beta (Queued)" : "RFC 3161 TSA"}</td>
+                    </tr>
+                  );
+                })}
+                {visible.length === 0 && (
+                  <tr>
+                    <td className="py-8 text-white/40" colSpan={6}>No receipts yet. Click Test Circuit Breaker or guard a tool call to populate the ledger.</td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+
+      {settingsOpen && consoleState && (
+        <div className="fixed inset-0 bg-black/60 flex items-center justify-center p-4">
+          <div className="w-full max-w-lg rounded-xl border border-white/10 bg-[#12151a] p-6 space-y-4">
+            <div className="flex items-center justify-between">
+              <h2 className="text-lg font-medium">Settings / Billing</h2>
+              <button onClick={() => setSettingsOpen(false)}>Close</button>
+            </div>
+            <p className="text-sm text-white/60">
+              {consoleState.monthlyGuardedCalls} / {consoleState.monthlyLimit ?? "unlimited"} guarded calls this month.
+            </p>
+            <label className="rounded-md border border-white/10 px-3 py-3 text-sm">
+              <span className="flex items-center justify-between">
+                {consoleState.anchoring?.bitcoin.label || "Opt-In Interest / Beta (Queued)"}
+                <input
+                  type="checkbox"
+                  checked={consoleState.bitcoinAnchoringEnabled}
+                  disabled={!consoleState.entitlements.bitcoinAnchoring}
+                  onChange={(e) => setConsoleState({ ...consoleState, bitcoinAnchoringEnabled: e.target.checked })}
+                />
+              </span>
+              <span className="mt-2 block text-xs text-white/45">
+                {consoleState.anchoring?.active.label || "RFC 3161 TSA (active)"} is the live timestamp.
+                Bitcoin queues a Merkle payload and does not broadcast a mainnet TXID.
+              </span>
+            </label>
+            <div className="grid gap-2">
+              <button className="rounded-md border border-white/15 px-3 py-2 text-left" onClick={() => void checkout("pro")}>Upgrade to Pro $99</button>
+              <button className="rounded-md border border-white/15 px-3 py-2 text-left" onClick={() => void checkout("scale")}>Upgrade to Scale $399</button>
+              <button className="rounded-md border border-white/15 px-3 py-2 text-left" onClick={() => void rotateKeys()} disabled={busy === "rotate"}>
+                {busy === "rotate" ? "Rotating keys…" : "Rotate sidecar API key and Ed25519 keypair"}
+              </button>
+            </div>
+            <button className="rounded-md bg-white text-black px-3 py-2 text-sm" onClick={() => void saveSettings(true)}>Save settings</button>
+          </div>
+        </div>
+      )}
+    </div>
   );
 }
 
-export default App;
+function Kpi({ label, value, accent }: { label: string; value: string; accent?: "emerald" | "amber" }) {
+  const color = accent === "amber" ? "text-amber-300" : accent === "emerald" ? "text-emerald-300" : "text-white";
+  return (
+    <div className="rounded-xl border border-white/10 bg-white/[0.03] p-4">
+      <div className="text-xs uppercase tracking-wide text-white/45">{label}</div>
+      <div className={`mt-2 text-2xl font-medium ${color}`}>{value}</div>
+    </div>
+  );
+}
+
+function Field({ label, value, onChange }: { label: string; value: number; onChange: (value: number) => void }) {
+  return (
+    <label className="text-sm text-white/60">
+      {label}
+      <input
+        type="number"
+        className="mt-1 w-full rounded-md border border-white/10 bg-black/30 px-3 py-2 text-white"
+        value={value}
+        onChange={(e) => onChange(Number(e.target.value))}
+      />
+    </label>
+  );
+}

@@ -1,0 +1,17 @@
+---
+description: Keep Halogate Node and Cloudflare runtimes isolated, correct, and deployable.
+alwaysApply: true
+---
+
+# Halogate runtime
+
+Local development stays on Node + Postgres. Production runs on Cloudflare Worker `halogate` with D1 `halogate-v1`.
+
+- Keep both paths working when a change touches persistence, receipts, cron, rate limits, or boot.
+- On Cloudflare, use D1 SQL. Do not rely on Postgres RLS, `set_config`, `gen_random_uuid`, `timestamptz`, or `jsonb`.
+- Await receipt ingest. Do not fire-and-forget chain writes.
+- Keep `workers_dev` and `preview_urls` false. Serve the product on `halogate.io`.
+- Serve `halogate.io` from Worker `halogate` on the Active Cloudflare zone.
+- Never deploy Halogate as a VybeCheck Worker or under `*.vybecheck.workers.dev`.
+- Put secrets in `.dev.vars` or Wrangler secrets, not in source.
+- Do not use Replit for hosting, auth, secrets, builds, or runtime resources.

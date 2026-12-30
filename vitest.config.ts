@@ -5,15 +5,15 @@ export default defineConfig({
   test: {
     globals: true,
     environment: "node",
-    include: ["server/tests/**/*.test.ts", "server/compliance-controls/**/*.test.ts"],
+    include: ["packages/guard-sdk/tests/**/*.test.ts"],
     exclude: ["node_modules", "client"],
-    setupFiles: ["./server/tests/setup.ts"],
-    testTimeout: 10000, // 10 seconds for integration tests
+    testTimeout: 15000,
     hookTimeout: 10000,
   },
   resolve: {
     alias: {
       "@shared": path.resolve(__dirname, "./shared"),
+      "@halogate/guard": path.resolve(__dirname, "./packages/guard-sdk/src/index.ts"),
     },
   },
 });

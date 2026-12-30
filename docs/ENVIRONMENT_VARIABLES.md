@@ -78,25 +78,7 @@ Modern JWT-based authentication with enterprise SSO support. This is the recomme
 
 ---
 
-### Replit Auth (Legacy) ⚠️ DEPRECATED
-
-OpenID Connect (OIDC) authentication via Replit. This is being deprecated in favor of AWS Cognito.
-
-| Variable     | Required | Description            | Example                   |
-| ------------ | -------- | ---------------------- | ------------------------- |
-| `ISSUER_URL` | Legacy   | Replit OIDC issuer URL | `https://replit.com/oidc` |
-| `REPL_ID`    | Legacy   | Your Repl ID           | `your-repl-id-here`       |
-
-**Status:** These variables will be removed after Cognito migration is complete (estimated: 30 days after migration).
-
-**Migration Path:**
-
-1. Run dry-run migration: `npx tsx server/scripts/migrateToCognito.ts --dry-run`
-2. Execute migration: `npx tsx server/scripts/migrateToCognito.ts`
-3. Parallel run both auth systems for 1 week
-4. Cutover to Cognito-only
-5. Remove these variables after 30 days
-
+Halogate V1 does not use Replit Auth, `ISSUER_URL`, or `REPL_ID`.
 ---
 
 ## AWS Services Configuration

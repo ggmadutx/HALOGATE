@@ -1,0 +1,13 @@
+{
+  "name": "@halogate/mcp-sidecar",
+  "version": "1.0.0",
+  "description": "Halogate MCP stdio sidecar that intercepts tools/call through the receipt engine",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "halogate-mcp": "./dist/index.js"
+  },
+  "scripts": {
+    "start": "tsx src/index.ts"
+  }
+}
