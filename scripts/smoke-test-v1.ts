@@ -54,6 +54,36 @@ async function main() {
   const health = await fetch(`${BASE}/api/health`);
   if (!health.ok) throw new Error(`Server is not healthy at ${BASE}`);
 
+  const visitorA = new CookieJar();
+  const visitorB = new CookieJar();
+  const bootA = await request(visitorA, "/api/v1/console/bootstrap", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({}),
+  });
+  const bootB = await request(visitorB, "/api/v1/console/bootstrap", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({}),
+  });
+  if (!bootA.ok || !bootB.ok) {
+    throw new Error(`visitor bootstrap failed: ${bootA.status} ${bootB.status}`);
+  }
+  const orgA = ((await bootA.json()) as { orgProfileId?: string }).orgProfileId;
+  const orgB = ((await bootB.json()) as { orgProfileId?: string }).orgProfileId;
+  if (!orgA || !orgB || orgA === orgB) {
+    throw new Error("new console visitors must receive separate workspaces");
+  }
+  const resumeA = await request(visitorA, "/api/v1/console/bootstrap", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({}),
+  });
+  const resumedOrg = ((await resumeA.json()) as { orgProfileId?: string }).orgProfileId;
+  if (resumedOrg !== orgA) {
+    throw new Error("existing console session must keep the same workspace");
+  }
+
   const jar = new CookieJar();
   const email = `smoke-${Date.now()}@halogate.local`;
   const bootstrap = await request(jar, "/api/v1/console/bootstrap", {

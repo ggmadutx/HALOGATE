@@ -7,7 +7,7 @@
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "bin": {
-    "halogate-verify": "./dist/verify-cli.js"
+    "halogate-verify": "dist/verify-cli.js"
   },
   "exports": {
     ".": {
@@ -16,9 +16,13 @@
     }
   },
   "files": ["dist", "README.md"],
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "check": "tsc -p tsconfig.json --noEmit",
+    "prepublishOnly": "npm run build",
     "test": "vitest run -c vitest.config.ts"
   },
   "peerDependencies": {
