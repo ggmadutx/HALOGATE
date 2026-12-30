@@ -1,6 +1,6 @@
 {
   "name": "@halogate/guard",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Halogate agent runtime circuit breaker and cryptographic receipt SDK",
   "type": "module",
   "license": "MIT",

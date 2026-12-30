@@ -61,6 +61,22 @@ export interface QuickStartOptions {
   receiptFallback?: ReceiptFallback;
   resumeChain?: boolean;
   latestReceiptHashByMandate?: Record<string, string>;
+  quotaCheck?: () => Promise<MonthlyQuotaSnapshot>;
+  holdCheck?: (input: { toolName: string; paramsSha256: string }) => Promise<HumanHoldSnapshot>;
+  holdClaim?: (holdId: string) => Promise<boolean>;
+}
+
+export interface HumanHoldSnapshot {
+  id?: string;
+  status: "none" | "pending" | "approved" | "denied" | "consumed";
+}
+
+export interface MonthlyQuotaSnapshot {
+  exceeded: boolean;
+  remaining?: number | null;
+  code?: string;
+  killSwitchEnabled?: boolean;
+  observeModeEnabled?: boolean;
 }
 
 export interface GuardToolCallInput {
@@ -101,9 +117,13 @@ export class HalogateGuard {
   private readonly stateStore: WindowStateStore;
   private readonly onReceiptEmitted?: (receipt: VerifiableExecutionReceipt) => void;
   private readonly fallbackPath?: string;
+  private readonly quotaCheck?: () => Promise<MonthlyQuotaSnapshot>;
+  private readonly holdCheck?: (input: { toolName: string; paramsSha256: string }) => Promise<HumanHoldSnapshot>;
+  private readonly holdClaim?: (holdId: string) => Promise<boolean>;
   private readonly pendingReceipts: VerifiableExecutionReceipt[] = [];
   private readonly inflight = new Map<string, Promise<boolean>>();
   private prevReceiptHash = GENESIS_RECEIPT_HASH;
+  private lastQuota: MonthlyQuotaSnapshot | null = null;
 
   private constructor(options: {
     apiKey: string;
@@ -115,6 +135,9 @@ export class HalogateGuard {
     onReceiptEmitted?: (receipt: VerifiableExecutionReceipt) => void;
     fallbackPath?: string;
     prevReceiptHash?: string;
+    quotaCheck?: () => Promise<MonthlyQuotaSnapshot>;
+    holdCheck?: (input: { toolName: string; paramsSha256: string }) => Promise<HumanHoldSnapshot>;
+    holdClaim?: (holdId: string) => Promise<boolean>;
   }) {
     this.apiKey = options.apiKey;
     this.ingestEndpointUrl = options.ingestEndpointUrl;
@@ -124,6 +147,9 @@ export class HalogateGuard {
     this.stateStore = options.stateStore;
     this.onReceiptEmitted = options.onReceiptEmitted;
     this.fallbackPath = options.fallbackPath;
+    this.quotaCheck = options.quotaCheck;
+    this.holdCheck = options.holdCheck;
+    this.holdClaim = options.holdClaim;
     if (options.prevReceiptHash) this.prevReceiptHash = options.prevReceiptHash;
     this.restoreFallbackQueue();
   }
@@ -185,6 +211,9 @@ export class HalogateGuard {
       onReceiptEmitted: options.onReceiptEmitted,
       fallbackPath: resolveFallbackPath(options.receiptFallback),
       prevReceiptHash,
+      quotaCheck: options.quotaCheck,
+      holdCheck: options.holdCheck,
+      holdClaim: options.holdClaim,
     });
   }
 
@@ -208,10 +237,11 @@ export class HalogateGuard {
     const paramsSha256 = sha256Hex(canonicalJson(input.params ?? {}));
     const resolved = resolveGuardedUsd(input);
     const now = Date.now();
+    const quota = await this.readMonthlyQuota();
 
     const outcome = await this.stateStore.withMandateLock(this.mandate.mandateId, async (state) => {
       const rolled = rollWindow(state, this.mandate.limits, now);
-      const decision = evaluateLayers({
+      let decision = evaluateLayers({
         mandate: this.mandate,
         state: rolled,
         toolName: input.toolName,
@@ -220,7 +250,14 @@ export class HalogateGuard {
         moneyTool: resolved.moneyTool,
         undetermined: resolved.undetermined,
         now,
+        quotaExceeded: quota.exceeded,
+        quotaCode: quota.code,
+        killSwitchEnabled: Boolean(quota.killSwitchEnabled),
       });
+      if (decision.decision === "STEP_UP_REQUIRED") {
+        const hold = await this.readHold(input.toolName, paramsSha256);
+        decision = await this.applyHoldAnswer(decision, hold);
+      }
 
       const next = applyOutcome(rolled, decision, {
         toolName: input.toolName,
@@ -243,6 +280,8 @@ export class HalogateGuard {
           windowActions: next.windowActions,
           duplicateStreak: next.duplicateStreak,
           exposure_prevented_usd: decision.decision === "ALLOW" ? 0 : resolved.usd,
+          observeMode: Boolean(quota.observeModeEnabled),
+          enforced: !(Boolean(quota.observeModeEnabled) && decision.code !== "KILL_SWITCH_ACTIVE"),
           params: maskReceiptValue(input.params ?? {}),
         },
       });
@@ -258,7 +297,9 @@ export class HalogateGuard {
 
     await this.flushReceiptAsync(outcome.receipt);
 
-    if (outcome.decision.decision !== "ALLOW") {
+    const observe = Boolean(quota.observeModeEnabled);
+    const enforce = !observe || outcome.decision.code === "KILL_SWITCH_ACTIVE";
+    if (enforce && outcome.decision.decision !== "ALLOW") {
       throw new HalogatePolicyError(outcome.decision.decision, outcome.decision.code, outcome.receipt);
     }
 
@@ -310,6 +351,90 @@ export class HalogateGuard {
       receipt_hash: receiptHash,
       sidecar_signature_b64: signature,
     };
+  }
+
+  private async readHold(toolName: string, paramsSha256: string): Promise<HumanHoldSnapshot> {
+    if (this.holdCheck) return this.holdCheck({ toolName, paramsSha256 });
+    if (!this.ingestEndpointUrl) return { status: "none" };
+    try {
+      const ingest = new URL(this.ingestEndpointUrl);
+      const query = new URLSearchParams({ toolName, paramsSha256 });
+      const response = await fetch(`${ingest.origin}/api/v1/sidecar/hold?${query}`, {
+        headers: { "x-api-key": this.apiKey },
+      });
+      if (!response.ok) return { status: "none" };
+      const body = (await response.json()) as { status?: HumanHoldSnapshot["status"]; hold?: { id?: string } };
+      return { id: body.hold?.id, status: body.status ?? "none" };
+    } catch {
+      return { status: "none" };
+    }
+  }
+
+  private async applyHoldAnswer(
+    decision: { decision: ReceiptDecision; code: string },
+    hold: HumanHoldSnapshot,
+  ): Promise<{ decision: ReceiptDecision; code: string }> {
+    if (decision.decision !== "STEP_UP_REQUIRED") return decision;
+    if (hold.status === "denied") {
+      return { decision: "DENY", code: "HUMAN_HOLD_DENIED" };
+    }
+    if (hold.status === "approved" && hold.id) {
+      const claimed = await this.claimApprovedHold(hold.id);
+      if (claimed) return { decision: "ALLOW", code: "HUMAN_HOLD_APPROVED" };
+    }
+    return decision;
+  }
+
+  private async claimApprovedHold(holdId: string): Promise<boolean> {
+    if (this.holdClaim) return this.holdClaim(holdId);
+    if (!this.ingestEndpointUrl) return false;
+    try {
+      const ingest = new URL(this.ingestEndpointUrl);
+      const response = await fetch(`${ingest.origin}/api/v1/sidecar/holds/${holdId}/claim`, {
+        method: "POST",
+        headers: { "x-api-key": this.apiKey },
+      });
+      return response.ok;
+    } catch {
+      return false;
+    }
+  }
+
+  private async readMonthlyQuota(): Promise<MonthlyQuotaSnapshot> {
+    if (this.quotaCheck) {
+      const snapshot = await this.quotaCheck();
+      this.lastQuota = snapshot;
+      return snapshot;
+    }
+    if (!this.ingestEndpointUrl) return { exceeded: false };
+    try {
+      const ingest = new URL(this.ingestEndpointUrl);
+      const response = await fetch(`${ingest.origin}/api/v1/sidecar/quota`, {
+        headers: { "x-api-key": this.apiKey },
+      });
+      if (response.status === 401 || response.status === 403) {
+        const denied = { exceeded: true, remaining: 0, code: "QUOTA_CHECK_FAILED" };
+        this.lastQuota = denied;
+        return denied;
+      }
+      if (!response.ok) return this.lastQuota ?? { exceeded: false };
+      const body = (await response.json()) as {
+        exceeded?: boolean;
+        remaining?: number | null;
+        killSwitchEnabled?: boolean;
+        observeModeEnabled?: boolean;
+      };
+      const snapshot = {
+        exceeded: Boolean(body.exceeded),
+        remaining: body.remaining ?? null,
+        killSwitchEnabled: Boolean(body.killSwitchEnabled),
+        observeModeEnabled: Boolean(body.observeModeEnabled),
+      };
+      this.lastQuota = snapshot;
+      return snapshot;
+    } catch {
+      return this.lastQuota ?? { exceeded: false };
+    }
   }
 
   private async postReceipt(receipt: VerifiableExecutionReceipt): Promise<boolean> {
@@ -441,9 +566,15 @@ function evaluateLayers(input: {
   moneyTool: boolean;
   undetermined: boolean;
   now: number;
+  quotaExceeded: boolean;
+  quotaCode?: string;
+  killSwitchEnabled: boolean;
 }): { decision: ReceiptDecision; code: string } {
-  const { mandate, state, toolName, paramsSha256, requestedUsd, moneyTool, undetermined, now } = input;
+  const { mandate, state, toolName, paramsSha256, requestedUsd, moneyTool, undetermined, now, quotaExceeded, quotaCode, killSwitchEnabled } = input;
 
+  if (killSwitchEnabled) {
+    return { decision: "DENY", code: "KILL_SWITCH_ACTIVE" };
+  }
   if (Date.parse(mandate.expiresAt) <= now) {
     return { decision: "DENY", code: "MANDATE_EXPIRED" };
   }
@@ -473,6 +604,9 @@ function evaluateLayers(input: {
     state.lastAllowedParamsSha256 === paramsSha256
   ) {
     return { decision: "DENY", code: "DUPLICATE_MONEY_CALL" };
+  }
+  if (quotaExceeded) {
+    return { decision: "DENY", code: quotaCode || "MONTHLY_QUOTA_EXCEEDED" };
   }
 
   if (state.windowSpendUsd + requestedUsd > mandate.limits.cumulativeWindowMaxUsd) {

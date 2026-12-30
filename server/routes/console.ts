@@ -11,24 +11,26 @@ import { loadPolicyEvidence } from "../lib/policyEvidence";
 import { ingestEndpointUrl, isCloudflareRuntime } from "../lib/cloudflareRuntime";
 import { ingestSignedReceipt } from "./receipts";
 import { validateExternalUrl } from "../lib/ssrfProtection";
+import { readOrgGuardState } from "../lib/usage";
+import { answerHold, claimHold, listHolds, lookupHold, publicHold } from "../lib/humanHolds";
 import { anchoringDisclosure } from "../lib/anchoringStatus";
 import { logger } from "../logger";
 
 const router = Router();
 
-async function loadLatestReceiptHeads(orgProfileId: string): Promise<Record<string, string>> {
+async function loadLatestReceiptHead(
+  orgProfileId: string,
+  mandateId: string,
+): Promise<Record<string, string> | undefined> {
   const receipts = await pool.query(
-    `SELECT mandate_id, receipt_hash FROM execution_receipts
-     WHERE org_profile_id = $1
-     ORDER BY executed_at DESC, created_at DESC`,
-    [orgProfileId],
+    `SELECT receipt_hash FROM execution_receipts
+     WHERE org_profile_id = $1 AND mandate_id = $2
+     ORDER BY executed_at DESC, created_at DESC
+     LIMIT 1`,
+    [orgProfileId, mandateId],
   );
-  const heads: Record<string, string> = {};
-  for (const receipt of receipts.rows) {
-    const mandateId = String(receipt.mandate_id ?? "");
-    if (mandateId && !heads[mandateId]) heads[mandateId] = String(receipt.receipt_hash ?? "");
-  }
-  return heads;
+  const hash = receipts.rows[0]?.receipt_hash;
+  return hash ? { [mandateId]: String(hash) } : undefined;
 }
 
 function requireOrg(req: Request, res: Response): string | null {
@@ -94,6 +96,8 @@ router.get("/", async (req: Request, res: Response) => {
     mcpUrl: "/mcp",
     mcpUpstreamUrl: row.mcp_upstream_url || "",
     bitcoinAnchoringEnabled: Boolean(row.bitcoin_anchoring_enabled),
+    killSwitchEnabled: row.kill_switch_enabled === true || row.kill_switch_enabled === 1 || row.kill_switch_enabled === "1",
+    observeModeEnabled: row.observe_mode_enabled === true || row.observe_mode_enabled === 1 || row.observe_mode_enabled === "1",
     anchoring: anchoringDisclosure(Boolean(row.bitcoin_anchoring_enabled)),
     limits: {
       perActionMaxUsd: Number(row.per_action_max_usd ?? 250),
@@ -118,6 +122,8 @@ router.put("/settings", async (req: Request, res: Response) => {
   const plan = resolvePlan(org.rows[0]?.plan);
   const limits = req.body?.limits ?? {};
   const bitcoin = Boolean(req.body?.bitcoinAnchoringEnabled) && plan.bitcoinAnchoring;
+  const killSwitch = Boolean(req.body?.killSwitchEnabled);
+  const observeMode = Boolean(req.body?.observeModeEnabled);
   const webhook = plan.stepUpWebhook ? String(limits.stepUpWebhookUrl || "") : "";
   const mcpUpstreamUrl = String(req.body?.mcpUpstreamUrl || "");
 
@@ -138,7 +144,9 @@ router.put("/settings", async (req: Request, res: Response) => {
       max_identical_call_streak = $5,
       step_up_webhook_url = $6,
       bitcoin_anchoring_enabled = $7,
-      mcp_upstream_url = $8
+      mcp_upstream_url = $8,
+      kill_switch_enabled = $9,
+      observe_mode_enabled = $10
      WHERE id = $1`,
     [
       orgProfileId,
@@ -149,6 +157,8 @@ router.put("/settings", async (req: Request, res: Response) => {
       webhook,
       bitcoin,
       mcpUpstreamUrl,
+      killSwitch,
+      observeMode,
     ],
   );
   const mandate = await issueAndStoreMandate(orgProfileId, "console-settings");
@@ -202,6 +212,29 @@ router.post("/keys/rotate", async (req: Request, res: Response) => {
   return res.json({ apiKey, publicKeyPem });
 });
 
+router.get("/holds", async (req: Request, res: Response) => {
+  const orgProfileId = requireOrg(req, res);
+  if (!orgProfileId) return;
+  const holds = await listHolds(orgProfileId);
+  return res.json({ holds: holds.map(publicHold) });
+});
+
+router.post("/holds/:id/approve", async (req: Request, res: Response) => {
+  const orgProfileId = requireOrg(req, res);
+  if (!orgProfileId) return;
+  const hold = await answerHold(orgProfileId, String(req.params.id || ""), "approved");
+  if (!hold) return res.status(409).json({ error: "Hold is not waiting for an answer" });
+  return res.json({ hold: publicHold(hold) });
+});
+
+router.post("/holds/:id/deny", async (req: Request, res: Response) => {
+  const orgProfileId = requireOrg(req, res);
+  if (!orgProfileId) return;
+  const hold = await answerHold(orgProfileId, String(req.params.id || ""), "denied");
+  if (!hold) return res.status(409).json({ error: "Hold is not waiting for an answer" });
+  return res.json({ hold: publicHold(hold) });
+});
+
 router.post("/simulate", async (req: Request, res: Response) => {
   const orgProfileId = requireOrg(req, res);
   if (!orgProfileId) return;
@@ -228,9 +261,10 @@ router.post("/simulate", async (req: Request, res: Response) => {
 
   const issued = await loadIssuedMandate(orgProfileId);
   const collected: Array<Record<string, unknown>> = [];
-  const latestReceiptHashByMandate = isCloudflareRuntime()
-    ? await loadLatestReceiptHeads(orgProfileId)
-    : undefined;
+  const latestReceiptHashByMandate =
+    isCloudflareRuntime() && issued.mandate
+      ? await loadLatestReceiptHead(orgProfileId, issued.mandate.mandateId)
+      : undefined;
   const guard = await HalogateGuard.quickStart({
     apiKey,
     orgProfileId,
@@ -246,6 +280,20 @@ router.post("/simulate", async (req: Request, res: Response) => {
       maxCallsPerMinute: Number(row.max_calls_per_minute ?? 60),
       maxIdenticalCallStreak: Number(row.max_identical_call_streak ?? 3),
     },
+    quotaCheck: async () => {
+      const quota = await readOrgGuardState(orgProfileId);
+      return {
+        exceeded: !quota.ok,
+        remaining: quota.remaining,
+        killSwitchEnabled: quota.killSwitchEnabled,
+        observeModeEnabled: quota.observeModeEnabled,
+      };
+    },
+    holdCheck: async ({ toolName, paramsSha256 }) => {
+      const hold = await lookupHold(orgProfileId, toolName, paramsSha256);
+      return hold ? { id: hold.id, status: hold.status } : { status: "none" };
+    },
+    holdClaim: async (holdId) => Boolean(await claimHold(orgProfileId, holdId)),
     onReceiptEmitted: (receipt) => {
       collected.push(receipt as unknown as Record<string, unknown>);
     },

@@ -2,11 +2,14 @@ import { HalogateGuard, HalogatePolicyError, PostgresWindowStateStore } from "..
 import { D1WindowStateStore } from "../../packages/guard-sdk/src/stores/d1-store";
 import { pool } from "../db";
 import { logger } from "../logger";
-import { ingestEndpointUrl, isCloudflareRuntime } from "./cloudflareRuntime";
+import { isCloudflareRuntime } from "./cloudflareRuntime";
 import { loadIssuedMandate } from "./mandateIssuer";
 import { readStoredPrivateKey } from "./sidecarAuth";
 import { ingestSignedReceipt } from "../routes/receipts";
 import { safeFetch } from "./ssrfProtection";
+import { orgGuardStateFromRow } from "./usage";
+import { claimHold, lookupHold } from "./humanHolds";
+import type { HumanMandateToken } from "../../packages/guard-sdk/src/mandate";
 
 const DEMO_TOOLS = [
   {
@@ -86,6 +89,7 @@ export async function handleMcpRpc(input: {
     if (upstream) {
       const forwarded = await forwardUpstream(upstream, request);
       if (forwarded) return forwarded;
+      return rpcError(request.id, -32002, "MCP upstream tools/list failed");
     }
     return rpcResult(request.id, { tools: DEMO_TOOLS });
   }
@@ -105,58 +109,101 @@ export async function handleMcpRpc(input: {
     return rpcError(request.id, -32000, "Sidecar keypair is not provisioned");
   }
 
-  const issued = await loadIssuedMandate(input.orgProfileId);
-  const ingestUrl = isCloudflareRuntime() ? undefined : ingestEndpointUrl();
-  const latestReceiptHashByMandate = isCloudflareRuntime()
-    ? await loadLatestReceiptHeads(input.orgProfileId)
+  const mandate = parseIssuedMandate(row.issued_mandate) ?? (await loadIssuedMandate(input.orgProfileId)).mandate;
+  const latestReceiptHashByMandate = mandate
+    ? await loadLatestReceiptHead(input.orgProfileId, mandate.mandateId)
     : undefined;
   const guard = await HalogateGuard.quickStart({
     apiKey: input.apiKey,
-    ingestEndpointUrl: ingestUrl,
     orgProfileId: input.orgProfileId,
     privateKeyPem,
     publicKeyPem: input.publicKeyPem,
-    mandate: issued.mandate ?? undefined,
+    mandate: mandate ?? undefined,
     latestReceiptHashByMandate,
-    receiptFallback: isCloudflareRuntime() ? "memory" : undefined,
-    stateStore: isCloudflareRuntime() ? new D1WindowStateStore(pool) : new PostgresWindowStateStore(),
+    receiptFallback: "memory",
+    stateStore: isCloudflareRuntime() ? new D1WindowStateStore(pool) : new PostgresWindowStateStore({ pool }),
     limits: {
       perActionMaxUsd: Number(row.per_action_max_usd ?? 250),
       cumulativeWindowMaxUsd: Number(row.cumulative_window_max_usd ?? 1000),
       maxCallsPerMinute: Number(row.max_calls_per_minute ?? 60),
       maxIdenticalCallStreak: Number(row.max_identical_call_streak ?? 3),
     },
+    quotaCheck: async () => {
+      const quota = await orgGuardStateFromRow(input.orgProfileId, row);
+      return {
+        exceeded: !quota.ok,
+        remaining: quota.remaining,
+        killSwitchEnabled: quota.killSwitchEnabled,
+        observeModeEnabled: quota.observeModeEnabled,
+      };
+    },
+    holdCheck: async ({ toolName: heldTool, paramsSha256 }) => {
+      const hold = await lookupHold(input.orgProfileId, heldTool, paramsSha256);
+      return hold ? { id: hold.id, status: hold.status } : { status: "none" };
+    },
+    holdClaim: async (holdId) => Boolean(await claimHold(input.orgProfileId, holdId)),
   });
 
   try {
     const receipt = await guard.guardToolCall({ toolName, params });
-    await persistGuardReceipt(input.orgProfileId, input.publicKeyPem, receipt);
-    await guard.flushReceiptAsync(receipt);
+    const persisted = await persistGuardReceipt(input.orgProfileId, input.publicKeyPem, receipt);
+    const decisionMeta = {
+      decision: receipt.decision,
+      receiptId: receipt.id,
+      receiptHash: receipt.receipt_hash,
+      forwarded: false,
+    };
+    if (!persisted) {
+      return rpcError(request.id, -32000, "MCP receipt was not persisted", decisionMeta);
+    }
     if (upstream) {
       const forwarded = await forwardUpstream(upstream, request);
-      if (forwarded) {
-        return {
-          ...forwarded,
-          result: {
-            ...((forwarded.result as Record<string, unknown>) ?? {}),
-            _halogate: { decision: receipt.decision, receiptId: receipt.id, receiptHash: receipt.receipt_hash },
-          },
-        };
+      if (!forwarded) {
+        return rpcError(request.id, -32002, "MCP upstream tools/call failed", {
+          ...decisionMeta,
+          forwarded: false,
+        });
       }
+      return {
+        ...forwarded,
+        result: {
+          ...((forwarded.result as Record<string, unknown>) ?? {}),
+          _halogate: { ...decisionMeta, forwarded: true },
+        },
+      };
     }
+    const snapshot = (receipt.sequence_snapshot ?? {}) as {
+      observeMode?: boolean;
+      enforced?: boolean;
+    };
+    const observed = Boolean(snapshot.observeMode) && receipt.decision !== "ALLOW";
     return rpcResult(request.id, {
-      content: [{ type: "text", text: `ALLOW ${toolName}` }],
-      _halogate: { decision: receipt.decision, receiptId: receipt.id, receiptHash: receipt.receipt_hash },
+      content: [
+        {
+          type: "text",
+          text: observed
+            ? `OBSERVE ${receipt.decision} ${toolName}. Receipt recorded. Enforcement is off, and no MCP upstream URL is set, so the tool was not forwarded.`
+            : `ALLOW ${toolName}. Receipt recorded. No MCP upstream URL is set, so the tool was not forwarded.`,
+        },
+      ],
+      _halogate: { ...decisionMeta, observeMode: Boolean(snapshot.observeMode), enforced: snapshot.enforced !== false },
     });
   } catch (err) {
     if (err instanceof HalogatePolicyError) {
-      await persistGuardReceipt(input.orgProfileId, input.publicKeyPem, err.receipt);
-      await guard.flushReceiptAsync(err.receipt);
+      const persisted = await persistGuardReceipt(input.orgProfileId, input.publicKeyPem, err.receipt);
+      const hold =
+        err.decision === "STEP_UP_REQUIRED"
+          ? await lookupHold(input.orgProfileId, toolName, err.receipt.params_sha256)
+          : null;
       return rpcError(request.id, -32003, `${err.decision}: ${err.code}`, {
         decision: err.decision,
         code: err.code,
         receiptId: err.receipt.id,
         receiptHash: err.receipt.receipt_hash,
+        persisted,
+        forwarded: false,
+        holdId: hold?.id ?? null,
+        holdStatus: hold?.status ?? null,
       });
     }
     logger.error("[mcp] tools/call failed", err instanceof Error ? err.message : err);
@@ -164,27 +211,39 @@ export async function handleMcpRpc(input: {
   }
 }
 
-async function loadLatestReceiptHeads(orgProfileId: string): Promise<Record<string, string>> {
-  const receipts = await pool.query(
-    `SELECT mandate_id, receipt_hash FROM execution_receipts
-     WHERE org_profile_id = $1
-     ORDER BY executed_at DESC, created_at DESC`,
-    [orgProfileId],
-  );
-  const heads: Record<string, string> = {};
-  for (const receipt of receipts.rows) {
-    const mandateId = String(receipt.mandate_id ?? "");
-    if (mandateId && !heads[mandateId]) heads[mandateId] = String(receipt.receipt_hash ?? "");
+function parseIssuedMandate(value: unknown): HumanMandateToken | null {
+  if (!value) return null;
+  if (typeof value === "string") {
+    try {
+      return JSON.parse(value) as HumanMandateToken;
+    } catch {
+      return null;
+    }
   }
-  return heads;
+  if (typeof value === "object") return value as HumanMandateToken;
+  return null;
+}
+
+async function loadLatestReceiptHead(
+  orgProfileId: string,
+  mandateId: string,
+): Promise<Record<string, string> | undefined> {
+  const receipts = await pool.query(
+    `SELECT receipt_hash FROM execution_receipts
+     WHERE org_profile_id = $1 AND mandate_id = $2
+     ORDER BY executed_at DESC, created_at DESC
+     LIMIT 1`,
+    [orgProfileId, mandateId],
+  );
+  const hash = receipts.rows[0]?.receipt_hash;
+  return hash ? { [mandateId]: String(hash) } : undefined;
 }
 
 async function persistGuardReceipt(
   orgProfileId: string,
   publicKeyPem: string | null | undefined,
   receipt: { sidecar_signature_b64?: string },
-): Promise<void> {
-  if (!isCloudflareRuntime()) return;
+): Promise<boolean> {
   const ingested = await ingestSignedReceipt({
     orgProfileId,
     publicKeyPem,
@@ -193,7 +252,9 @@ async function persistGuardReceipt(
   });
   if (ingested.status >= 400) {
     logger.error("[mcp] in-process receipt ingest failed", ingested.body);
+    return false;
   }
+  return true;
 }
 
 async function forwardUpstream(url: string, request: JsonRpcRequest): Promise<Record<string, unknown> | null> {

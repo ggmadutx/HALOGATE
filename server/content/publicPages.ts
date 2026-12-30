@@ -88,8 +88,8 @@ await guard.guardToolCall({
       "/docs/sdk",
       `<p class="muted">Docs</p>
       <h1>Guard SDK</h1>
-      <p><code>@halogate/guard</code> is the TypeScript circuit breaker. <code>quickStart()</code> loads the workspace sidecar keypair and the issuer-signed mandate from <code>GET /api/v1/sidecar/bootstrap</code> when an ingest URL is present.</p>
-      <p>Money-tool USD is read from the payload: <code>amountUsd</code>, Stripe integer cents, or <code>amount</code>. Nested Stripe writes are included.</p>
+      <p><code>@halogate/guard</code> is the TypeScript circuit breaker. <code>quickStart()</code> loads the workspace sidecar keypair and the issuer-signed mandate from <code>GET /api/v1/sidecar/bootstrap</code> when an ingest URL is present. Each guarded call reads <code>GET /api/v1/sidecar/quota</code> and denies with <code>MONTHLY_QUOTA_EXCEEDED</code> when the plan cap is already used, or <code>KILL_SWITCH_ACTIVE</code> when the workspace kill switch is on. Observe mode still writes the would-be decision and receipt, and it does not block the tool. The kill switch still enforces. A <code>STEP_UP_REQUIRED</code> call waits as a human hold. After a person approves it in the console, retry the same call and the receipt is <code>ALLOW</code> with <code>HUMAN_HOLD_APPROVED</code>. A deny answers the hold with <code>HUMAN_HOLD_DENIED</code>.</p>
+      <p>Money-tool USD is read from the payload: <code>amountUsd</code>, Stripe integer cents, <code>amount</code>, or a Stripe <code>{ value, currency }</code> minor-unit object. Nested Stripe writes and Treasury tools such as <code>send_money</code> and <code>convert_currency</code> are included.</p>
       <p>If the Halogate API is unreachable, the host agent keeps running and receipts fall back to a local queue. Ingest is awaited when the API is available.</p>
       <p>Package: <a href="https://www.npmjs.com/package/@halogate/guard">@halogate/guard</a>.</p>`,
     ),
@@ -104,7 +104,7 @@ await guard.guardToolCall({
       `<p class="muted">Docs</p>
       <h1>MCP intercept</h1>
       <p>Hosted intercept is <code>POST https://halogate.io/mcp</code> with header <code>x-api-key</code>. The same handler is available at <code>/api/v1/mcp</code>.</p>
-      <p>Supported methods: <code>initialize</code>, <code>tools/list</code>, <code>tools/call</code>. Halogate evaluates the tool call against the issued mandate, writes a receipt, then forwards or stops the call.</p>
+      <p>Supported methods: <code>initialize</code>, <code>tools/list</code>, <code>tools/call</code>. Halogate evaluates the tool call against the issued mandate and writes a receipt on every call. It forwards the call only when an MCP upstream URL is set. Without an upstream, an allowed call is recorded and is not executed. In observe mode, a would-be deny is receipted and the intercept does not return a policy error. A step-up returns an error until a person answers the hold in the console; retry the same call after approval.</p>
       <p>Copy the MCP URL and masked key from the console. Reveal the key only when you need to paste it into a client.</p>`,
     ),
   },
@@ -124,6 +124,9 @@ await guard.guardToolCall({
         <li>Maximum calls per minute</li>
         <li>Maximum identical-call streak</li>
         <li>Optional step-up webhook on Pro and Scale</li>
+        <li>Workspace kill switch that denies every guarded call</li>
+        <li>Observe mode that receipts the would-be decision without blocking the tool</li>
+        <li>Human hold a person can approve or deny in the console</li>
       </ul>
       <p>Decisions are <code>ALLOW</code>, <code>DENY</code>, <code>STEP_UP_REQUIRED</code>, and <code>LOOP_DETECTED_DENY</code>. Halogate reads the payload amount. It does not take the agent's word for a spend figure that is missing from the payload.</p>`,
     ),

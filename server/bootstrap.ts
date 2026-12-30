@@ -3,6 +3,7 @@ import { pool } from "./db";
 import { encryptSecret } from "./lib/session";
 import { issueAndStoreMandate } from "./lib/mandateIssuer";
 import { ensureWebhookSecret } from "./lib/webhookDelivery";
+import { ensureHumanHoldsSchema } from "./lib/humanHolds";
 import { isCloudflareRuntime } from "./lib/cloudflareRuntime";
 import { D1_SCHEMA_SQL } from "./lib/d1Schema";
 import { logger } from "./logger";
@@ -30,6 +31,8 @@ export async function ensureV1Schema(): Promise<void> {
     for (const statement of D1_SCHEMA_SQL.split(";").map((part) => part.trim()).filter(Boolean)) {
       await pool.query(statement);
     }
+    await pool.query(`ALTER TABLE org_profiles ADD COLUMN kill_switch_enabled INTEGER DEFAULT 0`).catch(() => undefined);
+    await pool.query(`ALTER TABLE org_profiles ADD COLUMN observe_mode_enabled INTEGER DEFAULT 0`).catch(() => undefined);
   } else {
     await pool.query(`
     CREATE TABLE IF NOT EXISTS org_profiles (
@@ -48,6 +51,8 @@ export async function ensureV1Schema(): Promise<void> {
       max_calls_per_minute int DEFAULT 60,
       max_identical_call_streak int DEFAULT 3,
       step_up_webhook_url text,
+      kill_switch_enabled boolean DEFAULT false,
+      observe_mode_enabled boolean DEFAULT false,
       monthly_guarded_calls int DEFAULT 0,
       usage_period_start timestamptz DEFAULT now(),
       created_at timestamptz DEFAULT now()
@@ -70,6 +75,8 @@ export async function ensureV1Schema(): Promise<void> {
   await pool.query(`ALTER TABLE org_profiles ADD COLUMN IF NOT EXISTS max_calls_per_minute int DEFAULT 60`);
   await pool.query(`ALTER TABLE org_profiles ADD COLUMN IF NOT EXISTS max_identical_call_streak int DEFAULT 3`);
   await pool.query(`ALTER TABLE org_profiles ADD COLUMN IF NOT EXISTS step_up_webhook_url text`);
+  await pool.query(`ALTER TABLE org_profiles ADD COLUMN IF NOT EXISTS kill_switch_enabled boolean DEFAULT false`);
+  await pool.query(`ALTER TABLE org_profiles ADD COLUMN IF NOT EXISTS observe_mode_enabled boolean DEFAULT false`);
   await pool.query(`ALTER TABLE org_profiles ADD COLUMN IF NOT EXISTS monthly_guarded_calls int DEFAULT 0`);
   await pool.query(`ALTER TABLE org_profiles ADD COLUMN IF NOT EXISTS usage_period_start timestamptz DEFAULT now()`);
   await pool.query(`ALTER TABLE org_profiles ALTER COLUMN industry SET DEFAULT 'software'`).catch(() => undefined);
@@ -172,6 +179,8 @@ export async function ensureV1Schema(): Promise<void> {
   await pool.query(`CREATE INDEX IF NOT EXISTS execution_receipts_org_mandate_idx ON execution_receipts (org_profile_id, mandate_id, executed_at)`);
   await pool.query(RECEIPTS_RLS_SQL);
   }
+
+  await ensureHumanHoldsSchema();
 
   const plaintextKeys = await pool.query(
     `SELECT id, sidecar_private_key_pem FROM org_profiles WHERE sidecar_private_key_pem LIKE '-----BEGIN%'`,

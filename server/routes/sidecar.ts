@@ -4,6 +4,8 @@ import { authenticateSidecar } from "../lib/sidecarAuth";
 import { resolvePlan } from "../lib/plans";
 import { pool } from "../db";
 import { loadIssuedMandate } from "../lib/mandateIssuer";
+import { readOrgGuardState } from "../lib/usage";
+import { claimHold, lookupHold, publicHold } from "../lib/humanHolds";
 
 const router = Router();
 
@@ -57,6 +59,21 @@ router.get("/bootstrap", async (req: Request, res: Response) => {
   });
 });
 
+router.get("/quota", async (req: Request, res: Response) => {
+  const auth = await authenticateSidecar(req, res);
+  if (!auth) return;
+  const quota = await readOrgGuardState(auth.orgProfileId);
+  return res.json({
+    plan: quota.plan,
+    monthlyLimit: quota.limit,
+    monthlyGuardedCalls: quota.used,
+    remaining: quota.remaining,
+    exceeded: !quota.ok,
+    killSwitchEnabled: quota.killSwitchEnabled,
+    observeModeEnabled: quota.observeModeEnabled,
+  });
+});
+
 router.get("/chain-head", async (req: Request, res: Response) => {
   const auth = await authenticateSidecar(req, res);
   if (!auth) return;
@@ -75,6 +92,27 @@ router.get("/chain-head", async (req: Request, res: Response) => {
   });
 
   return res.json({ mandateId, receiptHash: head });
+});
+
+router.get("/hold", async (req: Request, res: Response) => {
+  const auth = await authenticateSidecar(req, res);
+  if (!auth) return;
+  const toolName = typeof req.query.toolName === "string" ? req.query.toolName : "";
+  const paramsSha256 = typeof req.query.paramsSha256 === "string" ? req.query.paramsSha256 : "";
+  if (!toolName || !paramsSha256) {
+    return res.status(400).json({ error: "toolName and paramsSha256 are required" });
+  }
+  const hold = await lookupHold(auth.orgProfileId, toolName, paramsSha256);
+  if (!hold) return res.json({ status: "none" });
+  return res.json({ status: hold.status, hold: publicHold(hold) });
+});
+
+router.post("/holds/:id/claim", async (req: Request, res: Response) => {
+  const auth = await authenticateSidecar(req, res);
+  if (!auth) return;
+  const claimed = await claimHold(auth.orgProfileId, String(req.params.id || ""));
+  if (!claimed) return res.status(409).json({ error: "Hold is not approved", code: "HOLD_NOT_CLAIMABLE" });
+  return res.json({ ok: true, hold: publicHold(claimed) });
 });
 
 export default router;

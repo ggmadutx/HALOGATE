@@ -14,18 +14,26 @@ export class D1WindowStateStore implements WindowStateStore {
     mandateId: string,
     fn: (state: WindowState) => Promise<{ next: WindowState; result: T }> | { next: WindowState; result: T },
   ): Promise<T> {
-    await this.db.query(
-      `INSERT INTO mandate_window_counters (mandate_id, window_spend_usd, window_actions, duplicate_streak)
-       VALUES ($1, 0, 0, 0)
-       ON CONFLICT (mandate_id) DO NOTHING`,
-      [mandateId],
-    );
-    const result = await this.db.query(
+    let result = await this.db.query(
       `SELECT mandate_id, window_spend_usd, window_actions, last_params_sha256, last_allowed_params_sha256, duplicate_streak, window_expires_at
        FROM mandate_window_counters
        WHERE mandate_id = $1`,
       [mandateId],
     );
+    if (!result.rows[0]) {
+      await this.db.query(
+        `INSERT INTO mandate_window_counters (mandate_id, window_spend_usd, window_actions, duplicate_streak)
+         VALUES ($1, 0, 0, 0)
+         ON CONFLICT (mandate_id) DO NOTHING`,
+        [mandateId],
+      );
+      result = await this.db.query(
+        `SELECT mandate_id, window_spend_usd, window_actions, last_params_sha256, last_allowed_params_sha256, duplicate_streak, window_expires_at
+         FROM mandate_window_counters
+         WHERE mandate_id = $1`,
+        [mandateId],
+      );
+    }
     const row = result.rows[0] ?? {};
     const state: WindowState = {
       ...emptyWindowState(mandateId),

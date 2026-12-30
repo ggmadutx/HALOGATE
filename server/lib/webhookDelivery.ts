@@ -61,7 +61,7 @@ async function attemptDelivery(deliveryId: string, secret?: string): Promise<voi
 
   const webhookSecret = secret ?? (await ensureWebhookSecret(row.org_profile_id));
   const timestamp = new Date().toISOString();
-  const payloadString = JSON.stringify(row.payload);
+  const payloadString = typeof row.payload === "string" ? row.payload : JSON.stringify(row.payload);
   const signature = signWebhookPayload(timestamp, payloadString, webhookSecret);
   const attemptNumber = Number(row.attempt_number ?? 0) + 1;
 

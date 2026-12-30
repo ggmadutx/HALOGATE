@@ -1,6 +1,6 @@
 /**
  * Build @halogate/guard and copy a stable tarball into the public asset tree.
- * Hosted fallback: https://halogate.io/sdk/halogate-guard-1.0.0.tgz
+ * Hosted fallback: https://halogate.io/sdk/halogate-guard-1.1.0.tgz
  * Registry install: npm install @halogate/guard
  */
 import { copyFileSync, mkdirSync, readdirSync, rmSync } from "node:fs";
@@ -10,7 +10,7 @@ import { spawnSync } from "node:child_process";
 const root = process.cwd();
 const sdkDir = resolve(root, "packages/guard-sdk");
 const outDir = resolve(root, "client/public/sdk");
-const stableName = "halogate-guard-1.0.0.tgz";
+const stableName = "halogate-guard-1.1.0.tgz";
 
 function run(command: string, args: string[], cwd: string) {
   const result = spawnSync(command, args, { cwd, encoding: "utf8", stdio: "inherit" });

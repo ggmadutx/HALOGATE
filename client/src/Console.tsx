@@ -18,6 +18,15 @@ interface Receipt {
   anchor_type?: string;
 }
 
+interface HumanHold {
+  id: string;
+  toolName: string;
+  requestedUsd: number;
+  decisionReason: string;
+  status: string;
+  createdAt: string;
+}
+
 interface ConsoleState {
   orgProfileId: string;
   plan: string;
@@ -28,6 +37,8 @@ interface ConsoleState {
   mcpUrl?: string;
   mcpUpstreamUrl: string;
   bitcoinAnchoringEnabled: boolean;
+  killSwitchEnabled: boolean;
+  observeModeEnabled: boolean;
   anchoring?: {
     active: { label: string; description: string };
     bitcoin: { label: string; description: string };
@@ -73,6 +84,7 @@ function maskSecret(value: string) {
 export default function Console() {
   const [consoleState, setConsoleState] = useState<ConsoleState | null>(null);
   const [receipts, setReceipts] = useState<Receipt[]>([]);
+  const [holds, setHolds] = useState<HumanHold[]>([]);
   const [metrics, setMetrics] = useState({ totalGuardedCalls: 0, exposurePreventedUsd: 0, loopsKilled: 0 });
   const [anchor, setAnchor] = useState<{ type: string; batchId: string | null }>({ type: "RFC3161_TSA", batchId: null });
   const [filter, setFilter] = useState<Decision>("ALL");
@@ -89,12 +101,14 @@ export default function Console() {
   }, []);
 
   async function refresh() {
-    const [dash, ledger] = await Promise.all([
+    const [dash, ledger, holdPayload] = await Promise.all([
       api<ConsoleState>("/api/v1/console"),
       api<{ receipts: Receipt[]; metrics: typeof metrics; anchor: typeof anchor }>("/api/v1/receipts"),
+      api<{ holds: HumanHold[] }>("/api/v1/console/holds"),
     ]);
     setConsoleState(dash);
     setReceipts(ledger.receipts || []);
+    setHolds(holdPayload.holds || []);
     setMetrics(ledger.metrics);
     setAnchor(ledger.anchor);
     setStatus("");
@@ -168,6 +182,8 @@ await guard.guardToolCall({ toolName: "stripe.refund", params: { invoiceId: "inv
       body: JSON.stringify({
         limits: consoleState.limits,
         bitcoinAnchoringEnabled: consoleState.bitcoinAnchoringEnabled,
+        killSwitchEnabled: consoleState.killSwitchEnabled,
+        observeModeEnabled: consoleState.observeModeEnabled,
         mcpUpstreamUrl: consoleState.mcpUpstreamUrl,
       }),
     });
@@ -207,6 +223,18 @@ await guard.guardToolCall({ toolName: "stripe.refund", params: { invoiceId: "inv
       await refresh();
     } catch (err) {
       setStatus(err instanceof Error ? err.message : "Simulation failed");
+    } finally {
+      setBusy("");
+    }
+  }
+
+  async function answerHold(id: string, answer: "approve" | "deny") {
+    setBusy(`hold-${id}`);
+    try {
+      await api(`/api/v1/console/holds/${id}/${answer}`, { method: "POST", body: JSON.stringify({}) });
+      await refresh();
+    } catch (err) {
+      setStatus(err instanceof Error ? err.message : "Hold answer failed");
     } finally {
       setBusy("");
     }
@@ -270,6 +298,39 @@ await guard.guardToolCall({ toolName: "stripe.refund", params: { invoiceId: "inv
           <Kpi label="Timestamp anchor" value={anchor.batchId ? `${anchor.type}` : "RFC 3161 pending"} />
         </section>
 
+        <section className="console-holds">
+          <h2>Human holds</h2>
+          <p className="console-help">
+            A step-up waits here. Approve it, then retry the same call. Deny keeps that call blocked.
+          </p>
+          {holds.filter((hold) => hold.status === "pending").length === 0 ? (
+            <p className="console-help">No calls waiting for a person.</p>
+          ) : (
+            <ul className="console-hold-list">
+              {holds
+                .filter((hold) => hold.status === "pending")
+                .map((hold) => (
+                  <li key={hold.id} className="console-hold">
+                    <div>
+                      <strong>{hold.toolName}</strong>
+                      <span>
+                        ${Number(hold.requestedUsd).toFixed(2)} · {hold.decisionReason}
+                      </span>
+                    </div>
+                    <div className="console-actions">
+                      <button type="button" onClick={() => void answerHold(hold.id, "approve")} disabled={busy === `hold-${hold.id}`}>
+                        Approve
+                      </button>
+                      <button type="button" onClick={() => void answerHold(hold.id, "deny")} disabled={busy === `hold-${hold.id}`}>
+                        Deny
+                      </button>
+                    </div>
+                  </li>
+                ))}
+            </ul>
+          )}
+        </section>
+
         <section className="console-grid">
           <div className="console-panel">
             <h2>Policy</h2>
@@ -295,6 +356,32 @@ await guard.guardToolCall({ toolName: "stripe.refund", params: { invoiceId: "inv
                     onChange={(e) => setConsoleState({ ...consoleState, mcpUpstreamUrl: e.target.value })}
                     placeholder="https://mcp.example.com (optional; demo tools if empty)"
                   />
+                </label>
+                <label className="console-check">
+                  <span className="console-row">
+                    Kill switch
+                    <input
+                      type="checkbox"
+                      checked={Boolean(consoleState.killSwitchEnabled)}
+                      onChange={(e) => setConsoleState({ ...consoleState, killSwitchEnabled: e.target.checked })}
+                    />
+                  </span>
+                  <span className="console-help">
+                    When the kill switch is on, every guarded tool call is denied and receipted.
+                  </span>
+                </label>
+                <label className="console-check">
+                  <span className="console-row">
+                    Observe mode
+                    <input
+                      type="checkbox"
+                      checked={Boolean(consoleState.observeModeEnabled)}
+                      onChange={(e) => setConsoleState({ ...consoleState, observeModeEnabled: e.target.checked })}
+                    />
+                  </span>
+                  <span className="console-help">
+                    Observe mode still writes the would-be decision and receipt, and it does not block the tool. The kill switch still enforces.
+                  </span>
                 </label>
                 <label className="console-check">
                   <span className="console-row">
