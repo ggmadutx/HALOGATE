@@ -35,7 +35,8 @@ export async function createApp(options: { staticAssets?: boolean; scheduleJobs?
           req.path === "/insights" ||
           req.path.startsWith("/insights/") ||
           req.path === "/sitemap.xml" ||
-          req.path === "/robots.txt"
+          req.path === "/robots.txt" ||
+          req.path.startsWith("/sdk/")
         ) {
           return next();
         }

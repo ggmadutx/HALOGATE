@@ -4,6 +4,8 @@ dist
 server/public
 vite.config.ts.*
 *.tar.gz
+*.tgz
+client/public/sdk/*.tgz
 bin/claude
 
 # Environment variables - CRITICAL: Never commit secrets

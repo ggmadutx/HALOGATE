@@ -2,6 +2,12 @@
 
 Halogate is an agent runtime circuit breaker and cryptographic receipt engine. Guard every tool call, halt identical-call loops, cap spend, and mint a verifiable execution receipt.
 
+## Install
+
+```bash
+npm install @halogate/guard
+```
+
 ## 5-line quickstart
 
 ```ts
@@ -15,10 +21,13 @@ console.log(guard.getSidecarPublicKeyPem());
 
 ## MCP sidecar
 
-Point an MCP client at `POST /mcp` with `x-api-key`, or run the stdio proxy:
+Point an MCP client at `POST /mcp` with `x-api-key`:
 
 ```bash
-HALOGATE_API_KEY=hg_live_... HALOGATE_MCP_URL=http://localhost:5001/mcp npx tsx packages/mcp-sidecar/src/index.ts
+curl -sS https://halogate.io/mcp \
+  -H "content-type: application/json" \
+  -H "x-api-key: $HALOGATE_API_KEY" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"echo","arguments":{"message":"hello"}}}'
 ```
 
 `tools/call` is intercepted, guarded, and receipted before a demo tool or SSRF-checked upstream MCP URL executes.
