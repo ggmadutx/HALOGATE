@@ -56,6 +56,7 @@ export function SiteFooter() {
         <h2>Docs</h2>
         <a href="/docs">Overview</a>
         <a href="/docs/quickstart">Quickstart</a>
+        <a href="/docs/partner">Design partner</a>
         <a href="/docs/sdk">SDK</a>
         <a href="/docs/mcp">MCP intercept</a>
         <a href="/docs/receipts">Receipts</a>

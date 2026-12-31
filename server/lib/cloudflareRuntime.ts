@@ -20,6 +20,7 @@ export interface CloudflareBindings {
   STRIPE_PRICE_PRO?: string;
   STRIPE_PRICE_SCALE?: string;
   STRIPE_WEBHOOK_SECRET?: string;
+  HALOGATE_ALLOW_SIMULATED_BILLING?: string;
   HALOGATE_ALLOW_PRIVATE_EGRESS?: string;
   NODE_ENV?: string;
 }

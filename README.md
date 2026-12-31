@@ -19,6 +19,10 @@ console.log(guard.getSidecarPublicKeyPem());
 
 `quickStart()` loads the workspace sidecar keypair and the issuer-signed `HumanMandateToken` from `GET /api/v1/sidecar/bootstrap` when an ingest URL is present. Money-tool USD is extracted from the payload (`amountUsd`, Stripe integer cents, or `amount`). A money tool with no amount is denied as `AMOUNT_UNDETERMINED`. If the Halogate API is unreachable, the host agent keeps running and receipts fall back to a local queue.
 
+## Design partner path
+
+A refund-bot partner starts on Free at [`/docs/partner`](https://halogate.io/docs/partner): open a workspace, issue a mandate, put Halogate in front of the bot with the SDK or MCP, then keep the receipts.
+
 ## MCP sidecar
 
 Point an MCP client at `POST /mcp` with `x-api-key`:
@@ -27,7 +31,7 @@ Point an MCP client at `POST /mcp` with `x-api-key`:
 curl -sS https://halogate.io/mcp \
   -H "content-type: application/json" \
   -H "x-api-key: $HALOGATE_API_KEY" \
-  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"echo","arguments":{"message":"hello"}}}'
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"stripe.refund","arguments":{"invoiceId":"inv_1","amountUsd":25}}}'
 ```
 
 `tools/call` is intercepted, guarded, and receipted before a demo tool or SSRF-checked upstream MCP URL executes.
@@ -61,7 +65,7 @@ Agent tool call or MCP tools/call
 - **Pro $99** — 250,000 calls / month + Step-Up webhook alerts
 - **Scale $399** — unlimited calls, audit bundle export, Bitcoin OP_RETURN Opt-In Interest / Beta (Queued)
 
-When `STRIPE_SECRET_KEY` is unset, checkout runs in simulation mode and upgrades the workspace immediately.
+Local development can simulate Pro and Scale upgrades when `STRIPE_SECRET_KEY` is unset. Production on `halogate.io` refuses simulated paid upgrades. Live checkout needs Halogate Stripe secrets on Worker `halogate`: `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PRICE_PRO`, and `STRIPE_PRICE_SCALE`. The webhook URL is `https://halogate.io/api/v1/billing/webhook`.
 
 ## Cloudflare runtime
 
@@ -73,7 +77,7 @@ npx wrangler d1 migrations apply DB --local
 npm run cf:dev
 ```
 
-Set `SESSION_SECRET` in `.dev.vars` for local Wrangler and as a Worker secret for deploy:
+Set `SESSION_SECRET` in `.dev.vars` for local Wrangler and as a Worker secret for deploy. Local Wrangler can also set `HALOGATE_ALLOW_SIMULATED_BILLING=true` so console upgrades still work before Halogate Stripe keys exist. Do not put that flag on the production Worker.
 
 ```bash
 npx wrangler secret put SESSION_SECRET

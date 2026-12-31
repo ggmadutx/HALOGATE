@@ -1,16 +1,50 @@
 import { Router, type Request, type Response } from "express";
+import type Stripe from "stripe";
 import { pool } from "../db";
-import { PLANS, resolvePlan, type PlanId } from "../lib/plans";
+import {
+  appOrigin,
+  applyWorkspacePlan,
+  checkoutIntegrationIdentifier,
+  storeStripeCustomer,
+  customerIdFromCharge,
+  findOrgByStripeCustomer,
+  fulfillPaidCheckout,
+  getStripe,
+  invoiceSubscriptionId,
+  paidCheckoutReady,
+  priceIdForPlan,
+  requestOrigin,
+  simulatedBillingAllowed,
+  syncSubscription,
+} from "../lib/billing";
+import { resolvePlan, type PlanId } from "../lib/plans";
 import { readSession } from "../lib/session";
 import { logger } from "../logger";
 
 const router = Router();
 
-async function getStripe() {
-  const key = process.env.STRIPE_SECRET_KEY;
-  if (!key) return null;
-  const { default: Stripe } = await import("stripe");
-  return new Stripe(key);
+function localBrowserOrigin(req: Request): string | null {
+  for (const raw of [req.get("origin"), req.get("referer")]) {
+    if (!raw) continue;
+    try {
+      const url = new URL(raw);
+      if ((url.hostname === "localhost" || url.hostname === "127.0.0.1") && (url.protocol === "http:" || url.protocol === "https:")) {
+        return url.origin;
+      }
+    } catch {
+      continue;
+    }
+  }
+  const host = req.get("host") || "";
+  const hostname = host.split(":")[0];
+  if (hostname === "localhost" || hostname === "127.0.0.1") {
+    return requestOrigin(req.protocol, host);
+  }
+  return null;
+}
+
+function originFor(req: Request): string {
+  return localBrowserOrigin(req) || appOrigin(requestOrigin(req.protocol, req.get("host")));
 }
 
 router.post("/checkout", async (req: Request, res: Response) => {
@@ -22,78 +56,145 @@ router.post("/checkout", async (req: Request, res: Response) => {
   }
 
   if (planId === "free") {
-    await pool.query(`UPDATE org_profiles SET plan = 'free' WHERE id = $1`, [orgProfileId]);
-    await pool.query(`UPDATE billing_accounts SET plan = 'free', updated_at = now() WHERE org_profile_id = $1`, [orgProfileId]);
+    await applyWorkspacePlan(orgProfileId, "free", { status: "canceled", stripeSubscriptionId: null });
     return res.json({ plan: "free" });
   }
 
-  const stripe = await getStripe();
-  const origin = process.env.FRONTEND_URL || `${req.protocol}://${req.get("host")}`;
+  const origin = originFor(req);
+  const stripe = getStripe();
   if (!stripe) {
-    await pool.query(`UPDATE org_profiles SET plan = $2 WHERE id = $1`, [orgProfileId, planId]);
-    await pool.query(`UPDATE billing_accounts SET plan = $2, updated_at = now() WHERE org_profile_id = $1`, [orgProfileId, planId]);
+    if (
+      !simulatedBillingAllowed(origin, req.protocol) &&
+      !simulatedBillingAllowed(requestOrigin(req.protocol, req.get("host")), req.protocol)
+    ) {
+      return res.status(503).json({ error: "Checkout is not configured" });
+    }
+    await applyWorkspacePlan(orgProfileId, planId, { status: "active" });
     logger.info(`[billing] Simulated upgrade to ${planId} for ${orgProfileId}`);
     return res.json({ plan: planId, simulated: true });
   }
 
-  const priceEnv = planId === "pro" ? process.env.STRIPE_PRICE_PRO : process.env.STRIPE_PRICE_SCALE;
-  const session = await stripe.checkout.sessions.create({
-    mode: "subscription",
-    success_url: `${origin}/?upgraded=${planId}`,
-    cancel_url: `${origin}/?billing=cancel`,
-    line_items: priceEnv
-      ? [{ price: priceEnv, quantity: 1 }]
-      : [{
-          price_data: {
-            currency: "usd",
-            unit_amount: PLANS[planId].priceUsd * 100,
-            recurring: { interval: "month" },
-            product_data: { name: `Halogate ${PLANS[planId].label}` },
-          },
-          quantity: 1,
-        }],
-    metadata: { orgProfileId, plan: planId },
-  });
+  const ready = paidCheckoutReady();
+  if (!ready.ok) return res.status(503).json({ error: ready.error });
 
-  return res.json({ url: session.url, plan: planId });
+  const priceId = priceIdForPlan(planId);
+  if (!priceId) return res.status(503).json({ error: "Checkout prices are not configured" });
+
+  const org = await pool.query(
+    `SELECT stripe_customer_id, name FROM org_profiles WHERE id = $1`,
+    [orgProfileId],
+  );
+  const user = await pool.query(`SELECT email FROM users WHERE org_profile_id = $1 LIMIT 1`, [orgProfileId]);
+  let customerId = org.rows[0]?.stripe_customer_id ? String(org.rows[0].stripe_customer_id) : "";
+  if (!customerId) {
+    const customer = await stripe.customers.create({
+      email: typeof user.rows[0]?.email === "string" ? user.rows[0].email : undefined,
+      name: typeof org.rows[0]?.name === "string" ? org.rows[0].name : undefined,
+      metadata: { orgProfileId },
+    });
+    customerId = customer.id;
+    await storeStripeCustomer(orgProfileId, customerId);
+  }
+
+  try {
+    const session = await stripe.checkout.sessions.create({
+      mode: "subscription",
+      customer: customerId,
+      client_reference_id: orgProfileId,
+      success_url: `${origin}/console?upgraded=1&session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${origin}/console?billing=cancel`,
+      line_items: [{ price: priceId, quantity: 1 }],
+      metadata: { orgProfileId, plan: planId },
+      subscription_data: { metadata: { orgProfileId, plan: planId } },
+      integration_identifier: checkoutIntegrationIdentifier(),
+      managed_payments: { enabled: false },
+    });
+    return res.json({ url: session.url, plan: planId });
+  } catch (err) {
+    logger.error("[billing] checkout session failed", err instanceof Error ? err.message : err);
+    return res.status(502).json({ error: "Checkout session failed" });
+  }
 });
 
+router.post("/portal", async (req: Request, res: Response) => {
+  const orgProfileId = readSession(req);
+  if (!orgProfileId) return res.status(401).json({ error: "Authentication required" });
+  const stripe = getStripe();
+  if (!stripe) return res.status(503).json({ error: "Checkout is not configured" });
+  const org = await pool.query(`SELECT stripe_customer_id FROM org_profiles WHERE id = $1`, [orgProfileId]);
+  const customerId = org.rows[0]?.stripe_customer_id ? String(org.rows[0].stripe_customer_id) : "";
+  if (!customerId) return res.status(400).json({ error: "No Stripe customer is attached to this workspace" });
+  const portal = await stripe.billingPortal.sessions.create({
+    customer: customerId,
+    return_url: `${originFor(req)}/console`,
+  });
+  return res.json({ url: portal.url });
+});
+
+async function readWebhookEvent(req: Request, stripe: Stripe): Promise<Stripe.Event> {
+  const secret = process.env.STRIPE_WEBHOOK_SECRET;
+  const signature = req.headers["stripe-signature"];
+  if (!secret) {
+    throw Object.assign(new Error("Checkout webhook is not configured"), { status: 503 });
+  }
+  if (!signature || typeof signature !== "string") {
+    throw Object.assign(new Error("Stripe signature required"), { status: 400 });
+  }
+  const payload = Buffer.isBuffer(req.body) ? req.body : Buffer.from(typeof req.body === "string" ? req.body : "");
+  return stripe.webhooks.constructEventAsync(payload, signature, secret);
+}
+
 router.post("/webhook", async (req: Request, res: Response) => {
-  const stripe = await getStripe();
-  if (!stripe) return res.json({ received: true, simulated: true });
-
-  let event = req.body as {
-    type?: string;
-    data?: { object?: { metadata?: { orgProfileId?: string; plan?: string } } };
-  };
-  const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET;
-  if (webhookSecret) {
-    const signature = req.headers["stripe-signature"];
-    if (!signature || !Buffer.isBuffer(req.body)) {
-      return res.status(400).json({ error: "Stripe signature required" });
-    }
-    try {
-      event = stripe.webhooks.constructEvent(req.body, signature, webhookSecret) as typeof event;
-    } catch (err) {
-      logger.warn("[billing] webhook signature failed", err instanceof Error ? err.message : err);
-      return res.status(400).json({ error: "Invalid Stripe signature" });
-    }
-  } else if (Buffer.isBuffer(req.body)) {
-    try {
-      event = JSON.parse(req.body.toString("utf8"));
-    } catch {
-      event = {};
-    }
+  const stripe = getStripe();
+  if (!stripe) {
+    const origin = originFor(req);
+    if (simulatedBillingAllowed(origin, req.protocol)) return res.json({ received: true, simulated: true });
+    return res.status(503).json({ error: "Checkout is not configured" });
   }
 
-  if (event.type === "checkout.session.completed") {
-    const orgProfileId = event.data?.object?.metadata?.orgProfileId;
-    const plan = event.data?.object?.metadata?.plan;
-    if (orgProfileId && (plan === "pro" || plan === "scale")) {
-      await pool.query(`UPDATE org_profiles SET plan = $2 WHERE id = $1`, [orgProfileId, plan]);
-      await pool.query(`UPDATE billing_accounts SET plan = $2, updated_at = now() WHERE org_profile_id = $1`, [orgProfileId, plan]);
-    }
+  let event: Stripe.Event;
+  try {
+    event = await readWebhookEvent(req, stripe);
+  } catch (err) {
+    const status = typeof err === "object" && err && "status" in err ? Number((err as { status: number }).status) : 400;
+    logger.warn("[billing] webhook rejected", err instanceof Error ? err.message : err);
+    return res.status(status || 400).json({ error: err instanceof Error ? err.message : "Invalid Stripe webhook" });
   }
+
+  try {
+    if (event.type === "checkout.session.completed" || event.type === "checkout.session.async_payment_succeeded") {
+      await fulfillPaidCheckout(stripe, event.data.object as Stripe.Checkout.Session);
+    } else if (event.type === "customer.subscription.updated" || event.type === "customer.subscription.deleted") {
+      await syncSubscription(event.data.object as Stripe.Subscription);
+    } else if (event.type === "invoice.paid" || event.type === "invoice.payment_failed") {
+      const invoice = event.data.object as Stripe.Invoice;
+      const subscriptionId = invoiceSubscriptionId(invoice);
+      if (subscriptionId) {
+        const subscription = await stripe.subscriptions.retrieve(subscriptionId);
+        await syncSubscription(subscription);
+      }
+    } else if (
+      event.type === "charge.dispute.created" ||
+      event.type === "charge.refunded" ||
+      event.type === "radar.early_fraud_warning.created"
+    ) {
+      const object = event.data.object as { charge?: unknown; customer?: unknown };
+      const chargeId = typeof object.charge === "string" ? object.charge : event.type === "charge.refunded" ? String((event.data.object as { id?: string }).id || "") : null;
+      const customerId =
+        (typeof object.customer === "string" ? object.customer : null) || (await customerIdFromCharge(stripe, chargeId));
+      const orgProfileId = await findOrgByStripeCustomer(customerId);
+      if (orgProfileId) {
+        await pool.query(`UPDATE billing_accounts SET status = $2, updated_at = now() WHERE org_profile_id = $1`, [
+          orgProfileId,
+          event.type === "charge.refunded" ? "refunded" : "review",
+        ]);
+      }
+    }
+  } catch (err) {
+    logger.error("[billing] webhook handler failed", err instanceof Error ? err.message : err);
+    return res.status(500).json({ error: "Webhook handler failed" });
+  }
+
   return res.json({ received: true });
 });
 

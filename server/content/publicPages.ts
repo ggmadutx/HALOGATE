@@ -10,6 +10,7 @@ export interface PublicPage {
 const DOCS_NAV: Array<{ href: string; label: string }> = [
   { href: "/docs", label: "Overview" },
   { href: "/docs/quickstart", label: "Quickstart" },
+  { href: "/docs/partner", label: "Design partner" },
   { href: "/docs/sdk", label: "SDK" },
   { href: "/docs/mcp", label: "MCP intercept" },
   { href: "/docs/mandates", label: "Mandates" },
@@ -38,9 +39,10 @@ export const PUBLIC_PAGES: PublicPage[] = [
       <h1>Halogate docs</h1>
       <p>Halogate sits in front of money tools. It reads the payload USD, applies your mandate, and writes a signed receipt for allow, deny, step-up, or loop stop.</p>
       <h2>Start here</h2>
-      <p><a href="/docs/quickstart">Quickstart</a> opens a workspace, installs <code>@halogate/guard</code>, and runs one guarded refund.</p>
+      <p><a href="/docs/quickstart">Quickstart</a> opens a workspace, installs <code>@halogate/guard</code>, and runs one guarded refund. A design partner with a refund bot should start at <a href="/docs/partner">/docs/partner</a>.</p>
       <h2>What you can read next</h2>
       <ul>
+        <li><a href="/docs/partner">Design partner</a> — put one live refund bot behind Halogate on Free.</li>
         <li><a href="/docs/sdk">SDK</a> — wrap a tool call in TypeScript.</li>
         <li><a href="/docs/mcp">MCP intercept</a> — point a client at <code>https://halogate.io/mcp</code>.</li>
         <li><a href="/docs/mandates">Mandates</a> — cap the action, window, rate, and loop streak.</li>
@@ -76,7 +78,56 @@ await guard.guardToolCall({
   toolName: "stripe.refund",
   params: { invoiceId: "inv_1", amountUsd: 25 },
 });</code></pre>
-      <p>A $25 refund under the cap is <code>ALLOW</code>. A $400 refund is <code>DENY</code>. A money tool with no readable USD is denied as <code>AMOUNT_UNDETERMINED</code>.</p>`,
+      <p>A $25 refund under the cap is <code>ALLOW</code>. A $400 refund is <code>DENY</code>. A money tool with no readable USD is denied as <code>AMOUNT_UNDETERMINED</code>.</p>
+      <p>If the agent speaks MCP, follow the <a href="/docs/partner">design partner path</a>.</p>`,
+    ),
+  },
+  {
+    path: "/docs/partner",
+    title: "Design partner onboarding",
+    description: "Put one live refund bot behind Halogate, keep the receipts, and verify them.",
+    docs: true,
+    body: docsShell(
+      "/docs/partner",
+      `<p class="muted">Docs</p>
+      <h1>Bring one live refund bot</h1>
+      <p>This path is for a design partner. Start on Free. Halogate sits in front of the money call, reads the payload USD, applies the mandate, and writes a signed receipt. Paid checkout is not required for this intercept.</p>
+      <ol>
+        <li>Open the <a href="/console">console</a>. Halogate creates a private Free workspace and masks the API key until you reveal it.</li>
+        <li>Issue a money mandate. Defaults are $250 per action and a $1,000 window.</li>
+        <li>Put Halogate in front of the refund bot with the SDK or with MCP intercept.</li>
+        <li>Run a $25 <code>stripe.refund</code> and a $400 <code>stripe.refund</code>. The ledger should show <code>ALLOW</code> and <code>DENY</code>.</li>
+        <li>Keep the receipts. Download the workspace public key and verify later. Scale audit export is not required for this first intercept.</li>
+      </ol>
+      <h2>SDK path</h2>
+      <p>Install <code>@halogate/guard</code> and wrap the refund call. Copy the live snippet from the console.</p>
+      <pre><code>npm install @halogate/guard</code></pre>
+      <pre><code>import { HalogateGuard } from "@halogate/guard";
+
+const guard = await HalogateGuard.quickStart({
+  apiKey: process.env.HALOGATE_API_KEY!,
+  ingestEndpointUrl: "https://halogate.io/api/v1/receipts",
+  limits: { perActionMaxUsd: 250, cumulativeWindowMaxUsd: 1000 },
+});
+
+await guard.guardToolCall({
+  toolName: "stripe.refund",
+  params: { invoiceId: "inv_1", amountUsd: 25 },
+});</code></pre>
+      <h2>MCP path</h2>
+      <p>Point the MCP client at <code>POST https://halogate.io/mcp</code> with header <code>x-api-key</code>. Save the refund bot MCP URL in the console Policy field <strong>MCP upstream URL</strong>. Without that upstream, Halogate still decides and receipts the call, and it does not execute the refund.</p>
+      <pre><code>curl -sS https://halogate.io/mcp \\
+  -H "content-type: application/json" \\
+  -H "x-api-key: $HALOGATE_API_KEY" \\
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"stripe.refund","arguments":{"invoiceId":"inv_1","amountUsd":25}}}'</code></pre>
+      <p>A money tool with no readable USD is denied as <code>AMOUNT_UNDETERMINED</code>. Turn on observe mode in the console for the first live intercept if you want the would-be decision receipted without blocking the tool. The kill switch still enforces.</p>
+      <h2>What to send back</h2>
+      <ul>
+        <li>Whether the bot uses the SDK or MCP</li>
+        <li>The MCP upstream URL, if the bot is an MCP server</li>
+        <li>One allowed refund receipt hash and one denied refund receipt hash from the console ledger</li>
+      </ul>
+      <p>RFC 3161 is the active timestamp. Bitcoin OP_RETURN stays Opt-In Interest / Beta (Queued).</p>`,
     ),
   },
   {
@@ -105,7 +156,12 @@ await guard.guardToolCall({
       <h1>MCP intercept</h1>
       <p>Hosted intercept is <code>POST https://halogate.io/mcp</code> with header <code>x-api-key</code>. The same handler is available at <code>/api/v1/mcp</code>.</p>
       <p>Supported methods: <code>initialize</code>, <code>tools/list</code>, <code>tools/call</code>. Halogate evaluates the tool call against the issued mandate and writes a receipt on every call. It forwards the call only when an MCP upstream URL is set. Without an upstream, an allowed call is recorded and is not executed. In observe mode, a would-be deny is receipted and the intercept does not return a policy error. A step-up returns an error until a person answers the hold in the console; retry the same call after approval.</p>
-      <p>Copy the MCP URL and masked key from the console. Reveal the key only when you need to paste it into a client.</p>`,
+      <p>Save the live MCP server URL in the console Policy field <strong>MCP upstream URL</strong> before a refund bot should execute. Copy the MCP URL and masked key from the console. Reveal the key only when you need to paste it into a client.</p>
+      <pre><code>curl -sS https://halogate.io/mcp \\
+  -H "content-type: application/json" \\
+  -H "x-api-key: $HALOGATE_API_KEY" \\
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"stripe.refund","arguments":{"invoiceId":"inv_1","amountUsd":25}}}'</code></pre>
+      <p>Design partners can follow <a href="/docs/partner">/docs/partner</a>.</p>`,
     ),
   },
   {
@@ -254,7 +310,7 @@ await guard.guardToolCall({
       <h2>Accounts and keys</h2>
       <p>A console visit can create a workspace. Keep API keys private. Rotate a key from the console if it is exposed.</p>
       <h2>Plans</h2>
-      <p>Free includes 10,000 guarded calls a month. Pro is $99 for 250,000 calls and step-up webhooks. Scale is $399 with audit export. Checkout may be unavailable until billing is enabled for a workspace.</p>
+      <p>Free includes 10,000 guarded calls a month. Pro is $99 for 250,000 calls and step-up webhooks. Scale is $399 with audit export. Paid upgrades go through Stripe Checkout on the Halogate console.</p>
       <h2>No certification claim</h2>
       <p>Use of Halogate is not a SOC 2 report, an ISO certificate, or legal advice. Published insights include earlier writing and should be read with the note on those pages.</p>
       <h2>Contact</h2>

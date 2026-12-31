@@ -124,6 +124,12 @@ export default function Console() {
           body: JSON.stringify({}),
         });
         await refresh();
+        const params = new URLSearchParams(window.location.search);
+        if (params.get("upgraded") === "1") {
+          setStatus("Payment received. The workspace plan updates when Stripe confirms the subscription.");
+        } else if (params.get("billing") === "cancel") {
+          setStatus("Checkout canceled. The workspace plan is unchanged.");
+        }
       } catch (err) {
         setStatus(err instanceof Error ? err.message : "Failed to load console");
       }
@@ -159,14 +165,14 @@ await guard.guardToolCall({ toolName: "stripe.refund", params: { invoiceId: "inv
     ? `curl -sS ${window.location.origin}/mcp \\
   -H "content-type: application/json" \\
   -H "x-api-key: ${visibleKey}" \\
-  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"echo","arguments":{"message":"hello"}}}'`
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"stripe.refund","arguments":{"invoiceId":"inv_1","amountUsd":25}}}'`
     : "";
 
   const copyMcpSnippet = consoleState
     ? `curl -sS ${window.location.origin}/mcp \\
   -H "content-type: application/json" \\
   -H "x-api-key: ${consoleState.apiKey}" \\
-  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"echo","arguments":{"message":"hello"}}}'`
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"stripe.refund","arguments":{"invoiceId":"inv_1","amountUsd":25}}}'`
     : "";
 
   async function copy(label: string, value: string) {
@@ -192,12 +198,38 @@ await guard.guardToolCall({ toolName: "stripe.refund", params: { invoiceId: "inv
   }
 
   async function checkout(plan: "pro" | "scale") {
-    const result = await api<{ url?: string; simulated?: boolean }>("/api/v1/billing/checkout", {
-      method: "POST",
-      body: JSON.stringify({ plan }),
-    });
-    if (result.url) window.location.href = result.url;
-    else await refresh();
+    setBusy("checkout");
+    try {
+      const result = await api<{ url?: string; simulated?: boolean }>("/api/v1/billing/checkout", {
+        method: "POST",
+        body: JSON.stringify({ plan }),
+      });
+      if (result.url) {
+        window.location.href = result.url;
+        return;
+      }
+      await refresh();
+      setStatus(result.simulated ? `Local checkout simulated the ${plan} upgrade.` : `Workspace is now on ${plan}.`);
+    } catch (err) {
+      setStatus(err instanceof Error ? err.message : "Checkout failed");
+    } finally {
+      setBusy("");
+    }
+  }
+
+  async function openBillingPortal() {
+    setBusy("portal");
+    try {
+      const result = await api<{ url?: string }>("/api/v1/billing/portal", {
+        method: "POST",
+        body: JSON.stringify({}),
+      });
+      if (result.url) window.location.href = result.url;
+    } catch (err) {
+      setStatus(err instanceof Error ? err.message : "Billing portal failed");
+    } finally {
+      setBusy("");
+    }
   }
 
   async function exportBundle() {
@@ -289,6 +321,20 @@ await guard.guardToolCall({ toolName: "stripe.refund", params: { invoiceId: "inv
               {busy === "mandate" ? "Issuing…" : "Issue mandate"}
             </button>
           </div>
+        </section>
+
+        <section className="console-path">
+          <h2>Put one refund bot behind Halogate</h2>
+          <ol>
+            <li>Issue a money mandate.</li>
+            <li>Copy the SDK snippet or the MCP intercept.</li>
+            <li>For MCP, save the refund-bot upstream URL in Policy.</li>
+            <li>Run a $25 refund and a $400 refund.</li>
+            <li>Keep the receipts in the ledger.</li>
+          </ol>
+          <p className="console-help">
+            Free is enough for this first intercept. Full path: <a href="/docs/partner">/docs/partner</a>.
+          </p>
         </section>
 
         <section className="console-kpis">
@@ -439,7 +485,7 @@ await guard.guardToolCall({ toolName: "stripe.refund", params: { invoiceId: "inv
             </div>
             <pre>{mcpSnippet}</pre>
             <p className="console-help">
-              Keys stay masked until you reveal them. Copy still places the live key on the clipboard. Point MCP clients at {window.location.origin}/mcp.
+              Keys stay masked until you reveal them. Copy still places the live key on the clipboard. Point MCP clients at {window.location.origin}/mcp. Save the refund-bot MCP URL in Policy before an allowed call should execute.
             </p>
             {consoleState?.issuedMandate && (
               <p className="console-help">
@@ -533,8 +579,15 @@ await guard.guardToolCall({ toolName: "stripe.refund", params: { invoiceId: "inv
               </span>
             </label>
             <div className="console-actions" style={{ marginTop: 16, flexDirection: "column" }}>
-              <button type="button" onClick={() => void checkout("pro")}>Upgrade to Pro $99</button>
-              <button type="button" onClick={() => void checkout("scale")}>Upgrade to Scale $399</button>
+              <button type="button" onClick={() => void checkout("pro")} disabled={busy === "checkout"}>
+                {busy === "checkout" ? "Opening checkout…" : "Upgrade to Pro $99"}
+              </button>
+              <button type="button" onClick={() => void checkout("scale")} disabled={busy === "checkout"}>
+                {busy === "checkout" ? "Opening checkout…" : "Upgrade to Scale $399"}
+              </button>
+              <button type="button" onClick={() => void openBillingPortal()} disabled={busy === "portal"}>
+                {busy === "portal" ? "Opening billing…" : "Manage billing"}
+              </button>
               <button type="button" onClick={() => void rotateKeys()} disabled={busy === "rotate"}>
                 {busy === "rotate" ? "Rotating keys…" : "Rotate sidecar API key and Ed25519 keypair"}
               </button>
