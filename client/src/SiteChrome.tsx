@@ -71,7 +71,11 @@ export function SiteFooter() {
         <a href="/trust">Trust center</a>
         <a href="/security">Security</a>
         <a href="/privacy">Privacy</a>
+        <a href="/cookies">Cookies</a>
         <a href="/terms">Terms</a>
+        <a href="/dpa">DPA</a>
+        <a href="/subprocessors">Subprocessors</a>
+        <a href="/status">Status</a>
       </div>
     </footer>
   );

@@ -30,7 +30,8 @@ p, li { line-height: 1.65; color: #3f3a33; }
 code, pre { font-family: var(--mono); }
 pre { overflow: auto; background: var(--raised); border: 1px solid var(--rule); padding: 16px; }
 table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 14px; }
-th, td { border-top: 1px solid var(--rule); padding: 8px 8px 8px 0; text-align: left; vertical-align: top; }
+th, td { border-top: 1px solid var(--rule); padding: 10px 24px 10px 0; text-align: left; vertical-align: top; }
+th:last-child, td:last-child { padding-right: 0; }
 .card { display: block; padding: 16px 0; border-bottom: 1px solid var(--rule); text-decoration: none; }
 .muted, .archive-note { color: var(--ink-soft); font-size: 14px; }
 .archive-note { padding: 12px 0 4px; border-bottom: 1px solid var(--rule); margin-bottom: 20px; }
@@ -50,4 +51,5 @@ th, td { border-top: 1px solid var(--rule); padding: 8px 8px 8px 0; text-align: 
   .site-header { flex-wrap: wrap; }
   .site-header nav { order: 3; width: 100%; }
   .docs-shell, .site-footer { grid-template-columns: 1fr; }
+  table { display: block; overflow-x: auto; }
 }

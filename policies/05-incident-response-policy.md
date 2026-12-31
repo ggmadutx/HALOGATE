@@ -1,224 +1,80 @@
 # Incident Response Policy
 
-**Document ID:** POL-005  
-**Version:** 1.0  
-**Effective Date:** January 10, 2026  
-**Owner:** Founder/CEO  
-**Classification:** Internal  
-**Review Cycle:** Annual
-
----
+| Field | Value |
+| --- | --- |
+| Document ID | POL-005 |
+| Version | 2.0-draft |
+| Status | Draft for Owner review. Not approved. Not in force. |
+| Written | 31 December 2026 |
+| Owner | Owner, Founder, and Counsel |
+| Classification | Internal |
+| Review cycle | Annual after approval, and after a Critical incident |
+| Service scope | Halogate V1 |
 
 ## 1. Purpose
 
-This policy establishes procedures for detecting, responding to, and recovering from security incidents to minimize impact and protect Halogate and our customers.
+This policy defines how Halogate detects, contains, recovers from, and reviews security and availability incidents.
 
 ## 2. Scope
 
-This policy covers all security incidents affecting:
+This policy applies to production, internal administrative systems, receipts, workspace data, and public vulnerability reports.
 
-- Halogate infrastructure and applications
-- Customer data
-- Company data and systems
-- Third-party integrations
+## 3. Incident criteria
 
-## 3. Incident Definition
+An incident includes any of the following:
 
-### 3.1 Security Incident
+1. Unauthorized access to GitHub, Cloudflare, D1, Stripe, or a workspace
+2. Exposure of an API key, session secret, or signing key
+3. Confirmed personal-data exposure
+4. Production outage or degraded `/api/health`
+5. Receipt-chain integrity failure
+6. Successful abuse of the guard, MCP intercept, or console
 
-Any event that threatens the confidentiality, integrity, or availability of information systems or data, including:
+## 4. Severity and response start
 
-- Unauthorized access to systems or data
-- Data breaches or leaks
-- Malware or ransomware
-- Denial of service attacks
-- Insider threats
-- Lost or stolen devices with company data
-- Credential compromise
+| Severity | Example | Start response |
+| --- | --- | --- |
+| Critical | Production unavailable, confirmed data exposure, key compromise | Immediate |
+| High | Exploitable vulnerability, suspected unauthorized access | Within 4 hours |
+| Medium | Contained issue with limited impact | Within 1 business day |
+| Low | Failed probe or policy miss with no data impact | Within 3 business days |
 
-### 3.2 Incident Severity Levels
+## 5. Roles
 
-| Severity     | Definition                           | Examples                                   | Response Time             |
-| ------------ | ------------------------------------ | ------------------------------------------ | ------------------------- |
-| **Critical** | Active breach, customer data at risk | Data exfiltration, production down         | Immediate (within 1 hour) |
-| **High**     | Significant threat, potential impact | Vulnerability exploited, credential leak   | Within 4 hours            |
-| **Medium**   | Contained threat, limited impact     | Phishing attempt blocked, anomaly detected | Within 24 hours           |
-| **Low**      | Minor issue, no data impact          | Failed login attempts, policy violation    | Within 72 hours           |
+The Owner is the incident commander. Any person who observes an incident shall report it to `security@halogate.io`.
 
-## 4. Incident Response Team
+## 6. Response requirements
 
-### 4.1 Team Structure
+1. Record the time, reporter, and observed facts.
+2. Classify severity.
+3. Contain the incident. Containment may include rotating exposed keys, disabling a workspace, or rolling back a deploy.
+4. Check `/status` and `/api/health`.
+5. Notify affected workspace contacts if personal data is involved.
+6. Recover and verify health, receipts, and access.
+7. Complete a post-incident review for Critical and High events within 10 business days.
 
-| Role               | Primary                | Responsibilities                             |
-| ------------------ | ---------------------- | -------------------------------------------- |
-| Incident Commander | Founder/CEO            | Overall coordination, customer communication |
-| Technical Lead     | Senior Developer       | Technical investigation and remediation      |
-| Communications     | Designated Team Member | Internal/external communications             |
+SOP-013 is the execution procedure. Public vulnerability reports shall follow `/security` and POL-015.
 
-### 4.2 Contact Information
+## 7. Exceptions
 
-Maintained in secure internal documentation. All team members have 24/7 contact methods.
+A deviation from the response timetable requires written approval by the Owner and shall be recorded in the incident file.
 
-## 5. Incident Response Phases
+## 8. Records
 
-### Phase 1: Detection and Identification
+Incident records and post-incident reviews shall be retained for at least three years.
 
-**Objective:** Recognize and confirm security incidents
+## 9. Related documents
 
-**Actions:**
+POL-001, POL-014, POL-015, SOP-013, `/status`, `/security`
 
-- Monitor security alerts and logs
-- Receive reports from team members or customers
-- Validate incident authenticity
-- Classify severity level
-- Document initial findings
+## 10. Contact
 
-**Timeframe:** 0-2 hours
+`security@halogate.io`
 
-### Phase 2: Containment
+## 11. Approval
 
-**Objective:** Limit incident scope and prevent further damage
+This document is a draft prepared for Owner review. Writing is not approval.
 
-**Actions:**
-
-- Isolate affected systems if needed
-- Block malicious access
-- Preserve evidence (logs, snapshots)
-- Assess scope of impact
-- Implement temporary controls
-
-**Timeframe:** 2-8 hours (varies by severity)
-
-### Phase 3: Eradication
-
-**Objective:** Remove threat and close attack vectors
-
-**Actions:**
-
-- Identify root cause
-- Remove malware/unauthorized access
-- Patch vulnerabilities
-- Reset compromised credentials
-- Verify threat removal
-
-**Timeframe:** Hours to days (varies by complexity)
-
-### Phase 4: Recovery
-
-**Objective:** Restore normal operations securely
-
-**Actions:**
-
-- Restore systems from clean backups if needed
-- Verify system integrity
-- Implement additional monitoring
-- Gradual service restoration
-- Confirm normal operations
-
-**Timeframe:** Hours to days
-
-### Phase 5: Lessons Learned
-
-**Objective:** Improve future response
-
-**Actions:**
-
-- Conduct post-incident review
-- Document lessons learned
-- Update procedures as needed
-- Implement preventive measures
-- Share relevant learnings with team
-
-**Timeframe:** Within 2 weeks of resolution
-
-## 6. Notification Requirements
-
-### 6.1 Internal Notification
-
-| Severity | Notification                 | Timing          |
-| -------- | ---------------------------- | --------------- |
-| Critical | All team members             | Immediate       |
-| High     | Founder/CEO + affected teams | Within 4 hours  |
-| Medium   | Relevant team members        | Within 24 hours |
-| Low      | Document in incident log     | Within 72 hours |
-
-### 6.2 Customer Notification
-
-For incidents affecting customer data:
-
-- **Initial notification:** Within 72 hours of confirmation
-- **Content:** Nature of incident, data affected, actions taken, recommendations
-- **Method:** Direct contact (email, call) to security/privacy contacts
-- **Updates:** Regular updates until resolution
-
-### 6.3 Regulatory Notification
-
-Support customers with their regulatory notification obligations:
-
-- GDPR: 72-hour supervisory authority notification
-- Other regulations: As applicable
-
-## 7. Evidence Preservation
-
-For all incidents:
-
-- Capture system logs before any changes
-- Document timeline of events
-- Preserve network traffic data if available
-- Screenshot relevant screens
-- Maintain chain of custody
-
-## 8. Communication Templates
-
-Pre-approved communication templates maintained for:
-
-- Initial customer notification
-- Status updates
-- Resolution notification
-- Post-incident summary
-
-## 9. Incident Documentation
-
-All incidents documented with:
-
-- Incident ID and date/time
-- Detection method
-- Classification and severity
-- Systems and data affected
-- Timeline of response actions
-- Root cause analysis
-- Remediation steps taken
-- Lessons learned
-
-## 10. Testing and Training
-
-- **Tabletop exercises:** Quarterly (or at minimum semi-annually)
-- **Documentation review:** Annual
-- **Team training:** Upon onboarding and annual refresh
-
-## 11. Related Documents
-
-- Information Security Policy (POL-001)
-- Data Protection Policy (POL-004)
-- Business Continuity Policy (POL-008)
-
----
-
-**Approval:**
-
-| Role        | Name              | Date      |
-| ----------- | ----------------- | --------- |
-| Founder/CEO | GEOFFREY MADU JR. | 1/10/2026 |
-
-## Contact
-
-For questions about this policy:
-
-- **Policy Owner:** Founder/CEO
-- **Email:** security@halogate.io
-- **Location:** Dallas, Texas 75228
-- **Governing Law:** State of Texas, USA
-
----
-
-_Document Control: This policy was generated for Halogate's internal compliance program._
+| Role | Name | Action | Date | Signature |
+| --- | --- | --- | --- | --- |
+| Owner, Founder, and Counsel |  | Approve or reject |  |  |

@@ -1,198 +1,63 @@
 # Change Management Policy
 
-**Document ID:** POL-007  
-**Version:** 1.0  
-**Effective Date:** January 10, 2026  
-**Owner:** Founder/CEO  
-**Classification:** Internal  
-**Review Cycle:** Annual
-
----
+| Field | Value |
+| --- | --- |
+| Document ID | POL-007 |
+| Version | 2.0-draft |
+| Status | Draft for Owner review. Not approved. Not in force. |
+| Written | 31 December 2026 |
+| Owner | Owner, Founder, and Counsel |
+| Classification | Internal |
+| Review cycle | Annual after approval |
+| Service scope | Halogate V1 |
 
 ## 1. Purpose
 
-This policy establishes procedures for managing changes to Halogate's systems, applications, and infrastructure to minimize disruption and maintain security.
+This policy controls changes to Halogate code, schema, Worker configuration, secrets, and public notices.
 
 ## 2. Scope
 
-This policy applies to changes to:
+This policy applies to the `HALOGATE` repository, Worker `halogate`, D1 `halogate-v1`, Wrangler configuration, and public pages on `halogate.io`.
 
-- Production application code and configuration
-- Database schemas and data
-- Infrastructure and hosting configuration
-- Security controls and access permissions
-- Third-party integrations
+## 3. Change types
 
-## 3. Change Categories
+| Type | Examples | Approval |
+| --- | --- | --- |
+| Standard | Documentation, copy, dependency patch | Owner review |
+| Normal | Guard, receipt, console, MCP, billing, D1 migration | Review, typecheck, tests, then deploy only after Owner authorization |
+| Emergency | Production outage or critical vulnerability | Remediate first. Review immediately after. |
 
-### 3.1 Change Types
+## 4. Required checks before production deploy
 
-| Type          | Definition                       | Approval        | Examples                           |
-| ------------- | -------------------------------- | --------------- | ---------------------------------- |
-| **Standard**  | Low-risk, routine changes        | Pre-approved    | Dependency updates, minor UI fixes |
-| **Normal**    | Moderate risk, planned changes   | Peer review     | New features, API changes          |
-| **Emergency** | Urgent fixes for critical issues | Post-hoc review | Security patches, outage fixes     |
+1. `npx tsc --noEmit`
+2. Guard tests when guard, amount, mandate, or receipt behavior changes
+3. `npx tsx scripts/smoke-test-v1.ts` against the affected runtime
+4. Local Wrangler `/api/health` when Cloudflare runtime changes
+5. Confirmation that the deploy target is Worker `halogate`, D1 `halogate-v1`, and `halogate.io`
+6. Confirmation that `workers_dev` and `preview_urls` remain false
 
-### 3.2 Risk Assessment
+A production deploy shall occur only when the Owner authorizes it.
 
-Changes are assessed based on:
+## 5. Records
 
-- Impact on customers and data
-- Complexity and scope
-- Reversibility
-- Dependencies affected
+Halogate shall retain the pull request or commit, the test result, and the deploy note. SOP-010 is the execution procedure.
 
-## 4. Change Process
+## 6. Exceptions
 
-### 4.1 Standard Changes (Pre-Approved)
+An emergency change may proceed before ordinary review. The Owner shall review the change immediately after the production condition is contained.
 
-1. Developer implements change
-2. Automated tests pass
-3. Code review by another team member
-4. Deploy to production
-5. Monitor for issues
+## 7. Related documents
 
-**Timeframe:** Same day
+POL-011, POL-015, SOP-010
 
-### 4.2 Normal Changes
+## 8. Contact
 
-1. **Request:** Document change purpose and scope
-2. **Review:** Technical review by peer
-3. **Test:** Verify in development/staging
-4. **Approve:** Peer approval via PR
-5. **Deploy:** Scheduled deployment
-6. **Verify:** Post-deployment validation
-7. **Document:** Update documentation if needed
+`security@halogate.io`
 
-**Timeframe:** 1-5 business days
+## 9. Approval
 
-### 4.3 Emergency Changes
+This document is a draft prepared for Owner review. Writing is not approval.
 
-1. **Identify:** Critical issue requiring immediate action
-2. **Implement:** Fix with minimal viable change
-3. **Deploy:** Immediate deployment
-4. **Verify:** Confirm resolution
-5. **Document:** Post-hoc documentation within 24 hours
-6. **Review:** Retrospective within 1 week
-
-**Timeframe:** Immediate
-
-## 5. Approval Requirements
-
-| Change Type       | Approval Required                     |
-| ----------------- | ------------------------------------- |
-| Standard          | Automated (CI/CD checks)              |
-| Normal            | Peer review (1 approval minimum)      |
-| Emergency         | Any team member (post-hoc CEO review) |
-| Database schema   | Founder/CEO                           |
-| Security controls | Founder/CEO                           |
-| Infrastructure    | Founder/CEO                           |
-
-## 6. Code Review Requirements
-
-All production code changes require:
-
-- Automated tests passing
-- Code review by at least one other team member
-- No security vulnerabilities introduced
-- Documentation updated if applicable
-
-### 6.1 Review Checklist
-
-- [ ] Code follows project conventions
-- [ ] No secrets or credentials in code
-- [ ] Input validation for user data
-- [ ] Error handling implemented
-- [ ] Logging appropriate (no PII in logs)
-- [ ] Tests cover new functionality
-- [ ] Database queries are parameterized
-
-## 7. Deployment Practices
-
-### 7.1 Deployment Windows
-
-- **Preferred:** Business hours (easier monitoring)
-- **Avoid:** Fridays, holidays, major events
-- **Emergency:** Any time as needed
-
-### 7.2 Deployment Checklist
-
-- [ ] All tests passing
-- [ ] Code review approved
-- [ ] Database migrations tested
-- [ ] Rollback plan identified
-- [ ] Monitoring alerts configured
-
-### 7.3 Rollback Procedures
-
-For each deployment:
-
-- Know how to rollback quickly
-- Test rollback procedure for major changes
-- Maintain previous working version
-- Document rollback steps
-
-## 8. Database Changes
-
-Database schema changes require additional care:
-
-1. **Schema changes:** Must be backwards compatible
-2. **Data migrations:** Test with production-like data
-3. **Backup:** Verify recent backup exists
-4. **Approval:** Founder/CEO approval required
-
-## 9. Documentation
-
-### 9.1 Change Records
-
-All normal and emergency changes documented with:
-
-- Date and time
-- Description of change
-- Requester and approver
-- Systems affected
-- Test results
-- Deployment confirmation
-
-### 9.2 Version Control
-
-- All changes tracked in Git
-- Commit messages are descriptive
-- Pull requests document rationale
-- Release tags for significant versions
-
-## 10. Post-Implementation Review
-
-For significant changes:
-
-- Verify expected behavior
-- Monitor error rates and performance
-- Gather user feedback if applicable
-- Document lessons learned
-
-## 11. Related Documents
-
-- Information Security Policy (POL-001)
-- Incident Response Policy (POL-005)
-- Business Continuity Policy (POL-008)
-
----
-
-**Approval:**
-
-| Role        | Name              | Date      |
-| ----------- | ----------------- | --------- |
-| Founder/CEO | GEOFFREY MADU JR. | 1/10/2026 |
-
-## Contact
-
-For questions about this policy:
-
-- **Policy Owner:** Founder/CEO
-- **Email:** compliance@halogate.io
-- **Location:** Dallas, Texas 75228
-- **Governing Law:** State of Texas, USA
-
----
-
-_Document Control: This policy was generated for Halogate's internal compliance program._
+| Role | Name | Action | Date | Signature |
+| --- | --- | --- | --- | --- |
+| Owner, Founder, and Counsel |  | Approve or reject |  |  |

@@ -13,7 +13,11 @@ export function isServerRenderedPath(pathname: string): boolean {
     pathname === "/trust" ||
     pathname === "/privacy" ||
     pathname === "/security" ||
+    pathname === "/cookies" ||
     pathname === "/terms" ||
+    pathname === "/dpa" ||
+    pathname === "/subprocessors" ||
+    pathname === "/status" ||
     pathname === "/sitemap.xml" ||
     pathname === "/robots.txt" ||
     pathname === "/.well-known/security.txt"
@@ -34,7 +38,11 @@ export const WORKER_FIRST_PATHS = [
   "/trust",
   "/privacy",
   "/security",
+  "/cookies",
   "/terms",
+  "/dpa",
+  "/subprocessors",
+  "/status",
   "/sitemap.xml",
   "/robots.txt",
   "/.well-known/security.txt",

@@ -1,226 +1,66 @@
 # Business Continuity Policy
 
-**Document ID:** POL-008  
-**Version:** 1.0  
-**Effective Date:** January 10, 2026  
-**Owner:** Founder/CEO  
-**Classification:** Internal  
-**Review Cycle:** Annual
-
----
+| Field | Value |
+| --- | --- |
+| Document ID | POL-008 |
+| Version | 2.0-draft |
+| Status | Draft for Owner review. Not approved. Not in force. |
+| Written | 31 December 2026 |
+| Owner | Owner, Founder, and Counsel |
+| Classification | Internal |
+| Review cycle | Annual after approval, and after a Critical outage |
+| Service scope | Halogate V1 |
 
 ## 1. Purpose
 
-This policy establishes requirements for maintaining business operations during disruptive events and ensuring rapid recovery of critical services for Halogate and our customers.
+This policy sets how Halogate maintains availability of the V1 service and recovers from disruption.
 
-## 2. Scope
+## 2. Dependencies
 
-This policy covers:
+| Dependency | Role | Continuity note |
+| --- | --- | --- |
+| Cloudflare Worker `halogate` | Production compute and site | Provider status is published at cloudflarestatus.com |
+| D1 `halogate-v1` | Production workspace and receipt store | Recovery follows Cloudflare D1 capabilities |
+| FreeTSA | RFC 3161 timestamps | Receipts may remain pending until the timestamp job succeeds |
+| Stripe | Billing when checkout is enabled | Paid checkout is not enabled on production as of 31 December 2026 |
+| Local Node and Postgres | Development runtime | Not the production store |
 
-- Halogate platform and infrastructure
-- Customer data and services
-- Business operations and communications
-- Third-party dependencies
+## 3. Requirements
 
-## 3. Business Impact Analysis
+1. Production hosting shall remain on Worker `halogate` and `halogate.io`.
+2. Receipt ingest shall complete before a write is treated as successful. Receipt chain writes shall not be left unawaited.
+3. Bitcoin OP_RETURN remains Opt-In Interest / Beta (Queued). RFC 3161 is the active timestamp anchor.
+4. Availability shall be reported on `/status` and `/api/health`.
+5. SOP-014 shall test recovery. SOP-015 shall govern backup and restore.
+6. Recovery testing shall not deploy Halogate to a VybeCheck Worker.
 
-### 3.1 Critical Services
+## 4. Recovery priorities
 
-| Service                  | RTO      | RPO        | Priority |
-| ------------------------ | -------- | ---------- | -------- |
-| Customer platform access | 4 hours  | 1 hour     | Critical |
-| Customer data integrity  | 1 hour   | 15 minutes | Critical |
-| Authentication services  | 4 hours  | 1 hour     | Critical |
-| API services             | 4 hours  | 1 hour     | High     |
-| Email communications     | 24 hours | 24 hours   | Medium   |
-| Marketing website        | 24 hours | N/A        | Low      |
+1. Restore public HTTPS and `/api/health`.
+2. Restore console, guard, MCP intercept, and receipt writes.
+3. Resume RFC 3161 timestamping for pending receipts.
+4. Confirm that no cross-product deploy occurred.
 
-**RTO:** Recovery Time Objective (max downtime)  
-**RPO:** Recovery Point Objective (max data loss)
+## 5. Exceptions
 
-### 3.2 Dependencies
+An exception requires written approval by the Owner.
 
-| Dependency | Service Provided    | Mitigation                                |
-| ---------- | ------------------- | ----------------------------------------- |
-| Replit     | Application hosting | Monitor status, escalation contacts       |
-| Neon       | Database hosting    | Automated backups, point-in-time recovery |
-| OpenAI     | AI features         | Graceful degradation, queue requests      |
-| Resend     | Email delivery      | Queue emails, alternative SMTP fallback   |
+## 6. Records
 
-## 4. Backup Strategy
+Continuity tests and restore records shall be retained for at least three years.
 
-### 4.1 Database Backups
+## 7. Related documents
 
-| Backup Type            | Frequency     | Retention | Location          |
-| ---------------------- | ------------- | --------- | ----------------- |
-| Automated snapshots    | Continuous    | 7 days    | Provider (Neon)   |
-| Point-in-time recovery | Continuous    | 7 days    | Provider (Neon)   |
-| Application backups    | Every 6 hours | 90 days   | Secure storage    |
-| Full exports           | Weekly        | 1 year    | Encrypted archive |
+POL-005, POL-014, SOP-014, SOP-015, `/status`
 
-### 4.2 Backup Verification
+## 8. Contact
 
-- **Monthly:** Test restoration of random backup
-- **Quarterly:** Full disaster recovery test
-- **Documentation:** Log all backup tests and results
+`security@halogate.io`
 
-### 4.3 Code and Configuration
+## 9. Approval
 
-- All code in version control (Git)
-- Infrastructure configuration documented
-- Environment variables securely stored
-- Deployment procedures documented
+This document is a draft prepared for Owner review. Writing is not approval.
 
-## 5. Disaster Recovery
-
-### 5.1 Recovery Procedures
-
-**Tier 1: Application Issues**
-
-- Issue: Application errors, performance degradation
-- Response: Rollback deployment, scale resources
-- Timeframe: < 1 hour
-
-**Tier 2: Infrastructure Issues**
-
-- Issue: Hosting provider outage
-- Response: Monitor provider status, customer communication
-- Timeframe: Dependent on provider
-
-**Tier 3: Data Recovery**
-
-- Issue: Data corruption or loss
-- Response: Restore from backups
-- Timeframe: 1-4 hours
-
-**Tier 4: Full Disaster**
-
-- Issue: Complete system failure
-- Response: Rebuild from backups and configuration
-- Timeframe: 4-24 hours
-
-### 5.2 Recovery Team
-
-| Role               | Responsibility          | Contact                |
-| ------------------ | ----------------------- | ---------------------- |
-| Incident Commander | Coordination, decisions | Founder/CEO            |
-| Technical Lead     | System recovery         | Senior Developer       |
-| Communications     | Customer updates        | Designated team member |
-
-## 6. Communication Plan
-
-### 6.1 Internal Communication
-
-- Primary: Team chat (Slack/Discord)
-- Backup: Phone/SMS
-- All team members have contact information
-
-### 6.2 Customer Communication
-
-| Situation           | Timing           | Method             |
-| ------------------- | ---------------- | ------------------ |
-| Planned maintenance | 72 hours advance | Email, status page |
-| Unplanned outage    | Within 1 hour    | Status page, email |
-| Data incident       | Within 72 hours  | Direct contact     |
-| Recovery complete   | Immediate        | Status page, email |
-
-### 6.3 Status Page
-
-Maintain status page for real-time updates:
-
-- Service status indicators
-- Incident history
-- Scheduled maintenance
-- Subscribe for updates
-
-## 7. Testing
-
-### 7.1 Test Schedule
-
-| Test Type          | Frequency     | Scope             |
-| ------------------ | ------------- | ----------------- |
-| Backup restoration | Monthly       | Random backup     |
-| Failover testing   | Quarterly     | Critical services |
-| Full DR exercise   | Annually      | Complete recovery |
-| Tabletop exercise  | Semi-annually | Team walkthrough  |
-
-### 7.2 Test Documentation
-
-Each test documented with:
-
-- Date and participants
-- Scenarios tested
-- Results and findings
-- Improvements identified
-- Follow-up actions
-
-## 8. Incident Escalation
-
-### 8.1 Severity Levels
-
-| Level | Definition                                  | Response             |
-| ----- | ------------------------------------------- | -------------------- |
-| P1    | Platform down, all customers affected       | Immediate, all hands |
-| P2    | Major feature down, many customers affected | Within 1 hour        |
-| P3    | Minor issue, limited impact                 | Within 4 hours       |
-| P4    | No customer impact                          | Next business day    |
-
-### 8.2 Escalation Path
-
-1. On-call team member responds
-2. Escalate to Founder/CEO if unresolved in 30 minutes (P1) or 2 hours (P2)
-3. Engage third-party support if infrastructure issue
-
-## 9. Third-Party Resilience
-
-### 9.1 Provider SLAs
-
-| Provider | SLA                | Credits            |
-| -------- | ------------------ | ------------------ |
-| Replit   | Per provider terms | Per provider terms |
-| Neon     | 99.95% uptime      | Per provider terms |
-| OpenAI   | Best effort        | N/A                |
-| Resend   | 99.9% uptime       | Per provider terms |
-
-### 9.2 Vendor Communication
-
-- Maintain support contacts for all critical vendors
-- Know escalation procedures
-- Monitor vendor status pages
-
-## 10. Annual Review
-
-Business continuity plan reviewed annually for:
-
-- Changes in business operations
-- New dependencies or services
-- Lessons from incidents or tests
-- Updated contact information
-- Regulatory requirements
-
-## 11. Related Documents
-
-- Information Security Policy (POL-001)
-- Incident Response Policy (POL-005)
-- Vendor Management Policy (POL-006)
-
----
-
-**Approval:**
-
-| Role        | Name              | Date      |
-| ----------- | ----------------- | --------- |
-| Founder/CEO | GEOFFREY MADU JR. | 1/10/2026 |
-
-## Contact
-
-For questions about this policy:
-
-- **Policy Owner:** Founder/CEO
-- **Email:** compliance@halogate.io
-- **Location:** Dallas, Texas 75228
-- **Governing Law:** State of Texas, USA
-
----
-
-_Document Control: This policy was generated for Halogate's internal compliance program._
+| Role | Name | Action | Date | Signature |
+| --- | --- | --- | --- | --- |
+| Owner, Founder, and Counsel |  | Approve or reject |  |  |
