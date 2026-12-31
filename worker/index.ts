@@ -14,7 +14,10 @@ let ready: Promise<void> | null = null;
 async function boot(env: CloudflareBindings, requestUrl?: string): Promise<void> {
   bindCloudflareEnv(env);
   if (!process.env.APP_URL && requestUrl) {
-    process.env.APP_URL = new URL(requestUrl).origin;
+    const url = new URL(requestUrl);
+    const publicHost = url.hostname === "halogate.io" || url.hostname === "www.halogate.io";
+    // Local Wrangler rewrites the route host, but keeps http. Production is always https.
+    process.env.APP_URL = url.protocol === "http:" && publicHost ? "http://127.0.0.1:8787" : url.origin;
   }
   if (!ready) {
     ready = (async () => {

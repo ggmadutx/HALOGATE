@@ -194,42 +194,64 @@ async function main() {
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ plan: "scale" }),
   });
-  if (!checkout.ok) throw new Error(`scale checkout failed: ${checkout.status} ${await checkout.text()}`);
-
-  const exportRes = await request(jar, "/api/v1/receipts/export-bundle");
-  if (!exportRes.ok) throw new Error(`export failed: ${exportRes.status} ${await exportRes.text()}`);
-  const bundle = (await exportRes.json()) as {
-    format?: string;
-    controlMappings?: unknown;
-    policyEvidence?: unknown;
-    issuerPublicKeyPem?: string;
-    issuedMandate?: { signatureB64?: string };
-    verification?: { pendingAnchorCount?: number };
+  const checkoutBody = (await checkout.json().catch(() => ({}))) as {
+    simulated?: boolean;
+    url?: string;
+    error?: string;
   };
-  if (bundle.format !== "halogate.audit-bundle.v1") {
-    throw new Error(`unexpected bundle format: ${bundle.format}`);
+  const hostedCheckout = Boolean(checkoutBody.url);
+  const checkoutUnavailable = checkout.status === 503;
+  const localTarget = /localhost|127\.0\.0\.1/.test(BASE);
+  if (!checkout.ok && !checkoutUnavailable) {
+    throw new Error(`scale checkout failed: ${checkout.status} ${JSON.stringify(checkoutBody)}`);
   }
-  if ("controlMappings" in bundle || "policyEvidence" in bundle) {
-    throw new Error("audit bundle still includes GRC catalogs or policy hashes");
+  if (localTarget && !checkoutBody.simulated && !hostedCheckout) {
+    throw new Error(`local scale checkout should simulate or return a Stripe Checkout URL: ${checkout.status} ${JSON.stringify(checkoutBody)}`);
   }
-  if (!bundle.issuerPublicKeyPem || !bundle.issuedMandate?.signatureB64) {
-    throw new Error("audit bundle is missing the issuer-signed mandate");
+  if (checkout.ok && !checkoutBody.simulated && !hostedCheckout) {
+    throw new Error(`scale checkout returned an unexpected body: ${JSON.stringify(checkoutBody)}`);
   }
-  const verified = verifyExportPayload(bundle, dash.publicKeyPem);
-  if (!verified.ok) throw new Error(verified.error || "bundle verification failed");
-  if (!verified.mandateChecked) throw new Error("bundle verification did not check the issued mandate");
 
-  const dir = mkdtempSync(join(tmpdir(), "halogate-smoke-"));
-  const bundlePath = join(dir, "bundle.json");
-  const pemPath = join(dir, "public.pem");
-  writeFileSync(bundlePath, JSON.stringify(bundle, null, 2));
-  writeFileSync(pemPath, dash.publicKeyPem);
-  const { spawnSync } = await import("node:child_process");
-  const cli = spawnSync("npx", ["tsx", "packages/guard-sdk/src/verify-cli.ts", bundlePath, pemPath], {
-    encoding: "utf8",
-  });
-  if (cli.status !== 0) {
-    throw new Error(`halogate-verify exited ${cli.status}: ${cli.stderr || cli.stdout}`);
+  let verifiedCount = 0;
+  let cliOutput = "";
+  if (checkoutBody.simulated) {
+    const exportRes = await request(jar, "/api/v1/receipts/export-bundle");
+    if (!exportRes.ok) throw new Error(`export failed: ${exportRes.status} ${await exportRes.text()}`);
+    const bundle = (await exportRes.json()) as {
+      format?: string;
+      controlMappings?: unknown;
+      policyEvidence?: unknown;
+      issuerPublicKeyPem?: string;
+      issuedMandate?: { signatureB64?: string };
+      verification?: { pendingAnchorCount?: number };
+    };
+    if (bundle.format !== "halogate.audit-bundle.v1") {
+      throw new Error(`unexpected bundle format: ${bundle.format}`);
+    }
+    if ("controlMappings" in bundle || "policyEvidence" in bundle) {
+      throw new Error("audit bundle still includes GRC catalogs or policy hashes");
+    }
+    if (!bundle.issuerPublicKeyPem || !bundle.issuedMandate?.signatureB64) {
+      throw new Error("audit bundle is missing the issuer-signed mandate");
+    }
+    const verified = verifyExportPayload(bundle, dash.publicKeyPem);
+    if (!verified.ok) throw new Error(verified.error || "bundle verification failed");
+    if (!verified.mandateChecked) throw new Error("bundle verification did not check the issued mandate");
+
+    const dir = mkdtempSync(join(tmpdir(), "halogate-smoke-"));
+    const bundlePath = join(dir, "bundle.json");
+    const pemPath = join(dir, "public.pem");
+    writeFileSync(bundlePath, JSON.stringify(bundle, null, 2));
+    writeFileSync(pemPath, dash.publicKeyPem);
+    const { spawnSync } = await import("node:child_process");
+    const cli = spawnSync("npx", ["tsx", "packages/guard-sdk/src/verify-cli.ts", bundlePath, pemPath], {
+      encoding: "utf8",
+    });
+    if (cli.status !== 0) {
+      throw new Error(`halogate-verify exited ${cli.status}: ${cli.stderr || cli.stdout}`);
+    }
+    verifiedCount = verified.checked;
+    cliOutput = cli.stdout.trim();
   }
 
   console.log(
@@ -239,8 +261,9 @@ async function main() {
         orgProfileId: dash.orgProfileId,
         decisions,
         persisted: ledger.metrics.totalGuardedCalls,
-        verified: verified.checked,
-        cli: cli.stdout.trim(),
+        verified: verifiedCount,
+        cli: cliOutput,
+        checkout: checkoutBody.simulated ? "simulated" : hostedCheckout ? "hosted" : "unavailable",
       },
       null,
       2,

@@ -218,7 +218,7 @@ export default function Landing() {
             <h2>Bring one live refund bot.</h2>
             <p>We sit in front of the money path, keep the receipts, and help you get from this breaker to a production intercept.</p>
           </div>
-          <Link className="landing-ink" href="/console">Start a workspace</Link>
+          <a className="landing-ink" href="/docs/partner">Start the partner path</a>
         </section>
       </main>
 
