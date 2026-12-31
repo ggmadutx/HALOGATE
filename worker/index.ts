@@ -6,7 +6,7 @@ import { anchorUnanchoredReceipts } from "../server/cron/rfc3161Anchor";
 import { anchorBitcoinReceipts } from "../server/cron/bitcoinAnchoringJobs";
 import { processWebhookRetries } from "../server/lib/webhookDelivery";
 import { isServerRenderedPath } from "../server/lib/publicPaths";
-import { withSecurityHeaders } from "../server/lib/securityHeaders";
+import { publicHttpsRedirect, withSecurityHeaders } from "../server/lib/securityHeaders";
 import { logger } from "../server/logger";
 
 let ready: Promise<void> | null = null;
@@ -16,7 +16,7 @@ async function boot(env: CloudflareBindings, requestUrl?: string): Promise<void>
   if (!process.env.APP_URL && requestUrl) {
     const url = new URL(requestUrl);
     const publicHost = url.hostname === "halogate.io" || url.hostname === "www.halogate.io";
-    // Local Wrangler rewrites the route host, but keeps http. Production is always https.
+    // Local Wrangler rewrites the route host, but keeps http. Production HTTP is redirected first.
     process.env.APP_URL = url.protocol === "http:" && publicHost ? "http://127.0.0.1:8787" : url.origin;
   }
   if (!ready) {
@@ -34,14 +34,32 @@ async function boot(env: CloudflareBindings, requestUrl?: string): Promise<void>
 
 const handler = httpServerHandler({ port: 3000 });
 
+function unavailable(request: Request): Response {
+  return withSecurityHeaders(
+    new Response("Halogate is unavailable", {
+      status: 503,
+      headers: { "content-type": "text/plain; charset=utf-8" },
+    }),
+    request,
+  );
+}
+
 export default {
   async fetch(request: Request, env: CloudflareBindings, ctx: ExecutionContext): Promise<Response> {
-    await boot(env, request.url);
-    const url = new URL(request.url);
-    if (!isServerRenderedPath(url.pathname) && env.ASSETS) {
-      return withSecurityHeaders(await env.ASSETS.fetch(request), request);
+    const redirect = publicHttpsRedirect(request);
+    if (redirect) return withSecurityHeaders(redirect, request);
+
+    try {
+      await boot(env, request.url);
+      const url = new URL(request.url);
+      if (!isServerRenderedPath(url.pathname) && env.ASSETS) {
+        return withSecurityHeaders(await env.ASSETS.fetch(request), request);
+      }
+      return withSecurityHeaders(await handler.fetch(request, env, ctx), request);
+    } catch (err) {
+      logger.error("[worker] request failed", err instanceof Error ? err.message : err);
+      return unavailable(request);
     }
-    return withSecurityHeaders(await handler.fetch(request, env, ctx), request);
   },
 
   async scheduled(_controller: ScheduledController, env: CloudflareBindings): Promise<void> {

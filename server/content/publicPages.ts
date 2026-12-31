@@ -270,7 +270,7 @@ await guard.guardToolCall({
         <li>Console sessions use the HMAC cookie <code>halogate_session</code>.</li>
         <li>API and MCP calls require <code>x-api-key</code>.</li>
         <li>Receipts are Ed25519-signed and hash-chained, with write-time PII masking.</li>
-        <li>Responses send a Content-Security-Policy, frame denial, HSTS on HTTPS, and related browser security headers.</li>
+        <li>Public HTTP requests redirect to HTTPS. Responses send a first-party Content-Security-Policy, frame denial, HSTS on HTTPS, and related browser security headers.</li>
         <li><code>SESSION_SECRET</code> is required on Cloudflare.</li>
       </ul>
       <p>Machine-readable contact: <a href="/.well-known/security.txt">/.well-known/security.txt</a>.</p>`,

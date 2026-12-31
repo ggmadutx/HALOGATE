@@ -53,6 +53,29 @@ async function collect(
 async function main() {
   const health = await fetch(`${BASE}/api/health`);
   if (!health.ok) throw new Error(`Server is not healthy at ${BASE}`);
+  const csp = health.headers.get("content-security-policy") || "";
+  if (!csp.includes("default-src 'self'") || !csp.includes("frame-ancestors 'none'")) {
+    throw new Error(`missing Content-Security-Policy on /api/health: ${csp}`);
+  }
+  const localTarget = /localhost|127\.0\.0\.1/.test(BASE);
+  if (!localTarget && (csp.includes("unsafe-inline") || csp.includes("fonts.googleapis.com"))) {
+    throw new Error(`production CSP is too loose on /api/health: ${csp}`);
+  }
+  if (BASE.startsWith("https://")) {
+    const hsts = health.headers.get("strict-transport-security") || "";
+    if (!hsts.includes("max-age=")) throw new Error("missing HSTS on HTTPS /api/health");
+  }
+  if (BASE === "https://halogate.io" || BASE === "https://www.halogate.io") {
+    const httpUrl = BASE.replace("https://", "http://") + "/";
+    const redirected = await fetch(httpUrl, { redirect: "manual" });
+    if (redirected.status !== 301 && redirected.status !== 308) {
+      throw new Error(`HTTP ${httpUrl} should redirect to HTTPS, got ${redirected.status}`);
+    }
+    const location = redirected.headers.get("location") || "";
+    if (!location.startsWith("https://")) {
+      throw new Error(`HTTP redirect Location must be HTTPS, got ${location}`);
+    }
+  }
 
   const visitorA = new CookieJar();
   const visitorB = new CookieJar();
@@ -201,7 +224,6 @@ async function main() {
   };
   const hostedCheckout = Boolean(checkoutBody.url);
   const checkoutUnavailable = checkout.status === 503;
-  const localTarget = /localhost|127\.0\.0\.1/.test(BASE);
   if (!checkout.ok && !checkoutUnavailable) {
     throw new Error(`scale checkout failed: ${checkout.status} ${JSON.stringify(checkoutBody)}`);
   }

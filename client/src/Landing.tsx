@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "wouter";
 import { emptyPlayState, PLAYGROUND_LIMITS, runPlaygroundCall, type PlayState } from "./playground";
 import { SiteFooter, SiteHeader } from "./SiteChrome";
@@ -26,6 +26,11 @@ export default function Landing() {
     () => Math.min(100, Math.round((play.spentUsd / PLAYGROUND_LIMITS.cumulativeWindowMaxUsd) * 100)),
     [play.spentUsd],
   );
+  const meterRef = useRef<HTMLSpanElement>(null);
+
+  useEffect(() => {
+    meterRef.current?.style.setProperty("width", `${windowPct}%`);
+  }, [windowPct]);
 
   function run(input: { toolName: string; params: Record<string, unknown> }) {
     setPlay((current) => runPlaygroundCall(current, input));
@@ -63,7 +68,7 @@ export default function Landing() {
               <span className="mono">${play.spentUsd.toFixed(2)} of ${PLAYGROUND_LIMITS.cumulativeWindowMaxUsd.toFixed(0)} window</span>
             </div>
             <div className="landing-meter" aria-hidden="true">
-              <span style={{ width: `${windowPct}%` }} />
+              <span ref={meterRef} />
             </div>
 
             <div className="landing-instrument-body">
