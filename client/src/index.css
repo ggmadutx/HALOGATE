@@ -523,6 +523,19 @@ input:focus-visible {
   gap: 8px;
 }
 
+.console-actions-gap {
+  margin-top: 16px;
+}
+
+.console-actions-gap-sm {
+  margin-top: 12px;
+}
+
+.console-actions-stack {
+  margin-top: 16px;
+  flex-direction: column;
+}
+
 .console button,
 .console .console-btn {
   border: 1px solid var(--ink);

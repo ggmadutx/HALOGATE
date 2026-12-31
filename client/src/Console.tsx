@@ -447,7 +447,7 @@ await guard.guardToolCall({ toolName: "stripe.refund", params: { invoiceId: "inv
                 </label>
               </div>
             )}
-            <div className="console-actions" style={{ marginTop: 16 }}>
+            <div className="console-actions console-actions-gap">
               <button type="button" onClick={() => void saveSettings()}>Save policy</button>
             </div>
           </div>
@@ -466,7 +466,7 @@ await guard.guardToolCall({ toolName: "stripe.refund", params: { invoiceId: "inv
               </button>
             </div>
             <p className="console-key">{visibleKey || "Loading workspace…"}</p>
-            <div className="console-actions" style={{ marginTop: 12 }}>
+            <div className="console-actions console-actions-gap-sm">
               <button type="button" onClick={() => consoleState && copy("key", consoleState.apiKey)}>
                 {copied === "key" ? "Copied" : "Copy API key"}
               </button>
@@ -578,7 +578,7 @@ await guard.guardToolCall({ toolName: "stripe.refund", params: { invoiceId: "inv
                 Bitcoin queues a Merkle payload and does not broadcast a mainnet TXID.
               </span>
             </label>
-            <div className="console-actions" style={{ marginTop: 16, flexDirection: "column" }}>
+            <div className="console-actions console-actions-stack">
               <button type="button" onClick={() => void checkout("pro")} disabled={busy === "checkout"}>
                 {busy === "checkout" ? "Opening checkout…" : "Upgrade to Pro $99"}
               </button>
@@ -592,7 +592,7 @@ await guard.guardToolCall({ toolName: "stripe.refund", params: { invoiceId: "inv
                 {busy === "rotate" ? "Rotating keys…" : "Rotate sidecar API key and Ed25519 keypair"}
               </button>
             </div>
-            <div className="console-actions" style={{ marginTop: 16 }}>
+            <div className="console-actions console-actions-gap">
               <button className="console-ink" type="button" onClick={() => void saveSettings(true)}>Save settings</button>
             </div>
           </div>
