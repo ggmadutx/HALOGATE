@@ -9,7 +9,12 @@ import { isServerRenderedPath } from "../server/lib/publicPaths";
 import { publicHttpsRedirect, withSecurityHeaders } from "../server/lib/securityHeaders";
 import { logger } from "../server/logger";
 
-let ready: Promise<void> | null = null;
+let booted = false;
+let booting = false;
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
 
 async function boot(env: CloudflareBindings, requestUrl?: string): Promise<void> {
   bindCloudflareEnv(env);
@@ -19,27 +24,51 @@ async function boot(env: CloudflareBindings, requestUrl?: string): Promise<void>
     // Local Wrangler rewrites the route host, but keeps http. Production HTTP is redirected first.
     process.env.APP_URL = url.protocol === "http:" && publicHost ? "http://127.0.0.1:8787" : url.origin;
   }
-  if (!ready) {
-    ready = (async () => {
-      if (!process.env.SESSION_SECRET) {
-        throw new Error("SESSION_SECRET is required on Cloudflare");
+  if (booted) return;
+
+  // Workers cannot await a Promise created by an earlier request. Keep only
+  // isolate flags across requests and boot inside the current request.
+  while (!booted) {
+    if (!booting) {
+      booting = true;
+      try {
+        if (!process.env.SESSION_SECRET) {
+          throw new Error("SESSION_SECRET is required on Cloudflare");
+        }
+        const app = await createApp({ staticAssets: false, scheduleJobs: false });
+        app.listen(3000);
+        await ensureV1Schema();
+        booted = true;
+        return;
+      } finally {
+        booting = false;
       }
-      const app = await createApp({ staticAssets: false, scheduleJobs: false });
-      app.listen(3000);
-      await ensureV1Schema();
-    })();
+    }
+    await sleep(15);
   }
-  await ready;
 }
 
 const handler = httpServerHandler({ port: 3000 });
 
+function wantsHtml(request: Request): boolean {
+  const accept = request.headers.get("accept") || "";
+  if (accept.includes("text/html")) return true;
+  const path = new URL(request.url).pathname;
+  return !path.includes(".") || path.endsWith(".html");
+}
+
 function unavailable(request: Request): Response {
+  const html = wantsHtml(request);
   return withSecurityHeaders(
-    new Response("Halogate is unavailable", {
-      status: 503,
-      headers: { "content-type": "text/plain; charset=utf-8" },
-    }),
+    new Response(
+      html
+        ? "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"UTF-8\" /><title>Halogate unavailable</title></head><body><p>Halogate is unavailable</p></body></html>"
+        : "Halogate is unavailable",
+      {
+        status: 503,
+        headers: { "content-type": html ? "text/html; charset=utf-8" : "text/plain; charset=utf-8" },
+      },
+    ),
     request,
   );
 }
@@ -50,11 +79,11 @@ export default {
     if (redirect) return withSecurityHeaders(redirect, request);
 
     try {
-      await boot(env, request.url);
       const url = new URL(request.url);
       if (!isServerRenderedPath(url.pathname) && env.ASSETS) {
         return withSecurityHeaders(await env.ASSETS.fetch(request), request);
       }
+      await boot(env, request.url);
       return withSecurityHeaders(await handler.fetch(request, env, ctx), request);
     } catch (err) {
       logger.error("[worker] request failed", err instanceof Error ? err.message : err);

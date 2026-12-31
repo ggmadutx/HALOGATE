@@ -2,6 +2,7 @@ import { Router, type Request, type Response } from "express";
 import { SEO_POSTS, type SeoPost } from "../content/seoPosts.generated";
 import { PUBLIC_PAGES, publicPageByPath } from "../content/publicPages";
 import { markdownToHtml } from "../lib/markdownHtml";
+import { checkServiceHealth, statusLabel } from "../lib/serviceHealth";
 import { escapeHtml, pageLayout } from "../lib/siteLayout";
 
 const router = Router();
@@ -48,6 +49,31 @@ for (const page of PUBLIC_PAGES) {
   });
 }
 
+router.get("/status", async (_req: Request, res: Response) => {
+  const health = await checkServiceHealth();
+  const checked = escapeHtml(health.checkedAt);
+  const body = `<p class="muted">Checked ${checked}</p>
+      <h1>Current service status</h1>
+      <p>This page reports whether Halogate is responding now. It is a live check of the running service. It is not a historical uptime report.</p>
+      <table>
+        <thead><tr><th>Component</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td>Overall</td><td>${escapeHtml(statusLabel(health.status))}</td></tr>
+          <tr><td>Public site and API</td><td>${escapeHtml(statusLabel(health.components.api))}</td></tr>
+          <tr><td>Workspace database</td><td>${escapeHtml(statusLabel(health.components.database))}</td></tr>
+          <tr><td>RFC 3161 timestamp configuration</td><td>${escapeHtml(statusLabel(health.components.timestamps))}</td></tr>
+        </tbody>
+      </table>
+      <p>The machine-readable check is at <a href="/api/health">/api/health</a>. Reload this page for a new check.</p>
+      <p>To report an outage or a security issue, write to <a href="mailto:security@halogate.io">security@halogate.io</a>.</p>`;
+  res.type("html").send(layout(
+    "Service status",
+    "Live status of the Halogate public site, API, database, and timestamp configuration.",
+    body,
+    "/status",
+  ));
+});
+
 router.get("/blog", (_req: Request, res: Response) => {
   res.type("html").send(indexPage(
     "blog",
@@ -86,7 +112,11 @@ router.get("/sitemap.xml", (_req: Request, res: Response) => {
     "https://halogate.io/trust",
     "https://halogate.io/privacy",
     "https://halogate.io/security",
+    "https://halogate.io/cookies",
     "https://halogate.io/terms",
+    "https://halogate.io/dpa",
+    "https://halogate.io/subprocessors",
+    "https://halogate.io/status",
     "https://halogate.io/blog",
     "https://halogate.io/insights",
     ...PUBLIC_PAGES.filter((page) => page.path.startsWith("/docs/")).map((page) => `https://halogate.io${page.path}`),

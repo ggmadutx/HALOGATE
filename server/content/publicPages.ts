@@ -37,19 +37,19 @@ export const PUBLIC_PAGES: PublicPage[] = [
       "/docs",
       `<p class="muted">Developer documentation</p>
       <h1>Halogate docs</h1>
-      <p>Halogate sits in front of money tools. It reads the payload USD, applies your mandate, and writes a signed receipt for allow, deny, step-up, or loop stop.</p>
+      <p>Halogate sits in front of money-moving tools. It reads the USD amount from the request payload, applies the mandate you issued, and writes a signed receipt for every allow, deny, step-up, or loop-stop decision.</p>
       <h2>Start here</h2>
-      <p><a href="/docs/quickstart">Quickstart</a> opens a workspace, installs <code>@halogate/guard</code>, and runs one guarded refund. A design partner with a refund bot should start at <a href="/docs/partner">/docs/partner</a>.</p>
-      <h2>What you can read next</h2>
+      <p>Use the <a href="/docs/quickstart">quickstart</a> to open a workspace, install <code>@halogate/guard</code>, and run one guarded refund. If you are a design partner with a refund bot, start at <a href="/docs/partner">/docs/partner</a>.</p>
+      <h2>Documentation</h2>
       <ul>
-        <li><a href="/docs/partner">Design partner</a> — put one live refund bot behind Halogate on Free.</li>
-        <li><a href="/docs/sdk">SDK</a> — wrap a tool call in TypeScript.</li>
-        <li><a href="/docs/mcp">MCP intercept</a> — point a client at <code>https://halogate.io/mcp</code>.</li>
-        <li><a href="/docs/mandates">Mandates</a> — cap the action, window, rate, and loop streak.</li>
-        <li><a href="/docs/receipts">Receipts</a> — hash chain, Ed25519, RFC 3161, PII masking.</li>
-        <li><a href="/docs/verify">Verify</a> — check a receipt bundle offline.</li>
+        <li><a href="/docs/partner">Design partner</a>: put one live refund bot behind Halogate on the Free plan.</li>
+        <li><a href="/docs/sdk">SDK</a>: wrap a tool call in TypeScript.</li>
+        <li><a href="/docs/mcp">MCP intercept</a>: point a client at <code>https://halogate.io/mcp</code>.</li>
+        <li><a href="/docs/mandates">Mandates</a>: set caps for a single action, a spending window, request rate, and repeated identical calls.</li>
+        <li><a href="/docs/receipts">Receipts</a>: hash chain, Ed25519 signatures, RFC 3161 timestamps, and PII masking.</li>
+        <li><a href="/docs/verify">Verify</a>: check a receipt bundle offline.</li>
       </ul>
-      <p>Plans: Free 10,000 guarded calls a month, Pro $99 for 250,000, Scale $399 with audit export. Bitcoin OP_RETURN stays Opt-In Interest / Beta (Queued). RFC 3161 is the active anchor.</p>`,
+      <p>Plans are Free for 10,000 guarded calls a month, Pro at $99 for 250,000 calls, and Scale at $399 with audit export. RFC 3161 is the active timestamp anchor. Bitcoin OP_RETURN remains Opt-In Interest / Beta (Queued).</p>`,
     ),
   },
   {
@@ -78,8 +78,8 @@ await guard.guardToolCall({
   toolName: "stripe.refund",
   params: { invoiceId: "inv_1", amountUsd: 25 },
 });</code></pre>
-      <p>A $25 refund under the cap is <code>ALLOW</code>. A $400 refund is <code>DENY</code>. A money tool with no readable USD is denied as <code>AMOUNT_UNDETERMINED</code>.</p>
-      <p>If the agent speaks MCP, follow the <a href="/docs/partner">design partner path</a>.</p>`,
+      <p>A $25 refund under the cap returns <code>ALLOW</code>. A $400 refund returns <code>DENY</code>. A money tool with no readable USD amount is denied with <code>AMOUNT_UNDETERMINED</code>.</p>
+      <p>If the agent uses MCP, follow the <a href="/docs/partner">design partner path</a>.</p>`,
     ),
   },
   {
@@ -91,7 +91,7 @@ await guard.guardToolCall({
       "/docs/partner",
       `<p class="muted">Docs</p>
       <h1>Bring one live refund bot</h1>
-      <p>This path is for a design partner. Start on Free. Halogate sits in front of the money call, reads the payload USD, applies the mandate, and writes a signed receipt. Paid checkout is not required for this intercept.</p>
+      <p>This path is for a design partner. Start on the Free plan. Halogate sits in front of the money call, reads the USD amount from the payload, applies the mandate, and writes a signed receipt. You can complete this intercept without paid checkout.</p>
       <ol>
         <li>Open the <a href="/console">console</a>. Halogate creates a private Free workspace and masks the API key until you reveal it.</li>
         <li>Issue a money mandate. Defaults are $250 per action and a $1,000 window.</li>
@@ -139,9 +139,11 @@ await guard.guardToolCall({
       "/docs/sdk",
       `<p class="muted">Docs</p>
       <h1>Guard SDK</h1>
-      <p><code>@halogate/guard</code> is the TypeScript circuit breaker. <code>quickStart()</code> loads the workspace sidecar keypair and the issuer-signed mandate from <code>GET /api/v1/sidecar/bootstrap</code> when an ingest URL is present. Each guarded call reads <code>GET /api/v1/sidecar/quota</code> and denies with <code>MONTHLY_QUOTA_EXCEEDED</code> when the plan cap is already used, or <code>KILL_SWITCH_ACTIVE</code> when the workspace kill switch is on. Observe mode still writes the would-be decision and receipt, and it does not block the tool. The kill switch still enforces. A <code>STEP_UP_REQUIRED</code> call waits as a human hold. After a person approves it in the console, retry the same call and the receipt is <code>ALLOW</code> with <code>HUMAN_HOLD_APPROVED</code>. A deny answers the hold with <code>HUMAN_HOLD_DENIED</code>.</p>
-      <p>Money-tool USD is read from the payload: <code>amountUsd</code>, Stripe integer cents, <code>amount</code>, or a Stripe <code>{ value, currency }</code> minor-unit object. Nested Stripe writes and Treasury tools such as <code>send_money</code> and <code>convert_currency</code> are included.</p>
-      <p>If the Halogate API is unreachable, the host agent keeps running and receipts fall back to a local queue. Ingest is awaited when the API is available.</p>
+      <p><code>@halogate/guard</code> is the TypeScript circuit breaker. When an ingest URL is present, <code>quickStart()</code> loads the workspace sidecar keypair and the issuer-signed mandate from <code>GET /api/v1/sidecar/bootstrap</code>.</p>
+      <p>Each guarded call reads <code>GET /api/v1/sidecar/quota</code>. The call is denied with <code>MONTHLY_QUOTA_EXCEEDED</code> when the plan cap is already used, and with <code>KILL_SWITCH_ACTIVE</code> when the workspace kill switch is on. Observe mode writes the would-be decision and receipt and does not block the tool. The kill switch continues to enforce in observe mode.</p>
+      <p>A <code>STEP_UP_REQUIRED</code> call waits as a human hold. After a person approves it in the console, retry the same call. The receipt is then <code>ALLOW</code> with <code>HUMAN_HOLD_APPROVED</code>. A deny of the hold is recorded as <code>HUMAN_HOLD_DENIED</code>.</p>
+      <p>Halogate reads the USD amount from the payload. Supported fields are <code>amountUsd</code>, Stripe integer cents, <code>amount</code>, and a Stripe <code>{ value, currency }</code> minor-unit object. Nested Stripe writes and Treasury tools such as <code>send_money</code> and <code>convert_currency</code> are included.</p>
+      <p>If the Halogate API is unreachable, the host agent keeps running and receipts fall back to a local queue. When the API is available, receipt ingest is awaited.</p>
       <p>Package: <a href="https://www.npmjs.com/package/@halogate/guard">@halogate/guard</a>.</p>`,
     ),
   },
@@ -154,8 +156,9 @@ await guard.guardToolCall({
       "/docs/mcp",
       `<p class="muted">Docs</p>
       <h1>MCP intercept</h1>
-      <p>Hosted intercept is <code>POST https://halogate.io/mcp</code> with header <code>x-api-key</code>. The same handler is available at <code>/api/v1/mcp</code>.</p>
-      <p>Supported methods: <code>initialize</code>, <code>tools/list</code>, <code>tools/call</code>. Halogate evaluates the tool call against the issued mandate and writes a receipt on every call. It forwards the call only when an MCP upstream URL is set. Without an upstream, an allowed call is recorded and is not executed. In observe mode, a would-be deny is receipted and the intercept does not return a policy error. A step-up returns an error until a person answers the hold in the console; retry the same call after approval.</p>
+      <p>Hosted intercept is <code>POST https://halogate.io/mcp</code> with the header <code>x-api-key</code>. The same handler is available at <code>/api/v1/mcp</code>.</p>
+      <p>Supported methods are <code>initialize</code>, <code>tools/list</code>, and <code>tools/call</code>. Halogate evaluates each tool call against the issued mandate and writes a receipt. It forwards the call only when an MCP upstream URL is set. Without an upstream, an allowed call is recorded and is not executed.</p>
+      <p>In observe mode, a would-be deny is receipted and the intercept does not return a policy error. A step-up returns an error until a person answers the hold in the console. Retry the same call after approval.</p>
       <p>Save the live MCP server URL in the console Policy field <strong>MCP upstream URL</strong> before a refund bot should execute. Copy the MCP URL and masked key from the console. Reveal the key only when you need to paste it into a client.</p>
       <pre><code>curl -sS https://halogate.io/mcp \\
   -H "content-type: application/json" \\
@@ -173,7 +176,7 @@ await guard.guardToolCall({
       "/docs/mandates",
       `<p class="muted">Docs</p>
       <h1>Money mandates</h1>
-      <p>A mandate is the issuer-signed policy for one workspace. It records:</p>
+      <p>A mandate is the issuer-signed policy for one workspace. It records the following limits and controls:</p>
       <ul>
         <li>Per-action maximum USD</li>
         <li>Cumulative window maximum USD</li>
@@ -184,7 +187,7 @@ await guard.guardToolCall({
         <li>Observe mode that receipts the would-be decision without blocking the tool</li>
         <li>Human hold a person can approve or deny in the console</li>
       </ul>
-      <p>Decisions are <code>ALLOW</code>, <code>DENY</code>, <code>STEP_UP_REQUIRED</code>, and <code>LOOP_DETECTED_DENY</code>. Halogate reads the payload amount. It does not take the agent's word for a spend figure that is missing from the payload.</p>`,
+      <p>Decisions are <code>ALLOW</code>, <code>DENY</code>, <code>STEP_UP_REQUIRED</code>, and <code>LOOP_DETECTED_DENY</code>. Halogate reads the amount from the payload. A spend figure that is missing from the payload is not accepted from the agent.</p>`,
     ),
   },
   {
@@ -196,9 +199,9 @@ await guard.guardToolCall({
       "/docs/receipts",
       `<p class="muted">Docs</p>
       <h1>Receipts</h1>
-      <p>Every guarded decision writes a receipt. Receipts are hash-chained from a genesis hash and signed with Ed25519. PII is masked at write time.</p>
+      <p>Every guarded decision writes a receipt. Receipts are hash-chained from a genesis hash and signed with Ed25519. Personal data in receipt fields is masked at write time.</p>
       <p>RFC 3161 is the active timestamp anchor. Bitcoin OP_RETURN remains Opt-In Interest / Beta (Queued).</p>
-      <p>The console ledger lists receipts for the current workspace. Scale plans can download an audit bundle of signed receipts, the hash chain, the sidecar and issuer keys, the issued mandate, and RFC 3161 anchors. Receipts waiting on the 15-minute timestamp cron are marked pending.</p>`,
+      <p>The console ledger lists receipts for the current workspace. Scale plans can download an audit bundle that includes signed receipts, the hash chain, the sidecar and issuer keys, the issued mandate, and RFC 3161 anchors. Receipts waiting on the 15-minute timestamp job are marked pending.</p>`,
     ),
   },
   {
@@ -211,110 +214,243 @@ await guard.guardToolCall({
       `<p class="muted">Docs</p>
       <h1>Verify receipts</h1>
       <pre><code>npx halogate-verify ./halogate-audit-bundle.json ./halogate-public-key.pem</code></pre>
-      <p>The console publishes the workspace public key and the issuer public key. Offline verification checks receipt signatures, the hash chain, the issued mandate, and Merkle inclusion for anchored receipts. Pending RFC 3161 anchors are reported and do not fail the check. Verification does not prove that every tool call in your stack passed through Halogate.</p>`,
+      <p>The console publishes the workspace public key and the issuer public key. Offline verification checks receipt signatures, the hash chain, the issued mandate, and Merkle inclusion for anchored receipts. Pending RFC 3161 anchors are reported and do not fail the check. Verification confirms the receipts in the bundle. It does not prove that every tool call in your stack passed through Halogate.</p>`,
     ),
   },
   {
     path: "/trust",
     title: "Trust center",
-    description: "What Halogate publishes today, including controls that are not certified.",
+    description: "Halogate production controls, service providers, and the notices that govern the service.",
     body: `<p class="muted">Trust center</p>
-      <h1>What we can say today</h1>
-      <p>This page lists controls that are true now, and certifications that are not published. Nothing moves up a row until it is true.</p>
+      <h1>How Halogate earns and keeps trust</h1>
+      <p>This trust center describes the controls that are in production, the providers that help us operate the service, and the notices that govern use of Halogate. Each item below is a current fact about the product.</p>
+      <h2>Controls in production</h2>
       <table>
-        <thead><tr><th>Item</th><th>Status</th></tr></thead>
+        <thead><tr><th>Control</th><th>Status</th></tr></thead>
         <tbody>
           <tr><td>Guarded tool calls and MCP intercept</td><td>Available</td></tr>
           <tr><td>Issuer-signed money mandates</td><td>Available</td></tr>
           <tr><td>Hash-chained Ed25519 receipts</td><td>Available</td></tr>
-          <tr><td>Write-time PII masking</td><td>Available</td></tr>
-          <tr><td>Browser security headers and CSP</td><td>Set on HTML, API, and static assets</td></tr>
+          <tr><td>Write-time masking of personal data in receipts</td><td>Available</td></tr>
+          <tr><td>HTTPS redirect, HSTS, and a first-party Content-Security-Policy</td><td>Applied to HTML, API, and static assets</td></tr>
           <tr><td>RFC 3161 timestamp anchor</td><td>Active</td></tr>
           <tr><td>Bitcoin OP_RETURN anchor</td><td>Opt-In Interest / Beta (Queued)</td></tr>
-          <tr><td>Production host</td><td>Cloudflare Worker <code>halogate</code> and D1 <code>halogate-v1</code></td></tr>
-          <tr><td>Local development</td><td>Node and Postgres</td></tr>
-          <tr><td>Vulnerability disclosure</td><td>Published at <a href="/security">/security</a></td></tr>
-          <tr><td>SOC 2</td><td>Not certified. No report is published.</td></tr>
-          <tr><td>ISO/IEC 27001</td><td>Not certified. No certificate is published.</td></tr>
-          <tr><td>External penetration test</td><td>Not published.</td></tr>
-          <tr><td>Public status page</td><td>Not published. Health is <a href="/api/health">/api/health</a>.</td></tr>
+          <tr><td>Production hosting</td><td>Cloudflare Worker <code>halogate</code> and D1 database <code>halogate-v1</code></td></tr>
+          <tr><td>Vulnerability reporting</td><td>Published on the <a href="/security">security</a> page</td></tr>
         </tbody>
       </table>
-      <p>Receipt verification is described in <a href="/docs/verify">docs</a>. Privacy and terms are on <a href="/privacy">/privacy</a> and <a href="/terms">/terms</a>.</p>`,
+      <h2>Service providers</h2>
+      <p>Cloudflare hosts the production site, Worker, and D1 database. FreeTSA issues RFC 3161 timestamps for receipt batches. Stripe will process billing when paid checkout is enabled. The named list is on the <a href="/subprocessors">subprocessor list</a>.</p>
+      <h2>Notices</h2>
+      <ul>
+        <li><a href="/security">Security</a> explains how to report a vulnerability and which product controls are in place.</li>
+        <li><a href="/privacy">Privacy</a> explains what we collect, why we collect it, and how long we keep it.</li>
+        <li><a href="/cookies">Cookies</a> explains the console session cookie and how to control cookies in your browser.</li>
+        <li><a href="/terms">Terms</a> cover use of the site, console, SDK, MCP intercept, and receipts.</li>
+        <li><a href="/dpa">Data processing agreement</a> covers how Halogate processes workspace data on a customer's instructions.</li>
+        <li><a href="/subprocessors">Subprocessors</a> names the providers that process data for the service.</li>
+        <li><a href="/docs/verify">Receipt verification</a> explains how to check a receipt bundle offline.</li>
+        <li><a href="/status">Service status</a> reports whether the production service is responding. The machine-readable check is at <a href="/api/health">/api/health</a>.</li>
+      </ul>
+      <p>Questions about security or privacy: <a href="mailto:security@halogate.io">security@halogate.io</a>.</p>`,
   },
   {
     path: "/security",
     title: "Security",
-    description: "How to report a Halogate vulnerability and which controls are in place.",
+    description: "How to report a Halogate vulnerability and which controls protect the service.",
     body: `<p class="muted">Security</p>
-      <h1>Security and disclosure</h1>
-      <p>Report a vulnerability privately to <a href="mailto:security@halogate.io">security@halogate.io</a>. Use the subject line <code>[SECURITY]</code> and a one-line summary. Do not open a public issue that describes the finding.</p>
+      <h1>Security and vulnerability disclosure</h1>
+      <p>If you believe you have found a vulnerability in Halogate, please report it privately to <a href="mailto:security@halogate.io">security@halogate.io</a>. Use a subject line that begins with <code>[SECURITY]</code> and a one-line summary. Please do not open a public issue that describes the finding.</p>
       <h2>What to include</h2>
       <ul>
         <li>A description of the issue and its impact</li>
-        <li>Affected URLs or code paths</li>
-        <li>Steps to reproduce, or a minimal proof of concept</li>
-        <li>Your contact, or a request to stay anonymous</li>
+        <li>The affected URLs or code paths</li>
+        <li>Steps to reproduce the issue, or a minimal proof of concept</li>
+        <li>Your contact information, or a request to remain anonymous</li>
       </ul>
       <h2>Response targets</h2>
       <table>
+        <thead><tr><th>Step</th><th>Target</th></tr></thead>
         <tbody>
           <tr><td>Acknowledgement</td><td>2 business days</td></tr>
           <tr><td>Initial triage</td><td>5 business days</td></tr>
-          <tr><td>Critical fix</td><td>7 days after triage</td></tr>
-          <tr><td>High fix</td><td>30 days</td></tr>
+          <tr><td>Fix for a critical issue</td><td>7 days after triage</td></tr>
+          <tr><td>Fix for a high-severity issue</td><td>30 days after triage</td></tr>
         </tbody>
       </table>
       <h2>Controls in the product</h2>
       <ul>
-        <li>Console sessions use the HMAC cookie <code>halogate_session</code>.</li>
-        <li>API and MCP calls require <code>x-api-key</code>.</li>
-        <li>Receipts are Ed25519-signed and hash-chained, with write-time PII masking.</li>
+        <li>Console sessions use an HMAC-signed cookie named <code>halogate_session</code>. The cookie is HttpOnly, uses SameSite=Lax, and is marked Secure on HTTPS.</li>
+        <li>API and MCP calls require the workspace API key in the <code>x-api-key</code> header.</li>
+        <li>Receipts are signed with Ed25519, linked in a hash chain, and masked for personal data at write time.</li>
         <li>Public HTTP requests redirect to HTTPS. Responses send a first-party Content-Security-Policy, frame denial, HSTS on HTTPS, and related browser security headers.</li>
-        <li><code>SESSION_SECRET</code> is required on Cloudflare.</li>
+        <li>A session secret is required to run the service on Cloudflare.</li>
       </ul>
-      <p>Machine-readable contact: <a href="/.well-known/security.txt">/.well-known/security.txt</a>.</p>`,
+      <p>A machine-readable contact file is published at <a href="/.well-known/security.txt">/.well-known/security.txt</a>. Cookie details are on the <a href="/cookies">cookie policy</a>.</p>`,
   },
   {
     path: "/privacy",
     title: "Privacy",
-    description: "What Halogate stores for a workspace, a console session, and a receipt.",
-    body: `<p class="muted">Last updated 30 December 2026</p>
-      <h1>Privacy</h1>
-      <p>This page describes personal data Halogate processes when you visit halogate.io or run a workspace. It is a product notice, not a certification.</p>
-      <h2>What we store</h2>
+    description: "How Halogate collects, uses, shares, and keeps information for the site and a workspace.",
+    body: `<p class="muted">Last updated 31 December 2026</p>
+      <h1>Privacy notice</h1>
+      <p>This notice explains how Halogate handles information when you visit halogate.io, open the console, or run a workspace. It describes the product as it operates today.</p>
+      <h2>Information we collect</h2>
       <ul>
-        <li>A console session cookie, <code>halogate_session</code>, so the browser can reopen the same workspace.</li>
-        <li>Workspace records: plan, mandate limits, API key hashes, and public keys.</li>
-        <li>Receipts for guarded tool calls. PII in receipt fields is masked at write time.</li>
-        <li>Server logs needed to operate and secure the service, which can include IP address and request path.</li>
+        <li><strong>Console session.</strong> When you open the console, we set a session cookie named <code>halogate_session</code> so the browser can return to the same workspace. Details are in the <a href="/cookies">cookie policy</a>.</li>
+        <li><strong>Workspace records.</strong> We store the plan, mandate limits, hashed API keys, and public keys needed to operate the workspace.</li>
+        <li><strong>Receipts.</strong> Guarded tool calls write receipts. Personal data in receipt fields is masked at write time.</li>
+        <li><strong>Service logs.</strong> We keep logs needed to operate and secure the service. Those logs can include an IP address and the request path.</li>
+        <li><strong>Messages you send us.</strong> If you email us about security, privacy, or the service, we keep that correspondence so we can respond.</li>
       </ul>
-      <h2>What we do not do</h2>
-      <p>Halogate does not sell workspace data. The landing playground runs in the browser and does not write a production receipt.</p>
-      <h2>Processors</h2>
-      <p>Production runs on Cloudflare. Local development uses Node and Postgres. RFC 3161 timestamps are requested from the configured timestamp authority. Paid plans may use Stripe for billing when checkout is enabled.</p>
+      <h2>How we use information</h2>
+      <p>We use this information to provide the console and guard, keep a workspace available, write and verify receipts, prevent abuse, respond to your messages, and meet legal obligations. The landing playground runs in the browser and does not write a production receipt.</p>
+      <h2>How we share information</h2>
+      <p>Halogate does not sell workspace data. We share information with service providers only as needed to operate the product. The current named list is on the <a href="/subprocessors">subprocessor list</a>.</p>
+      <ul>
+        <li>Cloudflare hosts the production site, Worker, and database.</li>
+        <li>FreeTSA receives the SHA-256 Merkle root required to timestamp a receipt batch.</li>
+        <li>Stripe will process billing information when paid checkout is enabled.</li>
+      </ul>
+      <p>When a workspace sends personal data through the guard or MCP intercept, the <a href="/dpa">data processing agreement</a> covers that processing.</p>
+      <p>We may also disclose information when the law requires it, or when needed to protect the service, our users, or others.</p>
       <h2>Retention</h2>
-      <p>Workspace records and receipts stay for as long as the workspace is active and as needed to operate the service, including later verification of a receipt chain.</p>
+      <p>We keep workspace records and receipts for as long as the workspace is active and as long as needed to operate the service, including later verification of a receipt chain. We keep service logs for as long as needed to operate and secure Halogate.</p>
+      <h2>Your choices</h2>
+      <p>You can control cookies in your browser, as described in the <a href="/cookies">cookie policy</a>. To ask a question about information associated with your workspace, or to request access, correction, or deletion where the law provides that right, write to <a href="mailto:security@halogate.io">security@halogate.io</a> with <code>[PRIVACY]</code> in the subject. We may need to confirm that the request comes from the workspace holder.</p>
+      <h2>Security</h2>
+      <p>We use the controls described on the <a href="/security">security</a> page, including encrypted transport, signed receipts, and hashed API keys. No method of transmission or storage is completely secure.</p>
+      <h2>Changes</h2>
+      <p>If we change this notice, we will update the date at the top of this page.</p>
       <h2>Contact</h2>
-      <p>Privacy questions: write to <a href="mailto:security@halogate.io">security@halogate.io</a> with <code>[PRIVACY]</code> in the subject.</p>`,
+      <p>Privacy questions: <a href="mailto:security@halogate.io">security@halogate.io</a>.</p>`,
+  },
+  {
+    path: "/cookies",
+    title: "Cookies",
+    description: "How Halogate uses cookies on halogate.io and in the console.",
+    body: `<p class="muted">Last updated 31 December 2026</p>
+      <h1>Cookie policy</h1>
+      <p>This policy explains how Halogate uses cookies and similar browser storage on halogate.io. It should be read with the <a href="/privacy">privacy notice</a>.</p>
+      <h2>What cookies are</h2>
+      <p>Cookies are small text files that a site stores in your browser. They can keep a session open, remember a preference, or help a site understand how it is used. Some cookies last only for the browser session. Others remain until they expire or you delete them.</p>
+      <h2>How Halogate uses cookies</h2>
+      <p>Halogate uses cookies only where they are needed to operate the console. The public marketing pages, docs, and trust notices do not set a Halogate cookie. We do not use advertising cookies, and we do not use analytics cookies to track visitors across sites.</p>
+      <table>
+        <thead><tr><th>Name</th><th>Provider</th><th>Purpose</th><th>Duration</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><code>halogate_session</code></td>
+            <td>Halogate</td>
+            <td>Keeps the console signed in to the same workspace. The cookie is HttpOnly, uses SameSite=Lax, and is marked Secure on HTTPS.</td>
+            <td>30 days</td>
+          </tr>
+        </tbody>
+      </table>
+      <p>Cloudflare hosts halogate.io and may set strictly necessary cookies to deliver and protect the site. Those cookies, if present, are used for network security and availability.</p>
+      <p>Paid checkout is not enabled on the production site today. When checkout is enabled, payment will take place on Stripe. Stripe may then set cookies under the <a href="https://stripe.com/legal/cookies-policy">Stripe cookie policy</a>.</p>
+      <h2>Your choices</h2>
+      <p>Because the Halogate cookie is strictly necessary for the console, the public site does not show a cookie consent banner. You can still block or delete cookies in your browser. If you block <code>halogate_session</code>, the console cannot keep you in the same workspace.</p>
+      <p>Most browsers let you review and delete cookies in their settings. Common help pages:</p>
+      <ul>
+        <li><a href="https://support.google.com/chrome/answer/95647">Google Chrome</a></li>
+        <li><a href="https://support.mozilla.org/en-US/kb/cookies-information-websites-store-on-your-computer">Mozilla Firefox</a></li>
+        <li><a href="https://support.apple.com/guide/safari/manage-cookies-and-website-data-sfri11471/mac">Apple Safari</a></li>
+        <li><a href="https://support.microsoft.com/en-us/windows/manage-cookies-in-microsoft-edge-view-allow-block-delete-and-use-168dab11-0753-043d-7c16-ede5947fc64d">Microsoft Edge</a></li>
+      </ul>
+      <h2>Changes</h2>
+      <p>If we change the cookies we use, we will update this policy and the date at the top of the page.</p>
+      <h2>Contact</h2>
+      <p>Questions about cookies: <a href="mailto:security@halogate.io">security@halogate.io</a>.</p>`,
   },
   {
     path: "/terms",
     title: "Terms",
-    description: "Terms for using the Halogate console, guard, MCP intercept, and receipts.",
-    body: `<p class="muted">Last updated 30 December 2026</p>
-      <h1>Terms</h1>
-      <p>These terms cover use of halogate.io, the console, <code>@halogate/guard</code>, MCP intercept, and receipt verification.</p>
+    description: "Terms for using the Halogate site, console, guard, MCP intercept, and receipts.",
+    body: `<p class="muted">Last updated 31 December 2026</p>
+      <h1>Terms of use</h1>
+      <p>These terms govern your use of halogate.io, the Halogate console, <code>@halogate/guard</code>, MCP intercept, and receipt verification. By using the service, you agree to these terms and to the <a href="/privacy">privacy notice</a>, <a href="/cookies">cookie policy</a>, and <a href="/dpa">data processing agreement</a>.</p>
       <h2>The service</h2>
-      <p>Halogate evaluates tool calls against the mandate you issue and writes receipts for those decisions. You are responsible for the mandate, the tools you connect, and the payloads your agents send.</p>
-      <h2>Accounts and keys</h2>
-      <p>A console visit can create a workspace. Keep API keys private. Rotate a key from the console if it is exposed.</p>
-      <h2>Plans</h2>
-      <p>Free includes 10,000 guarded calls a month. Pro is $99 for 250,000 calls and step-up webhooks. Scale is $399 with audit export. Paid upgrades go through Stripe Checkout on the Halogate console.</p>
-      <h2>No certification claim</h2>
-      <p>Use of Halogate is not a SOC 2 report, an ISO certificate, or legal advice. Published insights include earlier writing and should be read with the note on those pages.</p>
+      <p>Halogate evaluates tool calls against the mandate you issue and writes receipts for those decisions. You are responsible for the mandate, the tools you connect, the payloads your agents send, and the actions those tools take.</p>
+      <h2>Workspaces and keys</h2>
+      <p>Opening the console can create a workspace. Keep API keys private. If a key is exposed, rotate it from the console.</p>
+      <h2>Acceptable use</h2>
+      <p>Use Halogate only for lawful purposes and only with systems and data you are authorized to control. Do not attempt to disrupt the service, probe it without authorization, or use it to conceal unlawful activity. Report suspected vulnerabilities through the <a href="/security">security</a> page.</p>
+      <h2>Plans and billing</h2>
+      <p>Free includes 10,000 guarded calls a month. Pro is $99 for 250,000 calls and step-up webhooks. Scale is $399 and includes audit export. Paid checkout is not enabled on the production site today. When checkout is enabled, paid upgrades will be processed by Stripe.</p>
+      <h2>Receipts and published writing</h2>
+      <p>Receipts record Halogate decisions. They are operational evidence of those decisions. They are not legal advice. Insights and blog posts include earlier writing and should be read with the note on those pages. Current product documentation is at <a href="/docs">/docs</a>.</p>
+      <h2>Availability</h2>
+      <p>We work to keep the service available. Current status is published at <a href="/status">/status</a>. The machine-readable check is at <a href="/api/health">/api/health</a>.</p>
+      <h2>Changes</h2>
+      <p>If we change these terms, we will update the date at the top of this page. Continued use of the service after a change means you accept the updated terms.</p>
       <h2>Contact</h2>
       <p>Questions about these terms: <a href="mailto:security@halogate.io">security@halogate.io</a>.</p>`,
+  },
+  {
+    path: "/dpa",
+    title: "Data processing agreement",
+    description: "How Halogate processes workspace data on a customer's instructions.",
+    body: `<p class="muted">Last updated 31 December 2026</p>
+      <h1>Data processing agreement</h1>
+      <p>This agreement covers personal data that Halogate processes for a customer through the console, guard, MCP intercept, and receipts. It forms part of the <a href="/terms">terms of use</a>. The <a href="/privacy">privacy notice</a> describes information Halogate handles for its own site and support.</p>
+      <h2>Roles</h2>
+      <p>The customer decides why and how personal data is sent to Halogate. Halogate processes that data only to provide the service, keep the workspace available, write and verify receipts, and meet a legal obligation.</p>
+      <h2>Instructions</h2>
+      <p>The customer's use of the console, API, SDK, and MCP intercept is the documented instruction. Halogate will not sell workspace data or use customer personal data for advertising.</p>
+      <h2>Personal data</h2>
+      <p>Workspace processing can include account and session data, tool-call payloads, receipt fields, IP addresses in service logs, and billing details when paid checkout is enabled. Personal data in receipt fields is masked at write time. The customer is responsible for the payloads its agents send.</p>
+      <h2>Security</h2>
+      <p>Halogate uses the controls described on the <a href="/security">security</a> page, including HTTPS, hashed API keys, an HMAC-signed console cookie, signed receipts, and write-time masking.</p>
+      <h2>Subprocessors</h2>
+      <p>Halogate uses the providers named on the <a href="/subprocessors">subprocessor list</a>. We will update that page before a new subprocessor begins processing customer personal data. A customer may object in writing to <a href="mailto:security@halogate.io">security@halogate.io</a> within 30 days of the update. If the objection cannot be resolved, the customer may stop using the affected service.</p>
+      <h2>Assistance and incidents</h2>
+      <p>Halogate will help a customer respond to a request about personal data in that customer's workspace, where the law provides that right. If Halogate confirms a personal-data incident affecting a workspace, we will notify the workspace contact without undue delay and describe the known facts.</p>
+      <h2>Retention and deletion</h2>
+      <p>Halogate keeps workspace records and receipts for as long as the workspace is active and as long as needed to operate the service, including later verification of a receipt chain. A customer may ask for deletion of workspace data by writing to <a href="mailto:security@halogate.io">security@halogate.io</a> with <code>[PRIVACY]</code> in the subject. Some records may be kept where the law requires it.</p>
+      <h2>International processing</h2>
+      <p>Cloudflare hosts the production service on its global network. FreeTSA receives a SHA-256 Merkle root when Halogate timestamps a receipt batch. Stripe will process billing in the United States when paid checkout is enabled.</p>
+      <h2>Contact</h2>
+      <p>Questions about this agreement: <a href="mailto:security@halogate.io">security@halogate.io</a>.</p>`,
+  },
+  {
+    path: "/subprocessors",
+    title: "Subprocessors",
+    description: "Named providers that process data for the Halogate service.",
+    body: `<p class="muted">Last updated 31 December 2026</p>
+      <h1>Subprocessor list</h1>
+      <p>This page names the providers that process data for Halogate. It should be read with the <a href="/privacy">privacy notice</a> and the <a href="/dpa">data processing agreement</a>.</p>
+      <h2>Current subprocessors</h2>
+      <table>
+        <thead><tr><th>Name</th><th>Purpose</th><th>Data</th><th>Location</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>Cloudflare, Inc.</td>
+            <td>Hosts halogate.io, Worker <code>halogate</code>, and D1 database <code>halogate-v1</code></td>
+            <td>Workspace records, receipts, service logs, and request data needed to deliver and protect the site</td>
+            <td>United States, on Cloudflare's global network</td>
+            <td>Active</td>
+          </tr>
+          <tr>
+            <td>FreeTSA</td>
+            <td>Issues RFC 3161 timestamps for receipt batches</td>
+            <td>SHA-256 Merkle root of receipt hashes</td>
+            <td>Not stated on the provider site</td>
+            <td>Active</td>
+          </tr>
+          <tr>
+            <td>Stripe</td>
+            <td>Processes paid checkout and subscription billing</td>
+            <td>Billing contact and payment details</td>
+            <td>United States</td>
+            <td>When paid checkout is enabled</td>
+          </tr>
+        </tbody>
+      </table>
+      <h2>Updates</h2>
+      <p>If we add a subprocessor that will process customer personal data, we will update this page and the date at the top. A customer may object as described in the <a href="/dpa">data processing agreement</a>.</p>
+      <h2>Contact</h2>
+      <p>Questions about subprocessors: <a href="mailto:security@halogate.io">security@halogate.io</a>.</p>`,
   },
 ];
 

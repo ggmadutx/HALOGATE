@@ -1,170 +1,92 @@
 # Access Control Policy
 
-**Document ID:** POL-003  
-**Version:** 1.0  
-**Effective Date:** January 10, 2026  
-**Owner:** Founder/CEO  
-**Classification:** Internal  
-**Review Cycle:** Annual
-
----
+| Field | Value |
+| --- | --- |
+| Document ID | POL-003 |
+| Version | 2.0-draft |
+| Status | Draft for Owner review. Not approved. Not in force. |
+| Written | 31 December 2026 |
+| Owner | Owner, Founder, and Counsel |
+| Classification | Internal |
+| Review cycle | Annual after approval, and after an access-model change |
+| Service scope | Halogate V1 |
 
 ## 1. Purpose
 
-This policy establishes requirements for controlling access to Halogate's information systems, applications, and data to ensure only authorized individuals have appropriate access.
+This policy controls access to Halogate systems, source code, production infrastructure, and workspace data.
 
 ## 2. Scope
 
-This policy applies to all access to:
+This policy covers internal administrative access and customer access to the console, API, and MCP intercept.
 
-- Production and development infrastructure
-- Source code repositories
-- Customer data and databases
-- Administrative consoles and dashboards
-- Third-party SaaS applications
-- Physical facilities (if applicable)
+## 3. Current access model
 
-## 3. Access Control Principles
+Halogate operates two access paths. These paths are distinct controls and shall be described separately in any examination narrative.
 
-### 3.1 Least Privilege
+### 3.1 Internal administration
 
-- Users receive minimum access needed for their role
-- Elevated access is granted only when required
-- Access is reviewed and adjusted as roles change
+Internal administration covers GitHub, Cloudflare, Wrangler, D1, Stripe, and email.
 
-### 3.2 Need to Know
+1. Access shall be limited to the Owner and any person the Owner authorizes in writing.
+2. MFA shall be enabled before access is used.
+3. Production secrets shall be stored as Wrangler secrets or in local secret files. Production secrets shall not be stored in source.
 
-- Access to sensitive data requires business justification
-- Customer data access is logged and auditable
-- Access scope matches job responsibilities
+### 3.2 Customer console, API, and MCP
 
-### 3.3 Separation of Duties
+1. A request to `/console` may create a workspace and set the `halogate_session` cookie.
+2. The cookie is HMAC-signed, HttpOnly, SameSite=Lax, Secure on HTTPS, Path=/, and Max-Age of 30 days.
+3. The current console has no named-user login and no customer MFA.
+4. Possession of a valid session cookie is possession of the workspace for that session.
+5. API and MCP calls shall require `x-api-key`.
+6. A workspace holder may reveal or rotate the API key from the console.
+7. API keys shall be stored as SHA-256 hashes.
 
-- Critical actions require multiple approvals where feasible
-- Production deployment and code review are separated
-- Financial transactions have appropriate controls
+The console access narrative records this design for auditor review.
 
-## 4. Authentication Requirements
+## 4. Principles
 
-### 4.1 Password Standards
+1. Least privilege
+2. Need to know
+3. No shared internal administrative credentials
+4. Customer data accessed only to operate, support, or secure the service
 
-| Requirement    | Standard                                |
-| -------------- | --------------------------------------- |
-| Minimum Length | 12 characters (16+ recommended)         |
-| Complexity     | Mix of upper, lower, numbers, symbols   |
-| Reuse          | No reuse of last 10 passwords           |
-| Expiration     | Annual rotation (unless using passkeys) |
+## 5. Provisioning and removal
 
-### 4.2 Multi-Factor Authentication (MFA)
+1. The Owner shall approve internal access before it is granted.
+2. MFA shall be enabled before GitHub, Cloudflare, or Stripe access is used.
+3. Access shall be removed within 24 hours after a person no longer requires it.
+4. A workspace API key shall be rotated if it is exposed.
 
-**MFA Required For:**
+## 6. Reviews
 
-- All production system access
-- Source code repositories (GitHub)
-- Cloud provider consoles
-- Database access
-- Admin dashboards
-- Email and communication tools
+| Review | Frequency | Scope |
+| --- | --- | --- |
+| Internal administrative access | Quarterly | GitHub, Cloudflare, Stripe, email |
+| Secrets | Quarterly | Wrangler secrets and local secret files |
+| Workspace key handling | After an exposure report | Affected workspace |
 
-**Acceptable MFA Methods:**
+SOP-011 is the review procedure.
 
-- Hardware security keys (preferred)
-- Authenticator apps (TOTP)
-- Push notifications from trusted apps
+## 7. Exceptions
 
-**Not Acceptable:**
+An exception requires written approval by the Owner. An exception shall not authorize a customer console design that the product does not implement.
 
-- SMS-based codes (SIM swap risk)
-- Email-based codes for sensitive systems
+## 8. Records
 
-## 5. Access Provisioning
+Access approvals, quarterly reviews, and key-rotation records shall be retained for at least three years.
 
-### 5.1 New Team Members
+## 9. Related documents
 
-1. Founder/CEO approves access requirements
-2. Accounts created with minimum necessary access
-3. MFA configured before access granted
-4. Team member acknowledges Acceptable Use Policy
+POL-001, POL-002, POL-011, SOP-011, console access narrative
 
-### 5.2 Access Changes
+## 10. Contact
 
-- Role changes trigger access review
-- New access requires justification
-- Temporary elevated access has expiration date
+`security@halogate.io`
 
-### 5.3 Offboarding
+## 11. Approval
 
-- Access revoked within 24 hours of departure
-- All accounts disabled or transferred
-- Company devices returned
-- Access removal documented
+This document is a draft prepared for Owner review. Writing is not approval.
 
-## 6. Privileged Access
-
-### 6.1 Administrative Access
-
-- Admin access limited to essential personnel
-- Admin actions are logged
-- Regular review of admin account usage
-
-### 6.2 Production Database Access
-
-- Direct database access is restricted
-- All queries are logged
-- Read-only access where possible
-- Write access requires justification
-
-### 6.3 Customer Data Access
-
-- Customer data accessed only for support/operations
-- Access is logged with reason
-- Data exports require approval
-
-## 7. Access Reviews
-
-| Review Type       | Frequency     | Scope                         |
-| ----------------- | ------------- | ----------------------------- |
-| Privileged Access | Quarterly     | All admin accounts            |
-| All Access        | Semi-annually | All user accounts             |
-| Service Accounts  | Annually      | API keys, service credentials |
-
-## 8. Service Accounts and API Keys
-
-- Service accounts have specific owners
-- API keys are rotated regularly
-- Unused credentials are revoked
-- Keys are never committed to code
-
-## 9. Third-Party Access
-
-- Vendor access is time-limited
-- Access logged and monitored
-- MFA required for remote access
-- Access reviewed after engagement ends
-
-## 10. Related Documents
-
-- Information Security Policy (POL-001)
-- Acceptable Use Policy (POL-002)
-- Vendor Management Policy (POL-006)
-
----
-
-**Approval:**
-
-| Role        | Name              | Date      |
-| ----------- | ----------------- | --------- |
-| Founder/CEO | GEOFFREY MADU JR. | 1/10/2026 |
-
-## Contact
-
-For questions about this policy:
-
-- **Policy Owner:** Founder/CEO
-- **Email:** security@halogate.io
-- **Location:** Dallas, Texas 75228
-- **Governing Law:** State of Texas, USA
-
----
-
-_Document Control: This policy was generated for Halogate's internal compliance program._
+| Role | Name | Action | Date | Signature |
+| --- | --- | --- | --- | --- |
+| Owner, Founder, and Counsel |  | Approve or reject |  |  |

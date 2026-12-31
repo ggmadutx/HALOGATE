@@ -53,6 +53,47 @@ async function collect(
 async function main() {
   const health = await fetch(`${BASE}/api/health`);
   if (!health.ok) throw new Error(`Server is not healthy at ${BASE}`);
+  const home = await fetch(`${BASE}/`);
+  const homeType = home.headers.get("content-type") || "";
+  if (!home.ok || !homeType.includes("text/html")) {
+    throw new Error(`homepage must return HTML 200, got ${home.status} ${homeType}`);
+  }
+  const homeBody = await home.text();
+  if (!homeBody.includes("<html") || homeBody.includes("Halogate is unavailable")) {
+    throw new Error("homepage did not return the Halogate HTML document");
+  }
+  const publicNotices: Array<[string, string]> = [
+    ["/trust", "How Halogate earns and keeps trust"],
+    ["/security", "Security and vulnerability disclosure"],
+    ["/privacy", "Privacy notice"],
+    ["/cookies", "Cookie policy"],
+    ["/terms", "Terms of use"],
+    ["/dpa", "Data processing agreement"],
+    ["/subprocessors", "Subprocessor list"],
+    ["/status", "Current service status"],
+  ];
+  for (const [path, heading] of publicNotices) {
+    const page = await fetch(`${BASE}${path}`);
+    const type = page.headers.get("content-type") || "";
+    const body = await page.text();
+    if (!page.ok || !type.includes("text/html") || !body.includes(heading)) {
+      throw new Error(`${path} must return the public notice page, got ${page.status} ${type}`);
+    }
+    if (body.includes("Agents can move money. You decide if they should.")) {
+      throw new Error(`${path} returned the landing page instead of the public notice`);
+    }
+  }
+  const sitemap = await fetch(`${BASE}/sitemap.xml`);
+  const sitemapBody = await sitemap.text();
+  if (
+    !sitemap.ok ||
+    !sitemapBody.includes("https://halogate.io/cookies") ||
+    !sitemapBody.includes("https://halogate.io/dpa") ||
+    !sitemapBody.includes("https://halogate.io/subprocessors") ||
+    !sitemapBody.includes("https://halogate.io/status")
+  ) {
+    throw new Error("sitemap must list the cookie policy, DPA, subprocessors, and status page");
+  }
   const csp = health.headers.get("content-security-policy") || "";
   if (!csp.includes("default-src 'self'") || !csp.includes("frame-ancestors 'none'")) {
     throw new Error(`missing Content-Security-Policy on /api/health: ${csp}`);
@@ -74,6 +115,15 @@ async function main() {
     const location = redirected.headers.get("location") || "";
     if (!location.startsWith("https://")) {
       throw new Error(`HTTP redirect Location must be HTTPS, got ${location}`);
+    }
+    for (let i = 0; i < 8; i += 1) {
+      const scan = await fetch(`${BASE}/?scan=${i}`, {
+        headers: { accept: "text/html", "user-agent": "Mozilla/5.0 SecurityHeaders" },
+      });
+      const scanType = scan.headers.get("content-type") || "";
+      if (scan.status !== 200 || !scanType.includes("text/html")) {
+        throw new Error(`scanner-style homepage request ${i} got ${scan.status} ${scanType}`);
+      }
     }
   }
 

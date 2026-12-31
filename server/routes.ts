@@ -6,10 +6,12 @@ import sidecarRouter from "./routes/sidecar";
 import mcpRouter from "./routes/mcp";
 import seoRouter from "./routes/seo";
 import { mcpRateLimit, sidecarRateLimit } from "./lib/rateLimit";
+import { checkServiceHealth } from "./lib/serviceHealth";
 
 export async function registerRoutes(app: Express) {
-  app.get("/api/health", (_req, res) => {
-    res.json({ status: "ok", service: "halogate-v1" });
+  app.get("/api/health", async (_req, res) => {
+    const health = await checkServiceHealth();
+    res.json(health);
   });
   app.use("/api/v1/receipts", sidecarRateLimit, receiptsRouter);
   app.use("/api/v1/console", consoleRouter);
