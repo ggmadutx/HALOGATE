@@ -1,6 +1,8 @@
+import { jsonLdCspSources } from "./jsonLd";
+
 export const PRODUCTION_CSP = [
   "default-src 'self'",
-  "script-src 'self'",
+  `script-src 'self' ${jsonLdCspSources().join(" ")}`,
   "style-src 'self'",
   "font-src 'self'",
   "img-src 'self' data:",

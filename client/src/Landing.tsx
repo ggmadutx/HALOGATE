@@ -11,13 +11,23 @@ const PRESETS = [
   { label: "Loop transfer", toolName: "wallet.transfer", params: { to: "loop", amountUsd: 5 } },
 ] as const;
 
+const VERIFY_COMMAND = "npx tsx packages/guard-sdk/src/verify-cli.ts ./receipts.json ./halogate-public-key.pem";
+
+const RECEIPT_SNIPPET = `{
+  "tool_name": "stripe.refund",
+  "decision": "ALLOW",
+  "decision_reason": "WITHIN_MANDATE",
+  "receipt_hash": "a3f1c8e29b74d0…",
+  "sidecar_signature_b64": "MEUCIQDx9k…"
+}`;
+
 export default function Landing() {
   const [play, setPlay] = useState<PlayState>(emptyPlayState);
   const [amount, setAmount] = useState("25");
   const latest = play.receipts[0] ?? null;
 
   useEffect(() => {
-    document.title = "Halogate — Agents can move money. You decide if they should.";
+    document.title = "Stop duplicate refunds and $1,000/day overruns | Halogate";
     document.documentElement.classList.remove("dark");
     document.documentElement.classList.add("paper");
   }, []);
@@ -51,117 +61,153 @@ export default function Landing() {
       <main>
         <section className="landing-hero">
           <div className="landing-hero-copy">
-            <h1>Agents can move money. You decide if they should.</h1>
+            <h1>Stop your AI agent from issuing duplicate refunds or blowing past $1,000/day.</h1>
             <p className="landing-lede">
-              Halogate sits in front of Stripe MCP and other money tools. It reads the USD amount from the payload, applies your mandate, and writes a signed receipt.
+              Drop-in MCP sidecar that enforces hard USD spend caps, Idempotency-Key protection, and signed receipts before money leaves your API.
             </p>
             <div className="landing-hero-actions">
-              <a className="landing-ink" href="#demo">Try a refund</a>
-              <Link className="landing-text-link" href="/console">Open the live console</Link>
-              <a className="landing-text-link" href="/docs">Read the docs</a>
+              <a className="landing-ink" href="/docs/mcp-quickstart">Try the 5-min MCP quickstart</a>
+              <Link className="landing-text-link" href="/console">Open console</Link>
             </div>
           </div>
 
-          <div className="landing-instrument" id="demo" aria-labelledby="demo-title">
-            <div className="landing-instrument-bar">
-              <span id="demo-title">Breaker</span>
-              <span className="mono">${play.spentUsd.toFixed(2)} of ${PLAYGROUND_LIMITS.cumulativeWindowMaxUsd.toFixed(0)} window</span>
-            </div>
-            <div className="landing-meter" aria-hidden="true">
-              <span ref={meterRef} />
-            </div>
+          <div className="landing-outcomes" aria-label="Two-call ALLOW and DENY check">
+            <article className="landing-outcome landing-outcome-allow">
+              <p className="landing-label">Call 1 · $25 refund</p>
+              <p className="landing-badge landing-badge-allow">ALLOW</p>
+              <p>Within the per-action cap. Halogate writes a signed receipt.</p>
+              <p className="landing-hash mono">receipt_hash a3f1c8e29b74d0…</p>
+            </article>
+            <article className="landing-outcome landing-outcome-deny">
+              <p className="landing-label">Call 2 · $400 refund, over cap</p>
+              <p className="landing-badge landing-badge-deny">DENY</p>
+              <p className="mono">PER_ACTION_MAX_USD_EXCEEDED</p>
+              <p>Blocked before the refund hits Stripe or your API.</p>
+            </article>
+          </div>
+        </section>
 
-            <div className="landing-instrument-body">
-              <div className="landing-payload">
-                <p className="landing-label">Payload</p>
-                <p className="landing-note">
-                  Mandate: $250 per action, three identical calls. Illustrative only. The console writes real Ed25519 receipts.{" "}
-                  <Link href="/console">Run a signed check in the console</Link>.
-                </p>
-                <div className="landing-presets">
-                  {PRESETS.map((preset) => (
-                    <button
-                      key={preset.label}
-                      type="button"
-                      onClick={() => {
-                        if (preset.label === "Window overrun") {
-                          setPlay((current) => {
-                            let next = current;
-                            while (next.spentUsd + 200 <= PLAYGROUND_LIMITS.cumulativeWindowMaxUsd) {
-                              next = runPlaygroundCall(next, {
-                                toolName: "stripe.refund",
-                                params: { invoiceId: `inv_fill_${next.spentUsd}`, amountUsd: 200 },
-                              });
-                            }
-                            return runPlaygroundCall(next, { toolName: preset.toolName, params: { ...preset.params } });
-                          });
-                          return;
-                        }
-                        if (preset.label === "Loop transfer") {
-                          setPlay((current) => {
-                            let next = current;
-                            for (let i = 0; i < 4; i += 1) {
-                              next = runPlaygroundCall(next, { toolName: preset.toolName, params: { ...preset.params } });
-                            }
-                            return next;
-                          });
-                          return;
-                        }
-                        run({ toolName: preset.toolName, params: { ...preset.params } });
-                      }}
-                    >
-                      {preset.label}
-                    </button>
-                  ))}
+        <section className="landing-proof" aria-labelledby="proof-title">
+          <h2 id="proof-title">What stops the money call</h2>
+          <ul>
+            <li>Hard USD caps on each action and on the $1,000 daily window.</li>
+            <li>Durable spend-window locks so two concurrent calls cannot spend the same remaining budget.</li>
+            <li>Idempotency-Key replay protection: a reused key returns the first receipt, a conflicting body returns 409.</li>
+            <li>Ed25519-signed receipts for every ALLOW and DENY, written before the tool runs.</li>
+          </ul>
+        </section>
+
+        <section className="landing-verify" aria-labelledby="verify-title">
+          <h2 id="verify-title">Verify a receipt</h2>
+          <p>Anyone with the workspace public key can check a receipt bundle offline. A passing run prints OK and the number of receipts verified.</p>
+          <div className="landing-verify-grid">
+            <pre><code>{RECEIPT_SNIPPET}</code></pre>
+            <pre><code>{VERIFY_COMMAND}</code></pre>
+          </div>
+        </section>
+
+        <section className="landing-instrument" id="demo" aria-labelledby="demo-title">
+          <div className="landing-instrument-bar">
+            <span id="demo-title">Local Simulation (unsigned)</span>
+            <span className="mono">${play.spentUsd.toFixed(2)} of ${PLAYGROUND_LIMITS.cumulativeWindowMaxUsd.toFixed(0)} window</span>
+          </div>
+          <p className="landing-sim-link">
+            Want a real Ed25519-signed ALLOW/DENY receipt?{" "}
+            <a href="/docs/mcp-quickstart">Run the stdio sidecar →</a>
+          </p>
+          <div className="landing-meter" aria-hidden="true">
+            <span ref={meterRef} />
+          </div>
+
+          <div className="landing-instrument-body">
+            <div className="landing-payload">
+              <p className="landing-label">Payload</p>
+              <p className="landing-note">
+                This breaker runs in the browser. It does not write a production receipt.
+              </p>
+              <div className="landing-presets">
+                {PRESETS.map((preset) => (
+                  <button
+                    key={preset.label}
+                    type="button"
+                    onClick={() => {
+                      if (preset.label === "Window overrun") {
+                        setPlay((current) => {
+                          let next = current;
+                          while (next.spentUsd + 200 <= PLAYGROUND_LIMITS.cumulativeWindowMaxUsd) {
+                            next = runPlaygroundCall(next, {
+                              toolName: "stripe.refund",
+                              params: { invoiceId: `inv_fill_${next.spentUsd}`, amountUsd: 200 },
+                            });
+                          }
+                          return runPlaygroundCall(next, { toolName: preset.toolName, params: { ...preset.params } });
+                        });
+                        return;
+                      }
+                      if (preset.label === "Loop transfer") {
+                        setPlay((current) => {
+                          let next = current;
+                          for (let i = 0; i < 4; i += 1) {
+                            next = runPlaygroundCall(next, { toolName: preset.toolName, params: { ...preset.params } });
+                          }
+                          return next;
+                        });
+                        return;
+                      }
+                      run({ toolName: preset.toolName, params: { ...preset.params } });
+                    }}
+                  >
+                    {preset.label}
+                  </button>
+                ))}
+              </div>
+              <form
+                className="landing-amount"
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  runAmount();
+                }}
+              >
+                <label htmlFor="refund-amount">Refund amount, USD</label>
+                <div>
+                  <input
+                    id="refund-amount"
+                    inputMode="decimal"
+                    value={amount}
+                    onChange={(event) => setAmount(event.target.value)}
+                  />
+                  <button type="submit">Run</button>
                 </div>
-                <form
-                  className="landing-amount"
-                  onSubmit={(event) => {
-                    event.preventDefault();
-                    runAmount();
-                  }}
-                >
-                  <label htmlFor="refund-amount">Refund amount, USD</label>
-                  <div>
-                    <input
-                      id="refund-amount"
-                      inputMode="decimal"
-                      value={amount}
-                      onChange={(event) => setAmount(event.target.value)}
-                    />
-                    <button type="submit">Run</button>
-                  </div>
-                </form>
-                <button className="landing-reset" type="button" onClick={() => setPlay(emptyPlayState())}>
-                  Reset
-                </button>
-              </div>
+              </form>
+              <button className="landing-reset" type="button" onClick={() => setPlay(emptyPlayState())}>
+                Reset
+              </button>
+            </div>
 
-              <div className="landing-receipt" role="status" aria-live="polite">
-                <p className="landing-label">Receipt</p>
-                {latest ? (
-                  <>
-                    <p className={`landing-stamp landing-stamp-${latest.decision}`}>{latest.decision}</p>
-                    <p className="landing-reason">{latest.reason}</p>
-                    <dl>
-                      <div><dt>Tool</dt><dd className="mono">{latest.toolName}</dd></div>
-                      <div><dt>USD</dt><dd className="mono">{latest.requestedUsd === null ? "—" : latest.requestedUsd.toFixed(2)}</dd></div>
-                      <div><dt>Hash</dt><dd className="mono">{latest.hash}</dd></div>
-                    </dl>
-                  </>
-                ) : (
-                  <p className="landing-empty">Run a refund. The breaker stamps allow, deny, step-up, or loop stop.</p>
-                )}
-                <ol className="landing-tape">
-                  {play.receipts.map((receipt) => (
-                    <li key={receipt.id}>
-                      <span className={`mono landing-stamp-${receipt.decision}`}>{receipt.decision}</span>
-                      <span className="mono">{receipt.toolName}</span>
-                      <span className="mono">{receipt.requestedUsd === null ? "—" : receipt.requestedUsd.toFixed(2)}</span>
-                    </li>
-                  ))}
-                </ol>
-              </div>
+            <div className="landing-receipt" role="status" aria-live="polite">
+              <p className="landing-label">Unsigned preview</p>
+              {latest ? (
+                <>
+                  <p className={`landing-stamp landing-stamp-${latest.decision}`}>{latest.decision}</p>
+                  <p className="landing-reason">{latest.reason}</p>
+                  <dl>
+                    <div><dt>Tool</dt><dd className="mono">{latest.toolName}</dd></div>
+                    <div><dt>USD</dt><dd className="mono">{latest.requestedUsd === null ? "—" : latest.requestedUsd.toFixed(2)}</dd></div>
+                    <div><dt>Hash</dt><dd className="mono">{latest.hash}</dd></div>
+                  </dl>
+                </>
+              ) : (
+                <p className="landing-empty">Run a refund. This simulation stamps allow, deny, step-up, or loop stop.</p>
+              )}
+              <ol className="landing-tape">
+                {play.receipts.map((receipt) => (
+                  <li key={receipt.id}>
+                    <span className={`mono landing-stamp-${receipt.decision}`}>{receipt.decision}</span>
+                    <span className="mono">{receipt.toolName}</span>
+                    <span className="mono">{receipt.requestedUsd === null ? "—" : receipt.requestedUsd.toFixed(2)}</span>
+                  </li>
+                ))}
+              </ol>
             </div>
           </div>
         </section>
@@ -175,7 +221,7 @@ export default function Landing() {
             </li>
             <li>
               <h3>Intercept the tool call</h3>
-              <p>Wrap the SDK or point MCP clients at halogate.io/mcp. Halogate reads the payload, then decides.</p>
+              <p>Point Cursor or Claude Desktop at the stdio sidecar. Halogate reads the payload, then decides.</p>
             </li>
             <li>
               <h3>Keep a signed receipt</h3>
@@ -224,7 +270,7 @@ export default function Landing() {
             <h2>Bring one live refund bot.</h2>
             <p>We sit in front of the money path, keep the receipts, and help you get from this breaker to a production intercept.</p>
           </div>
-          <a className="landing-ink" href="/docs/partner">Start the partner path</a>
+          <a className="landing-ink" href="/docs/mcp-quickstart">Try the 5-min MCP quickstart</a>
         </section>
       </main>
 
