@@ -1,0 +1,29 @@
+---
+description: File-scoped V1 invariants and deferred slices for halogate.io /mcp and guard-sdk
+globs:
+  - "worker/**/*"
+  - "server/**/*"
+  - "client/**/*"
+  - "packages/guard-sdk/**/*"
+  - "packages/mcp-sidecar/**/*"
+  - "db/d1/migrations/**/*"
+  - "wrangler.jsonc"
+alwaysApply: false
+---
+
+# halogate.io — /mcp Wedge & Freeze Rules
+
+## /mcp Path & Scope
+- Route `/mcp` through `worker/index.ts` -> `server/routes/mcp.ts` -> `@halogate/guard` (with `packages/guard-sdk/**` owning mandate evaluation).
+- Keep GRC catalogs off the request path; queued cron Bitcoin anchoring remains allowed under current V1 scope.
+- Preserve dual-runtime parity (Cloudflare Worker on D1 `halogate-v1` and local Node + Postgres).
+- Honor optional `Idempotency-Key` on `POST /mcp`: replay the stored response for the same org, key, and request hash; return `409` when the key is reused with a different body or is still pending.
+
+## Boot DDL Freeze
+- Keep `ensureV1Schema()` in place on Worker boot until schema creation is separated from its non-DDL bootstrap tasks (encrypting leftover plaintext sidecar keys and issuing missing mandates) and D1 migrations are verified as the sole schema path.
+
+## Window State & Follow-Up Slices
+- Mandate cumulative windows use `86400` seconds (24 hours) to match `Landing.tsx` and `Console.tsx` copy. Keep accepting an explicit `3600` on a stored mandate, and re-issue missing or legacy `3600` mandates to `86400`.
+- Persist mandate window tool names, duplicate streak, and `recent_call_timestamps` on both D1 and Postgres. D1 serializes transitions with `mandate_window_locks`; Postgres keeps `SELECT ... FOR UPDATE`.
+- Treat bootstrap/schema split and Worker HTTP isolate rate limits (`mcpRateLimit` / `sidecarRateLimit`) as remaining follow-up slices. Mandate velocity is durable window state.
+- Do not make isolate-local rate-limit or window state worse on paths you touch (no new in-memory counters or Maps on `/mcp` or sidecar routes).
