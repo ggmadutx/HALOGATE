@@ -41,6 +41,12 @@ curl -sS https://halogate.io/mcp \
 ## MCP sidecar without cloning
 
 ```bash
+HALOGATE_API_KEY=hg_live_replace_me npx -y @halogate/mcp-sidecar
+```
+
+If you cannot reach the npm registry:
+
+```bash
 HALOGATE_API_KEY=hg_live_replace_me npx -y https://halogate.io/sdk/halogate-mcp-sidecar-1.0.0.tgz
 ```
 

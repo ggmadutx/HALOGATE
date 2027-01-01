@@ -4,6 +4,15 @@
   "description": "Halogate agent runtime circuit breaker and cryptographic receipt SDK",
   "type": "module",
   "license": "MIT",
+  "homepage": "https://halogate.io/docs/sdk",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ggmadutx/HALOGATE.git",
+    "directory": "packages/guard-sdk"
+  },
+  "bugs": {
+    "url": "https://github.com/ggmadutx/HALOGATE/issues"
+  },
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "bin": {

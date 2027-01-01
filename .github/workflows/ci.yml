@@ -104,5 +104,7 @@ jobs:
         run: npx tsc --noEmit
       - name: Guard SDK Tests
         run: npx vitest run -c packages/guard-sdk/vitest.config.ts
+      - name: Hosted SDK and sidecar lockstep
+        run: npm run check:distribution
       - name: Build Production Bundle
         run: npm run build
