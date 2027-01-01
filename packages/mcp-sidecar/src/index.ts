@@ -5,7 +5,7 @@
  * Speaks MCP JSON-RPC over stdin/stdout and forwards every request to
  * HALOGATE_MCP_URL (default https://halogate.io/mcp).
  *
- *   HALOGATE_API_KEY=hg_live_... npx -y https://halogate.io/sdk/halogate-mcp-sidecar-1.0.0.tgz
+ *   HALOGATE_API_KEY=hg_live_... npx -y @halogate/mcp-sidecar
  */
 
 const MCP_URL = process.env.HALOGATE_MCP_URL || "https://halogate.io/mcp";

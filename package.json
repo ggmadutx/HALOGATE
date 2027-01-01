@@ -1,11 +1,14 @@
 {
   "name": "halogate",
   "version": "1.0.0",
+  "private": true,
   "type": "module",
   "license": "MIT",
   "scripts": {
     "dev": "tsx scripts/pack-guard-sdk.ts && NODE_ENV=development node --env-file=.env node_modules/.bin/tsx server/index.ts",
     "pack:sdk": "tsx scripts/pack-guard-sdk.ts",
+    "check:distribution": "tsx scripts/pack-guard-sdk.ts && tsx scripts/check-distribution.ts",
+    "publish:sidecar": "npm run build --prefix packages/mcp-sidecar && npm publish ./packages/mcp-sidecar --access public",
     "cf:build": "tsx scripts/pack-guard-sdk.ts && tsx scripts/build-seo-content.ts && vite build",
     "cf:dev": "tsx scripts/pack-guard-sdk.ts && tsx scripts/build-seo-content.ts && vite build && wrangler dev --test-scheduled",
     "cf:types": "wrangler types",

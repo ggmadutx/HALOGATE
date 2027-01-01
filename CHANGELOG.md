@@ -11,9 +11,10 @@ All notable Halogate V1 changes are documented here.
 - `/verify` looks up a stored receipt hash.
 
 ### Distribution
-- The MCP sidecar can run from the hosted tarball without cloning the repo.
+- The MCP sidecar can run from `@halogate/mcp-sidecar` on npm, with the hosted tarball as a fallback.
 - Public verify commands use `npx halogate-verify`.
 - `@halogate/guard` remains on npm, with a matching hosted tarball packed at build time.
+- Hosted SDK and sidecar tarball names follow package versions, and CI checks that lockstep.
 
 ### Engineering
 - CI runs on Node 24.

@@ -1,11 +1,11 @@
 /**
- * Build @halogate/guard and @halogate/mcp-sidecar, then copy stable tarballs
+ * Build @halogate/guard and @halogate/mcp-sidecar, then copy versioned tarballs
  * into the public asset tree.
- * Hosted SDK: https://halogate.io/sdk/halogate-guard-1.1.0.tgz
- * Hosted sidecar: https://halogate.io/sdk/halogate-mcp-sidecar-1.0.0.tgz
+ * Hosted SDK: https://halogate.io/sdk/halogate-guard-<version>.tgz
+ * Hosted sidecar: https://halogate.io/sdk/halogate-mcp-sidecar-<version>.tgz
  * Registry install: npm install @halogate/guard
  */
-import { copyFileSync, mkdirSync, readdirSync, rmSync } from "node:fs";
+import { copyFileSync, mkdirSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { resolve } from "node:path";
 import { spawnSync } from "node:child_process";
 
@@ -17,6 +17,12 @@ function run(command: string, args: string[], cwd: string) {
   if (result.status !== 0) {
     throw new Error(`${command} ${args.join(" ")} failed with status ${result.status ?? "unknown"}`);
   }
+}
+
+function packageVersion(packageDir: string): string {
+  const pkg = JSON.parse(readFileSync(resolve(packageDir, "package.json"), "utf8")) as { version?: string };
+  if (!pkg.version) throw new Error(`Missing version in ${packageDir}/package.json`);
+  return pkg.version;
 }
 
 function packStable(packageDir: string, stableName: string) {
@@ -32,10 +38,13 @@ function packStable(packageDir: string, stableName: string) {
   console.log(`Packed ${stableName}`);
 }
 
+const guardVersion = packageVersion(resolve(root, "packages/guard-sdk"));
+const sidecarVersion = packageVersion(resolve(root, "packages/mcp-sidecar"));
+
 mkdirSync(outDir, { recursive: true });
 for (const name of readdirSync(outDir)) {
   if (name.endsWith(".tgz")) rmSync(resolve(outDir, name));
 }
 
-packStable(resolve(root, "packages/guard-sdk"), "halogate-guard-1.1.0.tgz");
-packStable(resolve(root, "packages/mcp-sidecar"), "halogate-mcp-sidecar-1.0.0.tgz");
+packStable(resolve(root, "packages/guard-sdk"), `halogate-guard-${guardVersion}.tgz`);
+packStable(resolve(root, "packages/mcp-sidecar"), `halogate-mcp-sidecar-${sidecarVersion}.tgz`);

@@ -4,8 +4,18 @@
   "description": "Halogate MCP stdio sidecar that intercepts tools/call through the receipt engine",
   "type": "module",
   "license": "MIT",
+  "homepage": "https://halogate.io/docs/mcp-quickstart",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ggmadutx/HALOGATE.git",
+    "directory": "packages/mcp-sidecar"
+  },
+  "bugs": {
+    "url": "https://github.com/ggmadutx/HALOGATE/issues"
+  },
+  "keywords": ["halogate", "mcp", "sidecar", "stdio"],
   "bin": {
-    "halogate-mcp": "./dist/index.js"
+    "halogate-mcp": "dist/index.js"
   },
   "files": ["dist", "README.md"],
   "publishConfig": {
@@ -13,6 +23,7 @@
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",
+    "prepublishOnly": "npm run build",
     "start": "node dist/index.js"
   },
   "engines": {

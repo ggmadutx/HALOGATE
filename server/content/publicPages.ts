@@ -182,12 +182,12 @@ await guard.guardToolCall({
       `<p class="muted">Docs</p>
       <h1>MCP sidecar ALLOW and DENY receipts</h1>
       <h2>Cursor / Claude Desktop config</h2>
-      <p>Paste this into <code>.cursor/mcp.json</code> or <code>~/Library/Application Support/Claude/claude_desktop_config.json</code>. Replace the API key. The sidecar runs from the hosted tarball. You do not need to clone the repo or set an absolute path.</p>
+      <p>Paste this into <code>.cursor/mcp.json</code> or <code>~/Library/Application Support/Claude/claude_desktop_config.json</code>. Replace the API key. The sidecar runs from <code>@halogate/mcp-sidecar</code>. You do not need to clone the repo or set an absolute path. If you cannot reach the npm registry, use <code>https://halogate.io/sdk/halogate-mcp-sidecar-1.0.0.tgz</code> as the <code>npx</code> argument instead.</p>
       <pre><code>{
   "mcpServers": {
     "halogate": {
       "command": "npx",
-      "args": ["-y", "https://halogate.io/sdk/halogate-mcp-sidecar-1.0.0.tgz"],
+      "args": ["-y", "@halogate/mcp-sidecar"],
       "env": {
         "HALOGATE_API_KEY": "hg_live_replace_me",
         "HALOGATE_MCP_URL": "https://halogate.io/mcp"
@@ -211,7 +211,7 @@ curl -sS https://halogate.io/mcp \\
       <pre><code>npx --yes --package @halogate/guard halogate-verify ./receipts.json ./halogate-public-key.pem</code></pre>
       <p>The hosted package also works without a local install: <code>npx --yes --package https://halogate.io/sdk/halogate-guard-1.1.0.tgz halogate-verify ./receipts.json ./halogate-public-key.pem</code>.</p>
       <h2>How this path works</h2>
-      <p>This path wires the hosted stdio sidecar into Cursor or Claude Desktop, then runs two MCP calls against <code>https://halogate.io/mcp</code>. The first call is under the cap and writes an <code>ALLOW</code> receipt. The second call is over the per-action cap and writes a <code>DENY</code> receipt. Paid checkout stays off. A Free workspace is enough.</p>
+      <p>This path wires the stdio sidecar into Cursor or Claude Desktop, then runs two MCP calls against <code>https://halogate.io/mcp</code>. The first call is under the cap and writes an <code>ALLOW</code> receipt. The second call is over the per-action cap and writes a <code>DENY</code> receipt. Paid checkout stays off. A Free workspace is enough.</p>
       <ol>
         <li>Open the <a href="/console">console</a>, start or recover a workspace, and copy the API key.</li>
         <li>Paste the client config above. Replace the API key.</li>
