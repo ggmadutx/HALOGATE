@@ -182,7 +182,7 @@ await guard.guardToolCall({
       `<p class="muted">Docs</p>
       <h1>MCP sidecar ALLOW and DENY receipts</h1>
       <h2>Cursor / Claude Desktop config</h2>
-      <p>Paste this into <code>.cursor/mcp.json</code> or <code>~/Library/Application Support/Claude/claude_desktop_config.json</code>. Replace the API key. The sidecar runs from <code>@halogate/mcp-sidecar</code>. You do not need to clone the repo or set an absolute path. If you cannot reach the npm registry, use <code>https://halogate.io/sdk/halogate-mcp-sidecar-1.0.0.tgz</code> as the <code>npx</code> argument instead.</p>
+      <p>Paste this into <code>.cursor/mcp.json</code> or <code>~/Library/Application Support/Claude/claude_desktop_config.json</code>. Replace the API key. The sidecar runs from <code>@halogate/mcp-sidecar</code>. You do not need to clone the repo or set an absolute path. If you cannot reach the npm registry, use <code>https://halogate.io/sdk/halogate-mcp-sidecar-1.0.1.tgz</code> as the <code>npx</code> argument instead.</p>
       <pre><code>{
   "mcpServers": {
     "halogate": {

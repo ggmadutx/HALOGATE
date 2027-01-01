@@ -134,7 +134,18 @@ CREATE TABLE IF NOT EXISTS http_rate_limit_buckets (
   window_expires_at TEXT NOT NULL,
   hit_count INTEGER NOT NULL DEFAULT 0
 );
+CREATE TABLE IF NOT EXISTS mandate_cutovers (
+  id TEXT PRIMARY KEY,
+  org_profile_id TEXT NOT NULL,
+  previous_mandate_id TEXT NOT NULL,
+  next_mandate_id TEXT NOT NULL,
+  carried_window_spend_usd REAL DEFAULT 0,
+  carried_window_actions INTEGER DEFAULT 0,
+  payload TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
 CREATE UNIQUE INDEX IF NOT EXISTS execution_receipts_receipt_hash_idx ON execution_receipts (receipt_hash);
 CREATE INDEX IF NOT EXISTS execution_receipts_org_mandate_idx ON execution_receipts (org_profile_id, mandate_id, executed_at);
 CREATE INDEX IF NOT EXISTS human_holds_org_call_idx ON human_holds (org_profile_id, tool_name, params_sha256, status);
+CREATE INDEX IF NOT EXISTS mandate_cutovers_org_idx ON mandate_cutovers (org_profile_id, created_at);
 `;
