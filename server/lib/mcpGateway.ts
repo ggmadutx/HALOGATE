@@ -3,7 +3,7 @@ import { D1WindowStateStore } from "../../packages/guard-sdk/src/stores/d1-store
 import { pool } from "../db";
 import { logger } from "../logger";
 import { isCloudflareRuntime } from "./cloudflareRuntime";
-import { loadIssuedMandate } from "./mandateIssuer";
+import { issuedMandateNeedsWindowAlignment, loadIssuedMandate } from "./mandateIssuer";
 import { readStoredPrivateKey } from "./sidecarAuth";
 import { ingestSignedReceipt } from "../routes/receipts";
 import { safeFetch } from "./ssrfProtection";
@@ -109,7 +109,10 @@ export async function handleMcpRpc(input: {
     return rpcError(request.id, -32000, "Sidecar keypair is not provisioned");
   }
 
-  const mandate = parseIssuedMandate(row.issued_mandate) ?? (await loadIssuedMandate(input.orgProfileId)).mandate;
+  const parsedMandate = parseIssuedMandate(row.issued_mandate);
+  const mandate = issuedMandateNeedsWindowAlignment(parsedMandate)
+    ? (await loadIssuedMandate(input.orgProfileId)).mandate
+    : parsedMandate;
   const latestReceiptHashByMandate = mandate
     ? await loadLatestReceiptHead(input.orgProfileId, mandate.mandateId)
     : undefined;

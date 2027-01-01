@@ -1,3 +1,5 @@
+import { useState } from "react";
+
 const PRIMARY = [
   { href: "/#demo", label: "Product" },
   { href: "/docs", label: "Docs" },
@@ -12,16 +14,29 @@ export function SiteHeader({ consoleMode = false, planLabel, onSettings }: {
   planLabel?: string;
   onSettings?: () => void;
 }) {
+  const [menuOpen, setMenuOpen] = useState(false);
+
   return (
-    <header className={consoleMode ? "console-nav" : "landing-nav"}>
+    <header className={`${consoleMode ? "console-nav" : "landing-nav"}${menuOpen ? " is-open" : ""}`}>
       <a className={consoleMode ? "console-brand" : "landing-brand"} href="/">
         <img src="/halogate-logo.jpg" alt="" />
         <span>Halogate</span>
       </a>
-      <nav aria-label="Primary">
+      {consoleMode ? null : (
+        <button
+          className="landing-nav-toggle"
+          type="button"
+          aria-expanded={menuOpen}
+          aria-controls="landing-primary-nav"
+          onClick={() => setMenuOpen((open) => !open)}
+        >
+          {menuOpen ? "Close" : "Menu"}
+        </button>
+      )}
+      <nav id={consoleMode ? undefined : "landing-primary-nav"} aria-label="Primary">
         {consoleMode ? <span>Console</span> : null}
         {PRIMARY.map((item) => (
-          <a key={item.href} href={item.href}>{item.label}</a>
+          <a key={item.href} href={item.href} onClick={() => setMenuOpen(false)}>{item.label}</a>
         ))}
       </nav>
       {consoleMode ? (

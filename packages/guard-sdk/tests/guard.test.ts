@@ -12,7 +12,7 @@ import {
   type VerifiableExecutionReceipt,
 } from "../src/index.ts";
 import { maskReceiptText } from "../src/pii.ts";
-import { issueMandate } from "../src/mandate.ts";
+import { DEFAULT_CUMULATIVE_WINDOW_SECONDS, issueMandate, normalizeLimits } from "../src/mandate.ts";
 
 const { poolQuery, withTenantRLS } = vi.hoisted(() => {
   const inserted: Record<string, unknown>[] = [];
@@ -155,6 +155,18 @@ describe("payload amount extraction", () => {
         to: { currency: "usd" },
       }).usd,
     ).toBeNull();
+  });
+
+  it("defaults the cumulative window to 24 hours", () => {
+    expect(DEFAULT_CUMULATIVE_WINDOW_SECONDS).toBe(86400);
+    expect(normalizeLimits({ perActionMaxUsd: 250, cumulativeWindowMaxUsd: 1000 }).cumulativeWindowSeconds).toBe(86400);
+    expect(
+      normalizeLimits({
+        perActionMaxUsd: 250,
+        cumulativeWindowMaxUsd: 1000,
+        cumulativeWindowSeconds: 3600,
+      }).cumulativeWindowSeconds,
+    ).toBe(3600);
   });
 
   it("ignores caller requestedUsd for money tools", async () => {

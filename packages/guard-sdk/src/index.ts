@@ -11,7 +11,9 @@ import { resolveGuardedUsd } from "./amount.js";
 import { canonicalJson, GENESIS_RECEIPT_HASH, sha256Hex, type ReceiptDecision } from "./canonical.js";
 import {
   createLocalIssuerMandate,
+  DEFAULT_CUMULATIVE_WINDOW_SECONDS,
   issueMandate,
+  LEGACY_CUMULATIVE_WINDOW_SECONDS,
   normalizeLimits,
   verifyMandateSignature,
   type GuardLimits,
@@ -37,7 +39,9 @@ export type { ReceiptDecision };
 export { extractUsdFromPayload, isMoneyTool, resolveGuardedUsd } from "./amount.js";
 export {
   createLocalIssuerMandate,
+  DEFAULT_CUMULATIVE_WINDOW_SECONDS,
   issueMandate,
+  LEGACY_CUMULATIVE_WINDOW_SECONDS,
   normalizeLimits,
   verifyMandateSignature,
   type GuardLimits,

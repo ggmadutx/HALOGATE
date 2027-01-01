@@ -25,6 +25,9 @@ export interface HumanMandateToken {
   signatureB64: string;
 }
 
+export const DEFAULT_CUMULATIVE_WINDOW_SECONDS = 24 * 60 * 60;
+export const LEGACY_CUMULATIVE_WINDOW_SECONDS = 3600;
+
 function finiteOr(value: number | undefined, fallback: number): number {
   return typeof value === "number" && Number.isFinite(value) ? value : fallback;
 }
@@ -33,7 +36,7 @@ export function normalizeLimits(limits: GuardLimits): Required<GuardLimits> {
   return {
     perActionMaxUsd: limits.perActionMaxUsd,
     cumulativeWindowMaxUsd: limits.cumulativeWindowMaxUsd,
-    cumulativeWindowSeconds: finiteOr(limits.cumulativeWindowSeconds, 3600),
+    cumulativeWindowSeconds: finiteOr(limits.cumulativeWindowSeconds, DEFAULT_CUMULATIVE_WINDOW_SECONDS),
     maxActionsPerWindow: finiteOr(limits.maxActionsPerWindow, Number.POSITIVE_INFINITY),
     maxCallsPerMinute: finiteOr(limits.maxCallsPerMinute, Number.POSITIVE_INFINITY),
     maxIdenticalCallStreak: finiteOr(limits.maxIdenticalCallStreak, 3),

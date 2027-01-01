@@ -98,6 +98,20 @@ input:focus-visible {
   gap: 16px;
 }
 
+.landing-nav-toggle {
+  display: none;
+  border: 1px solid var(--ink);
+  background: transparent;
+  color: var(--ink);
+  padding: 8px 12px;
+  font-size: 14px;
+}
+
+.landing-note a {
+  color: var(--ink);
+  border-bottom: 1px solid var(--ink);
+}
+
 .landing-text-link {
   font-size: 14px;
   color: var(--ink);
@@ -792,7 +806,25 @@ input:focus-visible {
   .landing-nav,
   .console-nav {
     padding: 16px 20px;
+  }
+
+  .landing-nav {
+    gap: 12px;
+    flex-wrap: nowrap;
+  }
+
+  .landing-nav.is-open,
+  .console-nav {
     flex-wrap: wrap;
+  }
+
+  .landing-nav-toggle {
+    display: inline-block;
+    margin-left: auto;
+  }
+
+  .landing-nav-actions .landing-ink {
+    white-space: nowrap;
   }
 
   .landing-nav nav,
@@ -800,6 +832,18 @@ input:focus-visible {
     order: 3;
     width: 100%;
     margin-left: 0;
+  }
+
+  .landing-nav nav {
+    display: none;
+  }
+
+  .landing-nav.is-open nav {
+    display: flex;
+  }
+
+  .landing-nav-actions .landing-text-link {
+    display: none;
   }
 
   .landing-hero,
