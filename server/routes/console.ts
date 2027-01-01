@@ -192,8 +192,8 @@ router.put("/settings", async (req: Request, res: Response) => {
       observeMode,
     ],
   );
-  const mandate = await issueAndStoreMandate(orgProfileId, "console-settings");
-  return res.json({ ok: true, issuedMandate: mandate });
+  const issued = await loadIssuedMandate(orgProfileId);
+  return res.json({ ok: true, issuedMandate: issued.mandate });
 });
 
 router.post("/mandate/issue", async (req: Request, res: Response) => {

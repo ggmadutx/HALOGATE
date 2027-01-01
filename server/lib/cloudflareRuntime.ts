@@ -34,6 +34,7 @@ const JSON_COLUMNS = new Set([
   "metadata",
   "recent_call_timestamps",
   "response_json",
+  "payload",
 ]);
 
 let d1: D1DatabaseLike | null = null;

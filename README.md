@@ -1,6 +1,6 @@
-# Halogate — Stop runaway AI agent loops and unauthorized spend in 5 lines of TypeScript.
+# Halogate
 
-Halogate is an agent runtime circuit breaker and cryptographic receipt engine. Guard every tool call, halt identical-call loops, cap spend, and mint a verifiable execution receipt.
+**Stop your AI agent from issuing duplicate refunds or blowing past $1,000/day.** Halogate is a drop-in MCP sidecar that enforces hard USD spend caps, durable spend-window locks, `Idempotency-Key` replay protection, and Ed25519-signed receipts before money leaves your API.
 
 ## Install
 
@@ -47,7 +47,7 @@ HALOGATE_API_KEY=hg_live_replace_me npx -y @halogate/mcp-sidecar
 If you cannot reach the npm registry:
 
 ```bash
-HALOGATE_API_KEY=hg_live_replace_me npx -y https://halogate.io/sdk/halogate-mcp-sidecar-1.0.0.tgz
+HALOGATE_API_KEY=hg_live_replace_me npx -y https://halogate.io/sdk/halogate-mcp-sidecar-1.0.1.tgz
 ```
 
 The sidecar defaults to `https://halogate.io/mcp`. Cursor and Claude Desktop config is on [`/docs/mcp-quickstart`](https://halogate.io/docs/mcp-quickstart).

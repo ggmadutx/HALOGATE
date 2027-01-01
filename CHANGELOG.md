@@ -12,6 +12,7 @@ All notable Halogate V1 changes are documented here.
 
 ### Distribution
 - The MCP sidecar can run from `@halogate/mcp-sidecar` on npm, with the hosted tarball as a fallback.
+- Sidecar `1.0.1` publishes the npm install README. Saving console policy keeps the live mandate until an explicit cutover.
 - Public verify commands use `npx halogate-verify`.
 - `@halogate/guard` remains on npm, with a matching hosted tarball packed at build time.
 - Hosted SDK and sidecar tarball names follow package versions, and CI checks that lockstep.

@@ -73,7 +73,7 @@ export async function handleMcpRpc(input: {
     return rpcResult(request.id, {
       protocolVersion: "2024-11-05",
       capabilities: { tools: {} },
-      serverInfo: { name: "halogate-mcp-sidecar", version: "1.0.0" },
+      serverInfo: { name: "halogate-mcp-sidecar", version: "1.0.1" },
     });
   }
   if (request.method === "notifications/initialized" || request.method === "ping") {

@@ -525,6 +525,9 @@ await guard.guardToolCall({ toolName: "stripe.refund", params: { invoiceId: "inv
                 </label>
               </div>
             )}
+            <p className="console-help">
+              Saving policy stores the draft limits. The live signed mandate stays in force until you issue a new mandate.
+            </p>
             <div className="console-actions console-actions-gap">
               <button type="button" onClick={() => void saveSettings()}>Save policy</button>
             </div>
