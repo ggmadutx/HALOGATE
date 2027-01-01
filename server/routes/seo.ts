@@ -3,7 +3,8 @@ import { SEO_POSTS, type SeoPost } from "../content/seoPosts.generated";
 import { PUBLIC_PAGES, publicPageByPath } from "../content/publicPages";
 import { markdownToHtml } from "../lib/markdownHtml";
 import { checkServiceHealth, statusLabel } from "../lib/serviceHealth";
-import { escapeHtml, pageLayout } from "../lib/siteLayout";
+import { MCP_QUICKSTART_HOWTO } from "../lib/jsonLd";
+import { escapeHtml, MCP_QUICKSTART_CTA, pageLayout } from "../lib/siteLayout";
 
 const router = Router();
 
@@ -11,8 +12,91 @@ function postsOf(kind: SeoPost["kind"]): SeoPost[] {
   return SEO_POSTS.filter((post) => post.kind === kind);
 }
 
-function layout(title: string, description: string, body: string, canonicalPath: string, docs = false): string {
-  return pageLayout(title, description, body, canonicalPath, { docs });
+function layout(
+  title: string,
+  description: string,
+  body: string,
+  canonicalPath: string,
+  docs = false,
+  jsonLd?: unknown,
+): string {
+  return pageLayout(title, description, body, canonicalPath, { docs, jsonLd });
+}
+
+const POST_META: Record<string, { title?: string; description?: string }> = {
+  "dora-ict-risk-management-crypto": {
+    description: "DORA ICT risk rules for crypto firms: incident reporting, resilience testing, third-party risk, and a 90-day plan.",
+  },
+  "mica-authorization-casps-guide": {
+    description: "MiCA authorization for CASPs: capital, ICT controls, client-asset segregation, passporting, and the 2026 timeline.",
+  },
+  "howey-analysis-multi-stakeholder-compliance": {
+    description: "Why Howey token classification needs legal, compliance, audit, and technology teams, and the evidence each one creates.",
+  },
+  "dao-governance-eu-regulation": {
+    description: "How DAOs can choose an EU legal wrapper, token classification, and liability limits under MiCA.",
+  },
+  "travel-rule-implementation-checklist": {
+    description: "A Travel Rule checklist for VASPs that must share originator and beneficiary data on crypto transfers.",
+  },
+  "why-screenshots-are-not-evidence": {
+    description: "Why screenshots, CSV exports, and emailed PDFs fail as audit evidence, and what a verifiable control trail looks like.",
+  },
+  "sullivan-precedent": {
+    description: "What a security leader can still show after an incident, drawn from the Sullivan conviction for failing to report a breach.",
+  },
+  "sullivan-precedent-final": {
+    title: "The Sullivan Precedent: Incident evidence after the verdict",
+    description: "A later Sullivan Precedent note on the evidence a security leader can still produce after an incident.",
+  },
+  "layer-5-regulatory-fragmentation": {
+    description: "Why a mature US compliance stack does not automatically transfer to EU market entry, and which legal layers stay local.",
+  },
+  "sullivan-precedent-article": {
+    title: "The Sullivan Precedent: What to show after an incident",
+    description: "An article version of the Sullivan Precedent on personal reporting duties and post-incident evidence.",
+  },
+  "merkle-tree-audit-evidence": {
+    description: "Why compliance audits assume screenshots are enough, and how Merkle proofs change that evidence.",
+  },
+  "digital-insider": {
+    description: "Why AI agents with broad unchecked access act as digital insiders, and how teams lose visibility into that privilege.",
+  },
+  "agentic-data-poisoning": {
+    description: "How one poisoned document or bad memory can steer an AI agent into compliance failures that take months to detect.",
+  },
+  "swiss-cheese-defense": {
+    description: "Why AI agents need layered runtime controls, and how a single API key plus a rate limiter leaves aligned holes.",
+  },
+  "ai-hallucinations-grc": {
+    description: "How AI compliance tools can hallucinate a safe posture, and why that fails during an audit or breach investigation.",
+  },
+  "unauditable-agent": {
+    description: "Why traditional logs miss AI decision paths, and what auditors need when an agent approves, classifies, or escalates.",
+  },
+  "autonomous-liability": {
+    description: "Who is accountable when an AI agent violates GDPR Article 17, and why coordinated DPA enforcement is asking that now.",
+  },
+  "identity-sprawl": {
+    description: "How AI agents, service accounts, API keys, and bot tokens expand non-human identity risk across a 2026 stack.",
+  },
+  "poisoned-feedback-loop": {
+    description: "How AI agents copy a team's real security habits, and how a poisoned feedback loop forms from day-to-day work.",
+  },
+  "kill-switches": {
+    description: "Why autonomous agents need a hard kill switch, and what a tested runtime stop must do when spend or behavior runs away.",
+  },
+  "prompt-injection-data-leak": {
+    description: "How prompt injection turns an enterprise AI chatbot into a path for leaking internal data and PII.",
+  },
+};
+
+function postTitle(post: SeoPost): string {
+  return POST_META[post.slug]?.title ?? post.title;
+}
+
+function postDescription(post: SeoPost): string {
+  return POST_META[post.slug]?.description ?? post.description;
 }
 
 function pointConsoleCtas(html: string): string {
@@ -22,16 +106,23 @@ function pointConsoleCtas(html: string): string {
   );
 }
 
-function indexPage(kind: SeoPost["kind"], heading: string, description: string, path: string): string {
+function indexPage(
+  kind: SeoPost["kind"],
+  heading: string,
+  title: string,
+  description: string,
+  path: string,
+): string {
   const cards = postsOf(kind)
     .map(
-      (post) => `<a class="card" href="${path}/${post.slug}"><strong>${escapeHtml(post.title)}</strong><div class="muted">${escapeHtml(post.description)}</div></a>`,
+      (post) =>
+        `<a class="card" href="${path}/${post.slug}"><strong>${escapeHtml(postTitle(post))}</strong><div class="muted">${escapeHtml(postDescription(post))}</div></a>`,
     )
     .join("\n");
   return layout(
-    heading,
+    title,
     description,
-    `<h1>${heading}</h1><p class="muted">${description}</p>${cards}`,
+    `<h1>${heading}</h1><p class="muted">${description}</p>${MCP_QUICKSTART_CTA}${cards}`,
     path,
   );
 }
@@ -40,12 +131,18 @@ function articlePage(kind: SeoPost["kind"], slug: string, basePath: string): str
   const post = SEO_POSTS.find((item) => item.kind === kind && item.slug === slug);
   if (!post) return null;
   const note = `<p class="archive-note">This is earlier Halogate writing. Current product docs are at <a href="/docs">/docs</a>. The facts stay; some titles and hooks are presented in calmer language.</p>`;
-  return layout(post.title, post.description, `${note}${pointConsoleCtas(markdownToHtml(post.markdown))}`, `${basePath}/${post.slug}`);
+  return layout(
+    postTitle(post),
+    postDescription(post),
+    `${note}${MCP_QUICKSTART_CTA}${pointConsoleCtas(markdownToHtml(post.markdown))}`,
+    `${basePath}/${post.slug}`,
+  );
 }
 
 for (const page of PUBLIC_PAGES) {
   router.get(page.path, (_req: Request, res: Response) => {
-    res.type("html").send(layout(page.title, page.description, page.body, page.path, Boolean(page.docs)));
+    const jsonLd = page.path === "/docs/mcp-quickstart" ? MCP_QUICKSTART_HOWTO : undefined;
+    res.type("html").send(layout(page.title, page.description, page.body, page.path, Boolean(page.docs), jsonLd));
   });
 }
 
@@ -67,8 +164,8 @@ router.get("/status", async (_req: Request, res: Response) => {
       <p>The machine-readable check is at <a href="/api/health">/api/health</a>. Reload this page for a new check.</p>
       <p>To report an outage or a security issue, write to <a href="mailto:security@halogate.io">security@halogate.io</a>.</p>`;
   res.type("html").send(layout(
-    "Service status",
-    "Live status of the Halogate public site, API, database, and timestamp configuration.",
+    "Live API, database, and timestamp status",
+    "Live status of the Halogate public site, API, workspace database, and RFC 3161 timestamp configuration.",
     body,
     "/status",
   ));
@@ -77,8 +174,9 @@ router.get("/status", async (_req: Request, res: Response) => {
 router.get("/blog", (_req: Request, res: Response) => {
   res.type("html").send(indexPage(
     "blog",
-    "Halogate blog",
-    "Published notes, including earlier writing on operational evidence. Current product docs are at /docs.",
+    "Earlier notes on agent evidence and spend",
+    "Earlier notes on agent evidence and spend",
+    "Published notes, including earlier writing on operational evidence. Current product docs start at the MCP sidecar quickstart.",
     "/blog",
   ));
 });
@@ -92,8 +190,9 @@ router.get("/blog/:slug", (req: Request, res: Response) => {
 router.get("/insights", (_req: Request, res: Response) => {
   res.type("html").send(indexPage(
     "insight",
-    "Halogate insights",
-    "Whitepapers and articles on receipts, agent privilege, and operational evidence. Current product docs are at /docs.",
+    "Whitepapers on receipts and agent privilege",
+    "Whitepapers on receipts and agent privilege",
+    "Whitepapers and articles on receipts, agent privilege, and operational evidence. Current product docs start at the MCP sidecar quickstart.",
     "/insights",
   ));
 });

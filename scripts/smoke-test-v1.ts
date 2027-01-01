@@ -79,7 +79,7 @@ async function main() {
     if (!page.ok || !type.includes("text/html") || !body.includes(heading)) {
       throw new Error(`${path} must return the public notice page, got ${page.status} ${type}`);
     }
-    if (body.includes("Agents can move money. You decide if they should.")) {
+    if (body.includes("Stop your AI agent from issuing duplicate refunds or blowing past $1,000/day.")) {
       throw new Error(`${path} returned the landing page instead of the public notice`);
     }
   }
