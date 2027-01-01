@@ -47,6 +47,7 @@ export function isServerRenderedPath(pathname: string): boolean {
 }
 
 export const WORKER_FIRST_PATHS = [
+  "/",
   "/api",
   "/api/*",
   "/mcp",
