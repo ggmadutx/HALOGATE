@@ -5,7 +5,7 @@ import { bootstrapV1Runtime, ensureV1Schema } from "../server/bootstrap";
 import { anchorUnanchoredReceipts } from "../server/cron/rfc3161Anchor";
 import { anchorBitcoinReceipts } from "../server/cron/bitcoinAnchoringJobs";
 import { processWebhookRetries } from "../server/lib/webhookDelivery";
-import { isServerRenderedPath } from "../server/lib/publicPaths";
+import { isConsolePath, isServerRenderedPath, trailingSlashSsrRedirect } from "../server/lib/publicPaths";
 import { publicHttpsRedirect, withSecurityHeaders } from "../server/lib/securityHeaders";
 import { logger } from "../server/logger";
 
@@ -81,8 +81,22 @@ export default {
 
     try {
       const url = new URL(request.url);
+      const slashless = trailingSlashSsrRedirect(url.pathname);
+      if (slashless) {
+        url.pathname = slashless;
+        return withSecurityHeaders(Response.redirect(url.toString(), 301), request);
+      }
       if (!isServerRenderedPath(url.pathname) && env.ASSETS) {
-        return withSecurityHeaders(await env.ASSETS.fetch(request), request);
+        const asset = await env.ASSETS.fetch(request);
+        if (!isConsolePath(url.pathname)) {
+          return withSecurityHeaders(asset, request);
+        }
+        const headers = new Headers(asset.headers);
+        headers.set("X-Robots-Tag", "noindex, nofollow");
+        return withSecurityHeaders(
+          new Response(asset.body, { status: asset.status, statusText: asset.statusText, headers }),
+          request,
+        );
       }
       await boot(env, request.url);
       return withSecurityHeaders(await handler.fetch(request, env, ctx), request);

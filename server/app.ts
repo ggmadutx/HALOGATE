@@ -5,7 +5,7 @@ import { bootstrapV1Runtime, ensureV1Schema } from "./bootstrap";
 import { registerRfc3161AnchorJobs } from "./cron/rfc3161Anchor";
 import { registerBitcoinAnchoringJobs } from "./cron/bitcoinAnchoringJobs";
 import { registerWebhookRetryJobs } from "./lib/webhookDelivery";
-import { isServerRenderedPath } from "./lib/publicPaths";
+import { isConsolePath, isServerRenderedPath, trailingSlashSsrRedirect } from "./lib/publicPaths";
 import { securityHeaderRecord } from "./lib/securityHeaders";
 import { logger } from "./logger";
 
@@ -24,6 +24,21 @@ export async function createApp(options: { staticAssets?: boolean; scheduleJobs?
     });
     for (const [name, value] of Object.entries(headers)) {
       res.setHeader(name, value);
+    }
+    next();
+  });
+  app.use((req, res, next) => {
+    const host = String(req.headers.host || "").split(":")[0].toLowerCase();
+    if (host === "www.halogate.io") {
+      return res.redirect(301, `https://halogate.io${req.originalUrl}`);
+    }
+    const slashless = trailingSlashSsrRedirect(req.path);
+    if (slashless) {
+      const search = req.originalUrl.includes("?") ? req.originalUrl.slice(req.originalUrl.indexOf("?")) : "";
+      return res.redirect(301, `${slashless}${search}`);
+    }
+    if (isConsolePath(req.path)) {
+      res.setHeader("X-Robots-Tag", "noindex, nofollow");
     }
     next();
   });

@@ -107,7 +107,6 @@ router.get("/insights/:slug", (req: Request, res: Response) => {
 router.get("/sitemap.xml", (_req: Request, res: Response) => {
   const urls = [
     "https://halogate.io/",
-    "https://halogate.io/console",
     "https://halogate.io/docs",
     "https://halogate.io/trust",
     "https://halogate.io/privacy",
@@ -130,7 +129,11 @@ ${urls.map((url) => `  <url><loc>${url}</loc></url>`).join("\n")}
 });
 
 router.get("/robots.txt", (_req: Request, res: Response) => {
-  res.type("text/plain").send("User-agent: *\nAllow: /\nSitemap: https://halogate.io/sitemap.xml\n");
+  res
+    .type("text/plain")
+    .send(
+      "User-agent: *\nAllow: /\nDisallow: /console\nDisallow: /api/\nDisallow: /mcp\nSitemap: https://halogate.io/sitemap.xml\n",
+    );
 });
 
 router.get("/.well-known/security.txt", (_req: Request, res: Response) => {
