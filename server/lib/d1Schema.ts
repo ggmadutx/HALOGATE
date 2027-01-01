@@ -129,6 +129,11 @@ CREATE TABLE IF NOT EXISTS human_holds (
   answered_at TEXT,
   consumed_at TEXT
 );
+CREATE TABLE IF NOT EXISTS http_rate_limit_buckets (
+  bucket_key TEXT PRIMARY KEY,
+  window_expires_at TEXT NOT NULL,
+  hit_count INTEGER NOT NULL DEFAULT 0
+);
 CREATE UNIQUE INDEX IF NOT EXISTS execution_receipts_receipt_hash_idx ON execution_receipts (receipt_hash);
 CREATE INDEX IF NOT EXISTS execution_receipts_org_mandate_idx ON execution_receipts (org_profile_id, mandate_id, executed_at);
 CREATE INDEX IF NOT EXISTS human_holds_org_call_idx ON human_holds (org_profile_id, tool_name, params_sha256, status);

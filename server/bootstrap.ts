@@ -5,8 +5,21 @@ import { issueAndStoreMandate, loadIssuedMandate } from "./lib/mandateIssuer";
 import { ensureWebhookSecret } from "./lib/webhookDelivery";
 import { ensureHumanHoldsSchema } from "./lib/humanHolds";
 import { isCloudflareRuntime } from "./lib/cloudflareRuntime";
-import { D1_SCHEMA_SQL } from "./lib/d1Schema";
 import { logger } from "./logger";
+
+const D1_REQUIRED_TABLES = [
+  "org_profiles",
+  "users",
+  "api_keys",
+  "billing_accounts",
+  "execution_receipts",
+  "mandate_window_counters",
+  "mandate_window_locks",
+  "mcp_idempotency_keys",
+  "webhook_deliveries",
+  "human_holds",
+  "http_rate_limit_buckets",
+] as const;
 
 const RECEIPTS_RLS_SQL = `
 ALTER TABLE execution_receipts ENABLE ROW LEVEL SECURITY;
@@ -26,16 +39,21 @@ CREATE POLICY tenant_isolation_policy ON execution_receipts
   );
 `;
 
+async function verifyD1Migrations(): Promise<void> {
+  for (const table of D1_REQUIRED_TABLES) {
+    try {
+      await pool.query(`SELECT 1 FROM ${table} LIMIT 0`);
+    } catch (err) {
+      const detail = err instanceof Error ? err.message : String(err);
+      throw new Error(`D1 migrations are required before Worker boot; missing ${table}: ${detail}`);
+    }
+  }
+}
+
 export async function ensureV1Schema(): Promise<void> {
   if (isCloudflareRuntime()) {
-    for (const statement of D1_SCHEMA_SQL.split(";").map((part) => part.trim()).filter(Boolean)) {
-      await pool.query(statement);
-    }
-    await pool.query(`ALTER TABLE org_profiles ADD COLUMN kill_switch_enabled INTEGER DEFAULT 0`).catch(() => undefined);
-    await pool.query(`ALTER TABLE org_profiles ADD COLUMN observe_mode_enabled INTEGER DEFAULT 0`).catch(() => undefined);
-    await pool.query(`ALTER TABLE mandate_window_counters ADD COLUMN last_tool_name TEXT`).catch(() => undefined);
-    await pool.query(`ALTER TABLE mandate_window_counters ADD COLUMN last_allowed_tool_name TEXT`).catch(() => undefined);
-    await pool.query(`ALTER TABLE mandate_window_counters ADD COLUMN recent_call_timestamps TEXT`).catch(() => undefined);
+    await verifyD1Migrations();
+    return;
   } else {
     await pool.query(`
     CREATE TABLE IF NOT EXISTS org_profiles (
@@ -198,10 +216,19 @@ export async function ensureV1Schema(): Promise<void> {
   await pool.query(`CREATE UNIQUE INDEX IF NOT EXISTS execution_receipts_receipt_hash_idx ON execution_receipts (receipt_hash)`);
   await pool.query(`CREATE INDEX IF NOT EXISTS execution_receipts_org_mandate_idx ON execution_receipts (org_profile_id, mandate_id, executed_at)`);
   await pool.query(RECEIPTS_RLS_SQL);
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS http_rate_limit_buckets (
+      bucket_key varchar(320) PRIMARY KEY,
+      window_expires_at timestamptz NOT NULL,
+      hit_count int NOT NULL DEFAULT 0
+    )
+  `);
   }
 
   await ensureHumanHoldsSchema();
+}
 
+export async function bootstrapV1Runtime(): Promise<void> {
   const plaintextKeys = await pool.query(
     `SELECT id, sidecar_private_key_pem FROM org_profiles WHERE sidecar_private_key_pem LIKE '-----BEGIN%'`,
   );
@@ -218,7 +245,7 @@ export async function ensureV1Schema(): Promise<void> {
     await loadIssuedMandate(row.id);
   }
 
-  logger.info("[bootstrap] V1 schema is ready");
+  logger.info("[bootstrap] V1 runtime is ready");
 }
 
 export async function createDeveloperWorkspace(email = "developer@halogate.local", name = "Halogate Developer") {

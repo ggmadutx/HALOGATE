@@ -1,7 +1,7 @@
 import { httpServerHandler } from "cloudflare:node";
 import { bindCloudflareEnv, type CloudflareBindings } from "../server/lib/cloudflareRuntime";
 import { createApp } from "../server/app";
-import { ensureV1Schema } from "../server/bootstrap";
+import { bootstrapV1Runtime, ensureV1Schema } from "../server/bootstrap";
 import { anchorUnanchoredReceipts } from "../server/cron/rfc3161Anchor";
 import { anchorBitcoinReceipts } from "../server/cron/bitcoinAnchoringJobs";
 import { processWebhookRetries } from "../server/lib/webhookDelivery";
@@ -38,6 +38,7 @@ async function boot(env: CloudflareBindings, requestUrl?: string): Promise<void>
         const app = await createApp({ staticAssets: false, scheduleJobs: false });
         app.listen(3000);
         await ensureV1Schema();
+        await bootstrapV1Runtime();
         booted = true;
         return;
       } finally {

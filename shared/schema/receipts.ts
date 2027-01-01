@@ -78,6 +78,12 @@ export const mcpIdempotencyKeys = pgTable(
   },
 );
 
+export const httpRateLimitBuckets = pgTable("http_rate_limit_buckets", {
+  bucketKey: varchar("bucket_key", { length: 320 }).primaryKey(),
+  windowExpiresAt: timestamp("window_expires_at", { withTimezone: true }).notNull(),
+  hitCount: integer("hit_count").notNull().default(0),
+});
+
 export const insertExecutionReceiptSchema = createInsertSchema(executionReceipts).omit({
   createdAt: true,
 });

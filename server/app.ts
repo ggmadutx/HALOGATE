@@ -1,7 +1,7 @@
 import express, { type Express } from "express";
 import path from "path";
 import { registerRoutes } from "./routes";
-import { ensureV1Schema } from "./bootstrap";
+import { bootstrapV1Runtime, ensureV1Schema } from "./bootstrap";
 import { registerRfc3161AnchorJobs } from "./cron/rfc3161Anchor";
 import { registerBitcoinAnchoringJobs } from "./cron/bitcoinAnchoringJobs";
 import { registerWebhookRetryJobs } from "./lib/webhookDelivery";
@@ -54,6 +54,9 @@ export async function createApp(options: { staticAssets?: boolean; scheduleJobs?
 
   await ensureV1Schema().catch((err) => {
     logger.error("[bootstrap] schema setup failed", err instanceof Error ? err.message : err);
+  });
+  await bootstrapV1Runtime().catch((err) => {
+    logger.error("[bootstrap] runtime setup failed", err instanceof Error ? err.message : err);
   });
 
   if (options.scheduleJobs !== false) {
