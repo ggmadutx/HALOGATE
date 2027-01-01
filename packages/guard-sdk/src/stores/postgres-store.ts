@@ -1,14 +1,21 @@
 /**
  * PostgresWindowStateStore
  *
- * Matches db/migrations/011_add_execution_receipts.sql:
- *   mandate_id, window_spend_usd, window_actions,
- *   last_params_sha256, duplicate_streak, window_expires_at
+ * Matches db/migrations/011_add_execution_receipts.sql and 015_durable_window_idempotency.sql:
+ *   mandate_id, window_spend_usd, window_actions, last_params_sha256,
+ *   last_tool_name, last_allowed_params_sha256, last_allowed_tool_name,
+ *   duplicate_streak, window_expires_at, recent_call_timestamps
  *
  * `pg` is an optional peer dependency and is loaded only when this store is used.
  */
 
 import { type WindowState, type WindowStateStore } from "./types.js";
+import {
+  WINDOW_STATE_SELECT,
+  WINDOW_STATE_UPDATE,
+  windowStateFromRow,
+  windowStateWriteParams,
+} from "./window-row.js";
 
 type PgQueryResult = { rows: Array<Record<string, unknown>> };
 type PgClient = {
@@ -27,8 +34,6 @@ export interface PostgresWindowStateStoreOptions {
 export class PostgresWindowStateStore implements WindowStateStore {
   private pool: PgPool | null;
   private readonly connectionString?: string;
-  private readonly velocity = new Map<string, number[]>();
-  private readonly toolNames = new Map<string, string | null>();
 
   constructor(options: PostgresWindowStateStoreOptions = {}) {
     this.pool = options.pool ?? null;
@@ -50,49 +55,16 @@ export class PostgresWindowStateStore implements WindowStateStore {
         [mandateId],
       );
       const result = await client.query(
-        `SELECT mandate_id, window_spend_usd, window_actions, last_params_sha256, last_allowed_params_sha256, duplicate_streak, window_expires_at
+        `SELECT ${WINDOW_STATE_SELECT}
          FROM mandate_window_counters
          WHERE mandate_id = $1
          FOR UPDATE`,
         [mandateId],
       );
-      const row = result.rows[0] ?? {};
-      const state: WindowState = {
-        mandateId,
-        windowSpendUsd: Number(row.window_spend_usd ?? 0),
-        windowActions: Number(row.window_actions ?? 0),
-        lastParamsSha256: (row.last_params_sha256 as string | null) ?? null,
-        lastToolName: this.toolNames.get(mandateId) ?? null,
-        lastAllowedParamsSha256: (row.last_allowed_params_sha256 as string | null) ?? null,
-        lastAllowedToolName: this.toolNames.get(`${mandateId}:allowed`) ?? null,
-        duplicateStreak: Number(row.duplicate_streak ?? 0),
-        windowExpiresAt: row.window_expires_at ? new Date(String(row.window_expires_at)) : null,
-        recentCallTimestamps: [...(this.velocity.get(mandateId) ?? [])],
-      };
+      const state: WindowState = windowStateFromRow(mandateId, result.rows[0] ?? {});
 
       const { next, result: value } = await fn(state);
-      await client.query(
-        `UPDATE mandate_window_counters
-         SET window_spend_usd = $2,
-             window_actions = $3,
-             last_params_sha256 = $4,
-             last_allowed_params_sha256 = $5,
-             duplicate_streak = $6,
-             window_expires_at = $7
-         WHERE mandate_id = $1`,
-        [
-          mandateId,
-          next.windowSpendUsd,
-          next.windowActions,
-          next.lastParamsSha256,
-          next.lastAllowedParamsSha256,
-          next.duplicateStreak,
-          next.windowExpiresAt,
-        ],
-      );
-      this.velocity.set(mandateId, [...next.recentCallTimestamps]);
-      this.toolNames.set(mandateId, next.lastToolName);
-      this.toolNames.set(`${mandateId}:allowed`, next.lastAllowedToolName);
+      await client.query(WINDOW_STATE_UPDATE, windowStateWriteParams({ ...next, mandateId }));
       await client.query("COMMIT");
       return value;
     } catch (err) {

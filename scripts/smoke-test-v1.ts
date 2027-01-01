@@ -206,22 +206,54 @@ async function main() {
     body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "initialize", params: {} }),
   });
   if (!mcpInit.ok) throw new Error(`MCP initialize failed: ${mcpInit.status}`);
+  const mcpPayload = {
+    jsonrpc: "2.0",
+    id: 2,
+    method: "tools/call",
+    params: { name: "echo", arguments: { message: "mcp-ok" } },
+  };
   const mcpCall = await fetch(`${BASE}/mcp`, {
     method: "POST",
-    headers: { "content-type": "application/json", "x-api-key": dash.apiKey },
-    body: JSON.stringify({
-      jsonrpc: "2.0",
-      id: 2,
-      method: "tools/call",
-      params: { name: "echo", arguments: { message: "mcp-ok" } },
-    }),
+    headers: {
+      "content-type": "application/json",
+      "x-api-key": dash.apiKey,
+      "idempotency-key": "smoke-mcp-echo",
+    },
+    body: JSON.stringify(mcpPayload),
   });
   const mcpBody = (await mcpCall.json()) as {
-    result?: { content?: Array<{ text?: string }>; _halogate?: { decision?: string; forwarded?: boolean } };
+    result?: { content?: Array<{ text?: string }>; _halogate?: { decision?: string; forwarded?: boolean; receiptId?: string } };
     error?: { message?: string };
   };
   if (mcpBody.result?._halogate?.decision !== "ALLOW") {
     throw new Error(`MCP intercept did not allow echo: ${JSON.stringify(mcpBody)}`);
+  }
+  const mcpReplay = await fetch(`${BASE}/mcp`, {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      "x-api-key": dash.apiKey,
+      "idempotency-key": "smoke-mcp-echo",
+    },
+    body: JSON.stringify(mcpPayload),
+  });
+  const mcpReplayBody = (await mcpReplay.json()) as {
+    result?: { _halogate?: { receiptId?: string } };
+  };
+  if (mcpReplayBody.result?._halogate?.receiptId !== mcpBody.result?._halogate?.receiptId) {
+    throw new Error(`MCP Idempotency-Key replay minted a second receipt: ${JSON.stringify(mcpReplayBody)}`);
+  }
+  const mcpConflict = await fetch(`${BASE}/mcp`, {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      "x-api-key": dash.apiKey,
+      "idempotency-key": "smoke-mcp-echo",
+    },
+    body: JSON.stringify({ ...mcpPayload, id: 3 }),
+  });
+  if (mcpConflict.status !== 409) {
+    throw new Error(`MCP Idempotency-Key conflict expected 409, got ${mcpConflict.status}`);
   }
   if (mcpBody.result?._halogate?.forwarded !== false) {
     throw new Error(`MCP intercept must not claim a forward without an upstream: ${JSON.stringify(mcpBody)}`);

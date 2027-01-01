@@ -33,6 +33,9 @@ export async function ensureV1Schema(): Promise<void> {
     }
     await pool.query(`ALTER TABLE org_profiles ADD COLUMN kill_switch_enabled INTEGER DEFAULT 0`).catch(() => undefined);
     await pool.query(`ALTER TABLE org_profiles ADD COLUMN observe_mode_enabled INTEGER DEFAULT 0`).catch(() => undefined);
+    await pool.query(`ALTER TABLE mandate_window_counters ADD COLUMN last_tool_name TEXT`).catch(() => undefined);
+    await pool.query(`ALTER TABLE mandate_window_counters ADD COLUMN last_allowed_tool_name TEXT`).catch(() => undefined);
+    await pool.query(`ALTER TABLE mandate_window_counters ADD COLUMN recent_call_timestamps TEXT`).catch(() => undefined);
   } else {
     await pool.query(`
     CREATE TABLE IF NOT EXISTS org_profiles (
@@ -151,14 +154,31 @@ export async function ensureV1Schema(): Promise<void> {
       window_spend_usd numeric(18,4) DEFAULT 0,
       window_actions int DEFAULT 0,
       last_params_sha256 varchar(64),
+      last_tool_name varchar(128),
       last_allowed_params_sha256 varchar(64),
+      last_allowed_tool_name varchar(128),
       duplicate_streak int DEFAULT 0,
-      window_expires_at timestamptz
+      window_expires_at timestamptz,
+      recent_call_timestamps jsonb DEFAULT '[]'::jsonb
     )
   `);
   await pool.query(`ALTER TABLE execution_receipts ADD COLUMN IF NOT EXISTS merkle_proof jsonb`);
   await pool.query(`ALTER TABLE execution_receipts ADD COLUMN IF NOT EXISTS bitcoin_anchor_proof jsonb`);
   await pool.query(`ALTER TABLE mandate_window_counters ADD COLUMN IF NOT EXISTS last_allowed_params_sha256 varchar(64)`);
+  await pool.query(`ALTER TABLE mandate_window_counters ADD COLUMN IF NOT EXISTS last_tool_name varchar(128)`);
+  await pool.query(`ALTER TABLE mandate_window_counters ADD COLUMN IF NOT EXISTS last_allowed_tool_name varchar(128)`);
+  await pool.query(`ALTER TABLE mandate_window_counters ADD COLUMN IF NOT EXISTS recent_call_timestamps jsonb DEFAULT '[]'::jsonb`);
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS mcp_idempotency_keys (
+      org_profile_id varchar(64) NOT NULL,
+      idempotency_key varchar(255) NOT NULL,
+      request_sha256 varchar(64) NOT NULL,
+      status varchar(16) NOT NULL DEFAULT 'pending',
+      response_json jsonb,
+      created_at timestamptz NOT NULL DEFAULT now(),
+      PRIMARY KEY (org_profile_id, idempotency_key)
+    )
+  `);
   await pool.query(`
     CREATE TABLE IF NOT EXISTS webhook_deliveries (
       id varchar(64) PRIMARY KEY,
