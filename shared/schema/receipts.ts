@@ -58,10 +58,25 @@ export const mandateWindowCounters = pgTable("mandate_window_counters", {
   windowSpendUsd: numeric("window_spend_usd", { precision: 18, scale: 4 }).default("0"),
   windowActions: integer("window_actions").default(0),
   lastParamsSha256: varchar("last_params_sha256", { length: 64 }),
+  lastToolName: varchar("last_tool_name", { length: 128 }),
   lastAllowedParamsSha256: varchar("last_allowed_params_sha256", { length: 64 }),
+  lastAllowedToolName: varchar("last_allowed_tool_name", { length: 128 }),
   duplicateStreak: integer("duplicate_streak").default(0),
   windowExpiresAt: timestamp("window_expires_at", { withTimezone: true }),
+  recentCallTimestamps: jsonb("recent_call_timestamps").$type<number[]>().default([]),
 });
+
+export const mcpIdempotencyKeys = pgTable(
+  "mcp_idempotency_keys",
+  {
+    orgProfileId: varchar("org_profile_id", { length: 64 }).notNull(),
+    idempotencyKey: varchar("idempotency_key", { length: 255 }).notNull(),
+    requestSha256: varchar("request_sha256", { length: 64 }).notNull(),
+    status: varchar("status", { length: 16 }).notNull().default("pending"),
+    responseJson: jsonb("response_json"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+);
 
 export const insertExecutionReceiptSchema = createInsertSchema(executionReceipts).omit({
   createdAt: true,

@@ -1,76 +1,71 @@
 import { emptyWindowState, type WindowState, type WindowStateStore } from "./types.js";
+import {
+  WINDOW_STATE_SELECT,
+  WINDOW_STATE_UPDATE,
+  windowStateFromRow,
+  windowStateWriteParams,
+} from "./window-row.js";
 
 type Queryable = {
-  query: (sql: string, params?: unknown[]) => Promise<{ rows: Array<Record<string, unknown>> }>;
+  query: (sql: string, params?: unknown[]) => Promise<{ rows: Array<Record<string, unknown>>; rowCount?: number }>;
 };
 
-export class D1WindowStateStore implements WindowStateStore {
-  private readonly velocity = new Map<string, number[]>();
-  private readonly toolNames = new Map<string, string | null>();
+const LOCK_LEASE_MS = 30_000;
+const LOCK_ATTEMPTS = 40;
 
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+export class D1WindowStateStore implements WindowStateStore {
   constructor(private readonly db: Queryable) {}
 
   async withMandateLock<T>(
     mandateId: string,
     fn: (state: WindowState) => Promise<{ next: WindowState; result: T }> | { next: WindowState; result: T },
   ): Promise<T> {
-    let result = await this.db.query(
-      `SELECT mandate_id, window_spend_usd, window_actions, last_params_sha256, last_allowed_params_sha256, duplicate_streak, window_expires_at
-       FROM mandate_window_counters
-       WHERE mandate_id = $1`,
-      [mandateId],
-    );
-    if (!result.rows[0]) {
+    const owner = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+    await this.acquireLock(mandateId, owner);
+    try {
       await this.db.query(
         `INSERT INTO mandate_window_counters (mandate_id, window_spend_usd, window_actions, duplicate_streak)
          VALUES ($1, 0, 0, 0)
          ON CONFLICT (mandate_id) DO NOTHING`,
         [mandateId],
       );
-      result = await this.db.query(
-        `SELECT mandate_id, window_spend_usd, window_actions, last_params_sha256, last_allowed_params_sha256, duplicate_streak, window_expires_at
+      const result = await this.db.query(
+        `SELECT ${WINDOW_STATE_SELECT}
          FROM mandate_window_counters
          WHERE mandate_id = $1`,
         [mandateId],
       );
+      const state = result.rows[0] ? windowStateFromRow(mandateId, result.rows[0]) : emptyWindowState(mandateId);
+      const { next, result: value } = await fn(state);
+      await this.db.query(WINDOW_STATE_UPDATE, windowStateWriteParams({ ...next, mandateId }));
+      return value;
+    } finally {
+      await this.db.query(`DELETE FROM mandate_window_locks WHERE mandate_id = $1 AND owner = $2`, [mandateId, owner]);
     }
-    const row = result.rows[0] ?? {};
-    const state: WindowState = {
-      ...emptyWindowState(mandateId),
-      windowSpendUsd: Number(row.window_spend_usd ?? 0),
-      windowActions: Number(row.window_actions ?? 0),
-      lastParamsSha256: (row.last_params_sha256 as string | null) ?? null,
-      lastToolName: this.toolNames.get(mandateId) ?? null,
-      lastAllowedParamsSha256: (row.last_allowed_params_sha256 as string | null) ?? null,
-      lastAllowedToolName: this.toolNames.get(`${mandateId}:allowed`) ?? null,
-      duplicateStreak: Number(row.duplicate_streak ?? 0),
-      windowExpiresAt: row.window_expires_at ? new Date(String(row.window_expires_at)) : null,
-      recentCallTimestamps: [...(this.velocity.get(mandateId) ?? [])],
-    };
+  }
 
-    const { next, result: value } = await fn(state);
-    await this.db.query(
-      `UPDATE mandate_window_counters
-       SET window_spend_usd = $2,
-           window_actions = $3,
-           last_params_sha256 = $4,
-           last_allowed_params_sha256 = $5,
-           duplicate_streak = $6,
-           window_expires_at = $7
-       WHERE mandate_id = $1`,
-      [
+  private async acquireLock(mandateId: string, owner: string): Promise<void> {
+    for (let attempt = 0; attempt < LOCK_ATTEMPTS; attempt += 1) {
+      const now = new Date();
+      const expiresAt = new Date(now.getTime() + LOCK_LEASE_MS).toISOString();
+      await this.db.query(`DELETE FROM mandate_window_locks WHERE mandate_id = $1 AND expires_at <= $2`, [
         mandateId,
-        next.windowSpendUsd,
-        next.windowActions,
-        next.lastParamsSha256,
-        next.lastAllowedParamsSha256,
-        next.duplicateStreak,
-        next.windowExpiresAt,
-      ],
-    );
-    this.velocity.set(mandateId, [...next.recentCallTimestamps]);
-    this.toolNames.set(mandateId, next.lastToolName);
-    this.toolNames.set(`${mandateId}:allowed`, next.lastAllowedToolName);
-    return value;
+        now.toISOString(),
+      ]);
+      await this.db.query(
+        `INSERT INTO mandate_window_locks (mandate_id, owner, expires_at)
+         VALUES ($1, $2, $3)
+         ON CONFLICT (mandate_id) DO NOTHING`,
+        [mandateId, owner, expiresAt],
+      );
+      const held = await this.db.query(`SELECT owner FROM mandate_window_locks WHERE mandate_id = $1`, [mandateId]);
+      if (held.rows[0]?.owner === owner) return;
+      await sleep(25);
+    }
+    throw new Error("Timed out waiting for mandate window lock");
   }
 }

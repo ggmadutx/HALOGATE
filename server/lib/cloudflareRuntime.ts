@@ -32,6 +32,8 @@ const JSON_COLUMNS = new Set([
   "bitcoin_anchor_proof",
   "payload",
   "metadata",
+  "recent_call_timestamps",
+  "response_json",
 ]);
 
 let d1: D1DatabaseLike | null = null;
