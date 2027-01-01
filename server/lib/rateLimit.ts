@@ -1,52 +1,51 @@
-import rateLimit from "express-rate-limit";
 import type { NextFunction, Request, RequestHandler, Response } from "express";
+import { pool } from "../db";
 
 function apiKeyFrom(req: Request): string {
   return String(req.headers["x-api-key"] || req.ip || "anonymous");
 }
 
-function isWorkersRuntime(): boolean {
-  return typeof navigator !== "undefined" && navigator.userAgent === "Cloudflare-Workers";
+async function consumeHttpRateLimit(scope: string, key: string, max: number): Promise<boolean> {
+  const now = new Date();
+  const expiresAt = new Date(now.getTime() + 60_000).toISOString();
+  const result = await pool.query(
+    `INSERT INTO http_rate_limit_buckets (bucket_key, window_expires_at, hit_count)
+     VALUES ($1, $2, 1)
+     ON CONFLICT (bucket_key) DO UPDATE SET
+       hit_count = CASE
+         WHEN http_rate_limit_buckets.window_expires_at <= $3 THEN 1
+         ELSE http_rate_limit_buckets.hit_count + 1
+       END,
+       window_expires_at = CASE
+         WHEN http_rate_limit_buckets.window_expires_at <= $3 THEN $2
+         ELSE http_rate_limit_buckets.window_expires_at
+       END
+     RETURNING hit_count`,
+    [`${scope}:${key}`, expiresAt, now.toISOString()],
+  );
+  return Number(result.rows[0]?.hit_count ?? max + 1) <= max;
 }
 
-function memoryRateLimit(max: number, message: { error: string; code: string }): RequestHandler {
-  const hits = new Map<string, { count: number; resetAt: number }>();
+function durableRateLimit(scope: string, max: number, message: { error: string; code: string }): RequestHandler {
   return (req: Request, res: Response, next: NextFunction) => {
-    const key = apiKeyFrom(req);
-    const now = Date.now();
-    const current = hits.get(key);
-    if (!current || current.resetAt <= now) {
-      hits.set(key, { count: 1, resetAt: now + 60_000 });
-      next();
-      return;
-    }
-    current.count += 1;
-    if (current.count > max) {
-      res.status(429).json(message);
-      return;
-    }
-    next();
+    void consumeHttpRateLimit(scope, apiKeyFrom(req), max)
+      .then((allowed) => {
+        if (!allowed) {
+          res.status(429).json(message);
+          return;
+        }
+        next();
+      })
+      .catch(next);
   };
 }
 
-export const sidecarRateLimit: RequestHandler = isWorkersRuntime()
-  ? memoryRateLimit(180, { error: "Sidecar rate limit exceeded", code: "RATE_LIMITED" })
-  : rateLimit({
-      windowMs: 60_000,
-      max: 180,
-      standardHeaders: true,
-      legacyHeaders: false,
-      keyGenerator: (req) => apiKeyFrom(req),
-      message: { error: "Sidecar rate limit exceeded", code: "RATE_LIMITED" },
-    });
+export const sidecarRateLimit: RequestHandler = durableRateLimit("sidecar", 180, {
+  error: "Sidecar rate limit exceeded",
+  code: "RATE_LIMITED",
+});
 
-export const mcpRateLimit: RequestHandler = isWorkersRuntime()
-  ? memoryRateLimit(120, { error: "MCP rate limit exceeded", code: "RATE_LIMITED" })
-  : rateLimit({
-      windowMs: 60_000,
-      max: 120,
-      standardHeaders: true,
-      legacyHeaders: false,
-      keyGenerator: (req) => apiKeyFrom(req),
-      message: { error: "MCP rate limit exceeded", code: "RATE_LIMITED" },
-    });
+export const mcpRateLimit: RequestHandler = durableRateLimit("mcp", 120, {
+  error: "MCP rate limit exceeded",
+  code: "RATE_LIMITED",
+});

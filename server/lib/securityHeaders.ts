@@ -41,13 +41,24 @@ export function visitorScheme(request: Request): "http" | "https" {
   return new URL(request.url).protocol === "https:" ? "https" : "http";
 }
 
+function requestHostname(request: Request): string {
+  const host = request.headers.get("host")?.split(":")[0]?.trim().toLowerCase();
+  if (host) return host;
+  return new URL(request.url).hostname.toLowerCase();
+}
+
 export function publicHttpsRedirect(request: Request): Response | null {
   const url = new URL(request.url);
-  if (!PUBLIC_HOSTS.has(url.hostname)) return null;
+  const hostname = requestHostname(request);
+  if (!PUBLIC_HOSTS.has(hostname)) return null;
   if (!request.headers.get("cf-ray")) return null;
+  if (hostname === "www.halogate.io") {
+    return Response.redirect(`https://halogate.io${url.pathname}${url.search}`, 301);
+  }
   if (url.pathname.startsWith("/.well-known/")) return null;
   if (visitorScheme(request) !== "http") return null;
   url.protocol = "https:";
+  url.hostname = hostname;
   return Response.redirect(url.toString(), 301);
 }
 
