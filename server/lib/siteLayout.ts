@@ -1,3 +1,13 @@
+import {
+  FOOTER_COLUMNS,
+  FOOTER_COPYRIGHT,
+  FOOTER_TAGLINE,
+  HEADER_CTA,
+  HEADER_SIGN_IN,
+  PRIMARY_NAV,
+} from "../../shared/siteChrome";
+import { jsonLdScript } from "./jsonLd";
+
 function escapeHtml(value: string): string {
   return value
     .replace(/&/g, "&amp;")
@@ -7,56 +17,39 @@ function escapeHtml(value: string): string {
 }
 
 export function siteHeader(): string {
+  const nav = PRIMARY_NAV.map((item) => `<a href="${item.href}">${escapeHtml(item.label)}</a>`).join("\n        ");
   return `<header class="site-header">
       <a class="brand" href="/"><img src="/halogate-logo.jpg" alt="" />Halogate</a>
       <nav aria-label="Primary">
-        <a href="/#demo">Product</a>
-        <a href="/docs">Docs</a>
-        <a href="/trust">Trust</a>
-        <a href="/insights">Insights</a>
-        <a href="/blog">Blog</a>
-        <a href="/#pricing">Pricing</a>
+        ${nav}
       </nav>
-      <a class="site-console" href="/console">Open console</a>
+      <div class="site-header-actions">
+        <a class="site-console" href="${HEADER_SIGN_IN.href}">${escapeHtml(HEADER_SIGN_IN.label)}</a>
+        <a class="site-cta" href="${HEADER_CTA.href}">${escapeHtml(HEADER_CTA.label)}</a>
+      </div>
     </header>`;
 }
 
 export function siteFooter(): string {
+  const columns = FOOTER_COLUMNS.map((column) => {
+    const links = column.links
+      .map((link) => {
+        const extra = "external" in link && link.external ? ` rel="noopener noreferrer"` : "";
+        return `<a href="${link.href}"${extra}>${escapeHtml(link.label)}</a>`;
+      })
+      .join("\n        ");
+    return `<div>
+        <h2>${escapeHtml(column.heading)}</h2>
+        ${links}
+      </div>`;
+  }).join("\n      ");
   return `<footer class="site-footer">
-      <div class="site-footer-brand">
-        <strong>Halogate</strong>
-        <p>A circuit breaker for agent spend, with signed receipts.</p>
+      <div class="site-footer-grid">
+      ${columns}
       </div>
-      <div>
-        <h2>Product</h2>
-        <a href="/#demo">Playground</a>
-        <a href="/console">Console</a>
-        <a href="/#pricing">Pricing</a>
-      </div>
-      <div>
-        <h2>Docs</h2>
-        <a href="/docs">Overview</a>
-        <a href="/docs/quickstart">Quickstart</a>
-        <a href="/docs/partner">Design partner</a>
-        <a href="/docs/sdk">SDK</a>
-        <a href="/docs/mcp">MCP intercept</a>
-        <a href="/docs/receipts">Receipts</a>
-      </div>
-      <div>
-        <h2>Writing</h2>
-        <a href="/blog">Blog</a>
-        <a href="/insights">Insights</a>
-      </div>
-      <div>
-        <h2>Trust</h2>
-        <a href="/trust">Trust center</a>
-        <a href="/security">Security</a>
-        <a href="/privacy">Privacy</a>
-        <a href="/cookies">Cookies</a>
-        <a href="/terms">Terms</a>
-        <a href="/dpa">DPA</a>
-        <a href="/subprocessors">Subprocessors</a>
-        <a href="/status">Status</a>
+      <div class="site-footer-bar">
+        <p>${escapeHtml(FOOTER_TAGLINE)}</p>
+        <p>${escapeHtml(FOOTER_COPYRIGHT)}</p>
       </div>
     </footer>`;
 }
@@ -64,16 +57,24 @@ export function siteFooter(): string {
 const SITE_ORIGIN = "https://halogate.io";
 const OG_IMAGE = `${SITE_ORIGIN}/halogate-logo.jpg`;
 
+export const MCP_QUICKSTART_CTA =
+  `<p class="page-cta"><a href="/docs/mcp-quickstart">Run the MCP sidecar quickstart and verify one ALLOW receipt and one DENY receipt</a></p>`;
+
+function documentTitle(title: string): string {
+  return title.includes("Halogate") ? title : `${title} | Halogate`;
+}
+
 export function pageLayout(
   title: string,
   description: string,
   body: string,
   canonicalPath: string,
-  options: { docs?: boolean } = {},
+  options: { docs?: boolean; jsonLd?: unknown } = {},
 ): string {
   const mainClass = options.docs ? "site-main site-main-docs" : "site-main";
-  const pageTitle = `${title} — Halogate`;
+  const pageTitle = documentTitle(title);
   const canonicalUrl = `${SITE_ORIGIN}${canonicalPath}`;
+  const jsonLd = options.jsonLd ? `\n    ${jsonLdScript(options.jsonLd)}` : "";
   return `<!DOCTYPE html>
 <html lang="en" class="paper">
   <head>
@@ -91,7 +92,7 @@ export function pageLayout(
     <meta name="twitter:card" content="summary" />
     <meta name="twitter:title" content="${escapeHtml(pageTitle)}" />
     <meta name="twitter:description" content="${escapeHtml(description)}" />
-    <meta name="twitter:image" content="${OG_IMAGE}" />
+    <meta name="twitter:image" content="${OG_IMAGE}" />${jsonLd}
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/halogate-logo.jpg" />
     <link rel="preload" href="/fonts/ibm-plex-sans-400.woff2" as="font" type="font/woff2" crossorigin />

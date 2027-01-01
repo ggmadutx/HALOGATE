@@ -24,7 +24,9 @@ alwaysApply: false
 - Local Node + Postgres may still create V1 tables on boot so `127.0.0.1:54329` stays usable without a separate migrate step.
 
 ## Window State & Rate Limits
-- Mandate cumulative windows use `86400` seconds (24 hours) to match `Landing.tsx` and `Console.tsx` copy. Keep accepting an explicit `3600` on a stored mandate, and re-issue missing or legacy `3600` mandates to `86400`.
+- Mandate cumulative windows use `86400` seconds (24 hours) to match `Landing.tsx` and `Console.tsx` copy. Keep accepting an explicit `3600` on a stored mandate.
+- Load and boot may issue a mandate only when the workspace has no stored mandate. Never silently re-issue a live mandate, replace a non-default window, or zero active spend counters because a default window or policy changed.
+- A later policy or window change must keep the current mandate until an explicit cutover. That cutover writes a new mandate, links the previous token with `superseded_by`, carries spend or boundary-cuts it at the window edge, and emits a signed cutover event. Console "Issue mandate" remains an explicit operator action.
 - Persist mandate window tool names, duplicate streak, and `recent_call_timestamps` on both D1 and Postgres. D1 serializes transitions with `mandate_window_locks`; Postgres keeps `SELECT ... FOR UPDATE`.
 - Persist `mcpRateLimit` and `sidecarRateLimit` counters in `http_rate_limit_buckets` on both runtimes.
 - Do not make isolate-local rate-limit or window state worse on paths you touch (no new in-memory counters or Maps on `/mcp` or sidecar routes).

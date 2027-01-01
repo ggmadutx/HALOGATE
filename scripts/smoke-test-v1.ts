@@ -71,6 +71,7 @@ async function main() {
     ["/dpa", "Data processing agreement"],
     ["/subprocessors", "Subprocessor list"],
     ["/status", "Current service status"],
+    ["/verify", "Look up a receipt hash"],
   ];
   for (const [path, heading] of publicNotices) {
     const page = await fetch(`${BASE}${path}`);
@@ -79,7 +80,7 @@ async function main() {
     if (!page.ok || !type.includes("text/html") || !body.includes(heading)) {
       throw new Error(`${path} must return the public notice page, got ${page.status} ${type}`);
     }
-    if (body.includes("Agents can move money. You decide if they should.")) {
+    if (body.includes("Stop your AI agent from issuing duplicate refunds or blowing past $1,000/day.")) {
       throw new Error(`${path} returned the landing page instead of the public notice`);
     }
   }
@@ -90,9 +91,10 @@ async function main() {
     !sitemapBody.includes("https://halogate.io/cookies") ||
     !sitemapBody.includes("https://halogate.io/dpa") ||
     !sitemapBody.includes("https://halogate.io/subprocessors") ||
-    !sitemapBody.includes("https://halogate.io/status")
+    !sitemapBody.includes("https://halogate.io/status") ||
+    !sitemapBody.includes("https://halogate.io/verify")
   ) {
-    throw new Error("sitemap must list the cookie policy, DPA, subprocessors, and status page");
+    throw new Error("sitemap must list the cookie policy, DPA, subprocessors, status, and verify page");
   }
   const csp = health.headers.get("content-security-policy") || "";
   if (!csp.includes("default-src 'self'") || !csp.includes("frame-ancestors 'none'")) {
@@ -167,8 +169,28 @@ async function main() {
   if (!bootstrap.ok) throw new Error(`bootstrap failed: ${bootstrap.status} ${await bootstrap.text()}`);
 
   const dashRes = await request(jar, "/api/v1/console");
-  const dash = (await dashRes.json()) as { apiKey: string; publicKeyPem: string; orgProfileId: string };
+  const dash = (await dashRes.json()) as {
+    apiKey: string;
+    publicKeyPem: string;
+    orgProfileId: string;
+    checkout?: { available?: boolean; simulated?: boolean };
+  };
   if (!dash.apiKey || !dash.publicKeyPem) throw new Error("console did not provision sidecar credentials");
+  if (typeof dash.checkout?.available !== "boolean") throw new Error("console did not report checkout availability");
+
+  const recoverJar = new CookieJar();
+  const recover = await request(recoverJar, "/api/v1/console/recover", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ apiKey: dash.apiKey }),
+  });
+  if (!recover.ok) throw new Error(`workspace recover failed: ${recover.status} ${await recover.text()}`);
+  const recovered = (await recover.json()) as { orgProfileId?: string };
+  if (recovered.orgProfileId !== dash.orgProfileId) {
+    throw new Error("API key recover must reopen the same workspace");
+  }
+  const recoveredDash = await request(recoverJar, "/api/v1/console");
+  if (!recoveredDash.ok) throw new Error("recovered session could not load the console");
 
   const sidecar = await fetch(`${BASE}/api/v1/sidecar/bootstrap`, {
     headers: { "x-api-key": dash.apiKey },
@@ -287,11 +309,26 @@ async function main() {
   }
 
   const ledgerRes = await request(jar, "/api/v1/receipts");
-  const ledger = (await ledgerRes.json()) as { receipts: Array<{ decision: string }>; metrics: { totalGuardedCalls: number } };
+  const ledger = (await ledgerRes.json()) as {
+    receipts: Array<{ decision: string; receiptHash?: string; receipt_hash?: string }>;
+    metrics: { totalGuardedCalls: number };
+  };
   if (!ledgerRes.ok) throw new Error(`receipt list failed: ${ledgerRes.status}`);
   const persisted = new Set(ledger.receipts.map((receipt) => receipt.decision));
   for (const decision of ["ALLOW", "DENY", "STEP_UP_REQUIRED", "LOOP_DETECTED_DENY"]) {
     if (!persisted.has(decision)) throw new Error(`missing persisted decision ${decision}`);
+  }
+  const lookupHash = String(ledger.receipts[0]?.receiptHash || ledger.receipts[0]?.receipt_hash || "");
+  if (!/^[a-f0-9]{64}$/.test(lookupHash)) throw new Error("ledger receipt missing a 64-character hash");
+  const lookup = await fetch(`${BASE}/api/v1/receipts/lookup/${lookupHash}`);
+  const lookupBody = (await lookup.json()) as { found?: boolean; decision?: string; receiptHash?: string };
+  if (!lookup.ok || !lookupBody.found || lookupBody.receiptHash !== lookupHash) {
+    throw new Error(`public receipt lookup failed: ${lookup.status} ${JSON.stringify(lookupBody)}`);
+  }
+  const verifyLookup = await fetch(`${BASE}/verify?hash=${lookupHash}`);
+  const verifyHtml = await verifyLookup.text();
+  if (!verifyLookup.ok || !verifyHtml.includes("Stored decision") || !verifyHtml.includes(lookupHash)) {
+    throw new Error("public /verify page did not show the stored receipt");
   }
 
   const checkout = await request(jar, "/api/v1/billing/checkout", {

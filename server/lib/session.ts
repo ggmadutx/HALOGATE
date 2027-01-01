@@ -9,6 +9,7 @@ import {
 import type { Request, Response } from "express";
 
 const COOKIE = "halogate_session";
+export const SESSION_MAX_AGE_SECONDS = 7 * 24 * 60 * 60;
 
 function secret() {
   return process.env.SESSION_SECRET || "halogate-dev-session-secret";
@@ -34,8 +35,15 @@ export function readSession(req: Request): string | null {
   const b = Buffer.from(expected);
   if (a.length !== b.length || !timingSafeEqual(a, b)) return null;
   try {
-    const parsed = JSON.parse(Buffer.from(payload, "base64url").toString("utf8")) as { orgProfileId?: string };
-    return parsed.orgProfileId || null;
+    const parsed = JSON.parse(Buffer.from(payload, "base64url").toString("utf8")) as {
+      orgProfileId?: string;
+      iat?: number;
+    };
+    if (!parsed.orgProfileId) return null;
+    if (typeof parsed.iat === "number" && Date.now() - parsed.iat > SESSION_MAX_AGE_SECONDS * 1000) {
+      return null;
+    }
+    return parsed.orgProfileId;
   } catch {
     return null;
   }
@@ -44,7 +52,7 @@ export function readSession(req: Request): string | null {
 export function setSessionCookie(res: Response, orgProfileId: string) {
   res.setHeader(
     "Set-Cookie",
-    `${COOKIE}=${signSession(orgProfileId)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=2592000${(process.env.APP_URL || "").startsWith("https://") ? "; Secure" : ""}`,
+    `${COOKIE}=${signSession(orgProfileId)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${SESSION_MAX_AGE_SECONDS}${(process.env.APP_URL || "").startsWith("https://") ? "; Secure" : ""}`,
   );
 }
 

@@ -25,6 +25,8 @@ A refund-bot partner starts on Free at [`/docs/partner`](https://halogate.io/doc
 
 ## MCP sidecar
 
+Wire the stdio sidecar into Cursor or Claude Desktop, then run the two-call ALLOW/DENY check at [`/docs/mcp-quickstart`](https://halogate.io/docs/mcp-quickstart).
+
 Point an MCP client at `POST /mcp` with `x-api-key`:
 
 ```bash
@@ -36,10 +38,24 @@ curl -sS https://halogate.io/mcp \
 
 `tools/call` is intercepted, guarded, and receipted before a demo tool or SSRF-checked upstream MCP URL executes.
 
+## MCP sidecar without cloning
+
+```bash
+HALOGATE_API_KEY=hg_live_replace_me npx -y https://halogate.io/sdk/halogate-mcp-sidecar-1.0.0.tgz
+```
+
+The sidecar defaults to `https://halogate.io/mcp`. Cursor and Claude Desktop config is on [`/docs/mcp-quickstart`](https://halogate.io/docs/mcp-quickstart).
+
 ## Offline verification
 
 ```bash
-halogate-verify ./halogate-audit-bundle.json ./halogate-public-key.pem
+npx --yes --package @halogate/guard halogate-verify ./halogate-audit-bundle.json ./halogate-public-key.pem
+```
+
+Hosted fallback:
+
+```bash
+npx --yes --package https://halogate.io/sdk/halogate-guard-1.1.0.tgz halogate-verify ./halogate-audit-bundle.json ./halogate-public-key.pem
 ```
 
 ## Architecture
