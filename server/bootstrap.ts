@@ -1,7 +1,7 @@
 import { generateKeyPairSync, randomBytes, createHash } from "node:crypto";
 import { pool } from "./db";
 import { encryptSecret } from "./lib/session";
-import { issueAndStoreMandate } from "./lib/mandateIssuer";
+import { issueAndStoreMandate, loadIssuedMandate } from "./lib/mandateIssuer";
 import { ensureWebhookSecret } from "./lib/webhookDelivery";
 import { ensureHumanHoldsSchema } from "./lib/humanHolds";
 import { isCloudflareRuntime } from "./lib/cloudflareRuntime";
@@ -195,10 +195,7 @@ export async function ensureV1Schema(): Promise<void> {
   const orgs = await pool.query(`SELECT id FROM org_profiles`);
   for (const row of orgs.rows as Array<{ id: string }>) {
     await ensureWebhookSecret(row.id);
-    const issued = await pool.query(`SELECT issued_mandate FROM org_profiles WHERE id = $1`, [row.id]);
-    if (!issued.rows[0]?.issued_mandate) {
-      await issueAndStoreMandate(row.id, "bootstrap");
-    }
+    await loadIssuedMandate(row.id);
   }
 
   logger.info("[bootstrap] V1 schema is ready");

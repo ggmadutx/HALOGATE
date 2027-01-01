@@ -1,6 +1,10 @@
 import { createPrivateKey, generateKeyPairSync } from "node:crypto";
 import { pool } from "../db";
-import { issueMandate, type HumanMandateToken } from "../../packages/guard-sdk/src/mandate";
+import {
+  issueMandate,
+  LEGACY_CUMULATIVE_WINDOW_SECONDS,
+  type HumanMandateToken,
+} from "../../packages/guard-sdk/src/mandate";
 import { decryptSecret, encryptSecret } from "./session";
 import { readStoredPrivateKey } from "./sidecarAuth";
 
@@ -70,6 +74,12 @@ export async function issueAndStoreMandate(
   return mandate;
 }
 
+export function issuedMandateNeedsWindowAlignment(mandate: HumanMandateToken | null): boolean {
+  if (!mandate) return true;
+  const seconds = mandate.limits?.cumulativeWindowSeconds;
+  return seconds == null || seconds === LEGACY_CUMULATIVE_WINDOW_SECONDS;
+}
+
 export async function loadIssuedMandate(orgProfileId: string): Promise<{
   mandate: HumanMandateToken | null;
   issuerPublicKeyPem: string | null;
@@ -88,7 +98,7 @@ export async function loadIssuedMandate(orgProfileId: string): Promise<{
         ? (JSON.parse(row.issued_mandate) as HumanMandateToken)
         : row.issued_mandate;
   }
-  if (!mandate) {
+  if (issuedMandateNeedsWindowAlignment(mandate)) {
     mandate = await issueAndStoreMandate(orgProfileId);
   }
   return { mandate, issuerPublicKeyPem: row?.issuer_public_key_pem || mandate?.issuerPublicKeyPem || null };

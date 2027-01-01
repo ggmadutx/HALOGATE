@@ -53,7 +53,7 @@ export default function Landing() {
           <div className="landing-hero-copy">
             <h1>Agents can move money. You decide if they should.</h1>
             <p className="landing-lede">
-              Halogate sits in front of Stripe MCP and other money tools. It reads the payload USD, applies your mandate, and writes a signed receipt.
+              Halogate sits in front of Stripe MCP and other money tools. It reads the USD amount from the payload, applies your mandate, and writes a signed receipt.
             </p>
             <div className="landing-hero-actions">
               <a className="landing-ink" href="#demo">Try a refund</a>
@@ -75,7 +75,8 @@ export default function Landing() {
               <div className="landing-payload">
                 <p className="landing-label">Payload</p>
                 <p className="landing-note">
-                  Mandate: $250 per action, three identical calls. Illustrative only. The console writes real Ed25519 receipts.
+                  Mandate: $250 per action, three identical calls. Illustrative only. The console writes real Ed25519 receipts.{" "}
+                  <Link href="/console">Run a signed check in the console</Link>.
                 </p>
                 <div className="landing-presets">
                   {PRESETS.map((preset) => (
