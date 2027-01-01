@@ -33,13 +33,14 @@ Internal administration covers GitHub, Cloudflare, Wrangler, D1, Stripe, and ema
 
 ### 3.2 Customer console, API, and MCP
 
-1. A request to `/console` may create a workspace and set the `halogate_session` cookie.
-2. The cookie is HMAC-signed, HttpOnly, SameSite=Lax, Secure on HTTPS, Path=/, and Max-Age of 30 days.
+1. A visitor to `/console` may start a workspace or recover one with the sidecar API key. Starting a workspace sets the `halogate_session` cookie.
+2. The cookie is HMAC-signed, HttpOnly, SameSite=Lax, Secure on HTTPS, Path=/, and Max-Age of 7 days.
 3. The current console has no named-user login and no customer MFA.
 4. Possession of a valid session cookie is possession of the workspace for that session.
 5. API and MCP calls shall require `x-api-key`.
 6. A workspace holder may reveal or rotate the API key from the console.
 7. API keys shall be stored as SHA-256 hashes.
+8. Recovery shall accept an active, unexpired workspace API key and shall not reveal the key hash.
 
 The console access narrative records this design for auditor review.
 

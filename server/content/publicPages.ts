@@ -67,7 +67,7 @@ export const PUBLIC_PAGES: PublicPage[] = [
       `<p class="muted">Docs</p>
       <h1>Guard one refund with a signed mandate</h1>
       <ol>
-        <li>Open the <a href="/console">console</a>. Halogate creates a private workspace and masks the API key until you reveal it.</li>
+        <li>Open the <a href="/console">console</a>, start a workspace, and save the API key. The console masks the key until you reveal it. Sessions last 7 days. Recover the same workspace later with that API key.</li>
         <li>Issue a money mandate. Defaults are $250 per action and a $1,000 window.</li>
         <li>Install the SDK: <code>npm install @halogate/guard</code>.</li>
       </ol>
@@ -98,7 +98,7 @@ await guard.guardToolCall({
       <h1>Put one refund bot behind spend limits</h1>
       <p>This path is for a design partner. Start on the Free plan. Halogate sits in front of the money call, reads the USD amount from the payload, applies the mandate, and writes a signed receipt. You can complete this intercept without paid checkout.</p>
       <ol>
-        <li>Open the <a href="/console">console</a>. Halogate creates a private Free workspace and masks the API key until you reveal it.</li>
+        <li>Open the <a href="/console">console</a>, start a Free workspace, and save the API key. The console masks the key until you reveal it. Sessions last 7 days. Recover the same workspace later with that API key.</li>
         <li>Issue a money mandate. Defaults are $250 per action and a $1,000 window.</li>
         <li>Put Halogate in front of the refund bot with the SDK or with MCP intercept.</li>
         <li>Run a $25 <code>stripe.refund</code> and a $400 <code>stripe.refund</code>. The ledger should show <code>ALLOW</code> and <code>DENY</code>.</li>
@@ -182,12 +182,12 @@ await guard.guardToolCall({
       `<p class="muted">Docs</p>
       <h1>MCP sidecar ALLOW and DENY receipts</h1>
       <h2>Cursor / Claude Desktop config</h2>
-      <p>Paste this into <code>.cursor/mcp.json</code> or <code>~/Library/Application Support/Claude/claude_desktop_config.json</code>. Replace the absolute sidecar path and the API key.</p>
+      <p>Paste this into <code>.cursor/mcp.json</code> or <code>~/Library/Application Support/Claude/claude_desktop_config.json</code>. Replace the API key. The sidecar runs from the hosted tarball. You do not need to clone the repo or set an absolute path.</p>
       <pre><code>{
   "mcpServers": {
     "halogate": {
       "command": "npx",
-      "args": ["tsx", "/absolute/path/to/HALOGATE/packages/mcp-sidecar/src/index.ts"],
+      "args": ["-y", "https://halogate.io/sdk/halogate-mcp-sidecar-1.0.0.tgz"],
       "env": {
         "HALOGATE_API_KEY": "hg_live_replace_me",
         "HALOGATE_MCP_URL": "https://halogate.io/mcp"
@@ -208,13 +208,13 @@ curl -sS https://halogate.io/mcp \\
   -H "x-api-key: $HALOGATE_API_KEY" \\
   -d '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"stripe.refund","arguments":{"invoiceId":"inv_deny_400","amountUsd":400}}}'</code></pre>
       <h2>Verify the signatures</h2>
-      <pre><code>npx tsx packages/guard-sdk/src/verify-cli.ts ./receipts.json ./halogate-public-key.pem</code></pre>
+      <pre><code>npx --yes --package @halogate/guard halogate-verify ./receipts.json ./halogate-public-key.pem</code></pre>
+      <p>The hosted package also works without a local install: <code>npx --yes --package https://halogate.io/sdk/halogate-guard-1.1.0.tgz halogate-verify ./receipts.json ./halogate-public-key.pem</code>.</p>
       <h2>How this path works</h2>
-      <p>This path wires the in-repo stdio sidecar into Cursor or Claude Desktop, then runs two MCP calls against <code>https://halogate.io/mcp</code>. The first call is under the cap and writes an <code>ALLOW</code> receipt. The second call is over the per-action cap and writes a <code>DENY</code> receipt. Paid checkout stays off. A Free workspace is enough.</p>
+      <p>This path wires the hosted stdio sidecar into Cursor or Claude Desktop, then runs two MCP calls against <code>https://halogate.io/mcp</code>. The first call is under the cap and writes an <code>ALLOW</code> receipt. The second call is over the per-action cap and writes a <code>DENY</code> receipt. Paid checkout stays off. A Free workspace is enough.</p>
       <ol>
-        <li>Open the <a href="/console">console</a> and copy the workspace API key.</li>
-        <li>Clone this repo if you do not already have it, then install dependencies with <code>npm install</code>.</li>
-        <li>Paste the client config above. Replace the absolute sidecar path and the API key.</li>
+        <li>Open the <a href="/console">console</a>, start or recover a workspace, and copy the API key.</li>
+        <li>Paste the client config above. Replace the API key.</li>
       </ol>
       <p>The sidecar forwards the same JSON-RPC that the two-call commands send. Use different invoice IDs so the loop killer does not treat the pair as a duplicate streak. The first response should include <code>_halogate.decision</code> of <code>ALLOW</code>. The second response should be a JSON-RPC error whose data includes <code>DENY</code> and <code>PER_ACTION_MAX_USD_EXCEEDED</code> for the $400 amount. Refresh the console ledger and confirm one <code>ALLOW</code> receipt and one <code>DENY</code> receipt.</p>
       <p>Stay signed in to the console, download the <a href="/api/v1/console/public-key.pem">workspace public key</a>, and save <a href="/api/v1/receipts">/api/v1/receipts</a> as <code>receipts.json</code>. A passing check prints <code>OK</code> and the number of receipts verified. Scale audit export is optional. RFC 3161 is the active timestamp. Bitcoin OP_RETURN remains Opt-In Interest / Beta (Queued).</p>`,
@@ -266,8 +266,9 @@ curl -sS https://halogate.io/mcp \\
       "/docs/verify",
       `<p class="muted">Docs</p>
       <h1>Verify signed receipts offline</h1>
-      <pre><code>npx halogate-verify ./halogate-audit-bundle.json ./halogate-public-key.pem</code></pre>
-      <p>The console publishes the workspace public key and the issuer public key. Offline verification checks receipt signatures, the hash chain, the issued mandate, and Merkle inclusion for anchored receipts. Pending RFC 3161 anchors are reported and do not fail the check. Verification confirms the receipts in the bundle. It does not prove that every tool call in your stack passed through Halogate.</p>`,
+      <pre><code>npx --yes --package @halogate/guard halogate-verify ./halogate-audit-bundle.json ./halogate-public-key.pem</code></pre>
+      <p>If you cannot reach the npm registry, use the hosted tarball: <code>npx --yes --package https://halogate.io/sdk/halogate-guard-1.1.0.tgz halogate-verify ./halogate-audit-bundle.json ./halogate-public-key.pem</code>.</p>
+      <p>The console publishes the workspace public key and the issuer public key. Offline verification checks receipt signatures, the hash chain, the issued mandate, and Merkle inclusion for anchored receipts. Pending RFC 3161 anchors are reported and do not fail the check. Verification confirms the receipts in the bundle. It does not prove that every tool call in your stack passed through Halogate. A public hash lookup is at <a href="/verify">/verify</a>.</p>`,
     ),
   },
   {
@@ -288,9 +289,9 @@ curl -sS https://halogate.io/mcp \\
   "receipt_hash": "91be04c7d2aa18…",
   "sidecar_signature_b64": "MEUCIQCx7a…"
 }</code></pre>
-          <pre><code>npx tsx packages/guard-sdk/src/verify-cli.ts ./receipts.json ./halogate-public-key.pem</code></pre>
+          <pre><code>npx --yes --package @halogate/guard halogate-verify ./receipts.json ./halogate-public-key.pem</code></pre>
         </div>
-        <p>A passing check prints <code>OK</code> and confirms the receipt signatures and hash chain. Full steps are on <a href="/docs/verify">receipt verification</a>.</p>
+        <p>A passing check prints <code>OK</code> and confirms the receipt signatures and hash chain. Look up a stored hash on <a href="/verify">/verify</a>. Full steps are on <a href="/docs/verify">receipt verification</a>.</p>
       </section>
       <h2>Controls in production</h2>
       <table>
@@ -364,7 +365,7 @@ curl -sS https://halogate.io/mcp \\
       <p>This notice explains how Halogate handles information when you visit halogate.io, open the console, or run a workspace. It describes the product as it operates today.</p>
       <h2>Information we collect</h2>
       <ul>
-        <li><strong>Console session.</strong> When you open the console, we set a session cookie named <code>halogate_session</code> so the browser can return to the same workspace. Details are in the <a href="/cookies">cookie policy</a>.</li>
+        <li><strong>Console session.</strong> When you start or recover a workspace, we set a session cookie named <code>halogate_session</code> so the browser can return to the same workspace for 7 days. Details are in the <a href="/cookies">cookie policy</a>.</li>
         <li><strong>Workspace records.</strong> We store the plan, mandate limits, hashed API keys, and public keys needed to operate the workspace.</li>
         <li><strong>Receipts.</strong> Guarded tool calls write receipts. Personal data in receipt fields is masked at write time.</li>
         <li><strong>Service logs.</strong> We keep logs needed to operate and secure the service. Those logs can include an IP address and the request path.</li>
@@ -410,14 +411,14 @@ curl -sS https://halogate.io/mcp \\
             <td><code>halogate_session</code></td>
             <td>Halogate</td>
             <td>Keeps the console signed in to the same workspace. The cookie is HttpOnly, uses SameSite=Lax, and is marked Secure on HTTPS.</td>
-            <td>30 days</td>
+            <td>7 days</td>
           </tr>
         </tbody>
       </table>
       <p>Cloudflare hosts halogate.io and may set strictly necessary cookies to deliver and protect the site. Those cookies, if present, are used for network security and availability.</p>
       <p>Paid checkout is not enabled on the production site today. When checkout is enabled, payment will take place on Stripe. Stripe may then set cookies under the <a href="https://stripe.com/legal/cookies-policy">Stripe cookie policy</a>.</p>
       <h2>Your choices</h2>
-      <p>Because the Halogate cookie is strictly necessary for the console, the public site does not show a cookie consent banner. You can still block or delete cookies in your browser. If you block <code>halogate_session</code>, the console cannot keep you in the same workspace.</p>
+      <p>Because the Halogate cookie is strictly necessary for the console, the public site does not show a cookie consent banner. You can still block or delete cookies in your browser. If you block or lose <code>halogate_session</code>, recover the workspace with the sidecar API key. The session lasts 7 days.</p>
       <p>Most browsers let you review and delete cookies in their settings. Common help pages:</p>
       <ul>
         <li><a href="https://support.google.com/chrome/answer/95647">Google Chrome</a></li>

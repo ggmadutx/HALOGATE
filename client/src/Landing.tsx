@@ -11,7 +11,7 @@ const PRESETS = [
   { label: "Loop transfer", toolName: "wallet.transfer", params: { to: "loop", amountUsd: 5 } },
 ] as const;
 
-const VERIFY_COMMAND = "npx tsx packages/guard-sdk/src/verify-cli.ts ./receipts.json ./halogate-public-key.pem";
+const VERIFY_COMMAND = "npx --yes --package @halogate/guard halogate-verify ./receipts.json ./halogate-public-key.pem";
 
 const RECEIPT_SNIPPET = `{
   "tool_name": "stripe.refund",

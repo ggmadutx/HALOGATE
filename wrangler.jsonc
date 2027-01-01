@@ -52,6 +52,8 @@
       "/subprocessors/",
       "/status",
       "/status/",
+      "/verify",
+      "/verify/",
       "/console",
       "/console/*",
       "/sitemap.xml",

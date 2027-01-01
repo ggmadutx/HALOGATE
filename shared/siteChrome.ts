@@ -19,7 +19,7 @@ export const FOOTER_COLUMNS = [
       { href: "/docs/mcp-quickstart", label: "MCP quickstart" },
       { href: "/docs", label: "Docs" },
       { href: "/status", label: "Status" },
-      { href: "/trust#verify", label: "Verify a receipt" },
+      { href: "/verify", label: "Verify a receipt" },
     ],
   },
   {

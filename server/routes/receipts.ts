@@ -36,7 +36,7 @@ const receiptBodySchema = z.object({
   sequence_snapshot: z.unknown(),
   prev_receipt_hash: z.string().regex(/^[a-f0-9]{64}$/i).optional(),
   receipt_hash: z.string().regex(/^[a-f0-9]{64}$/i).optional(),
-  executed_at: z.string().datetime().optional(),
+  executed_at: z.iso.datetime().optional(),
   sidecar_signature_b64: z.string().min(1).optional(),
 });
 
@@ -400,6 +400,36 @@ router.post("/", async (req: Request, res: Response) => {
     signatureB64: req.headers["x-sidecar-signature"] as string | undefined,
   });
   return res.status(result.status).json(result.body);
+});
+
+router.get("/lookup/:hash", async (req: Request, res: Response) => {
+  const hash = String(req.params.hash || "").trim().toLowerCase();
+  if (!/^[a-f0-9]{64}$/.test(hash)) {
+    return res.status(400).json({ error: "Receipt hash must be 64 hexadecimal characters" });
+  }
+  const result = await pool.query(
+    `SELECT tool_name, decision, decision_reason, sequence_snapshot, receipt_hash, executed_at, merkle_batch_id, sidecar_signature_b64
+     FROM execution_receipts WHERE receipt_hash = $1 LIMIT 1`,
+    [hash],
+  );
+  const row = result.rows[0] as Record<string, unknown> | undefined;
+  if (!row) return res.status(404).json({ error: "Receipt not found" });
+  const snapshot = parseJsonField(row.sequence_snapshot);
+  const requestedUsd =
+    snapshot && typeof snapshot === "object" && snapshot !== null && "requestedUsd" in snapshot
+      ? Number((snapshot as { requestedUsd?: unknown }).requestedUsd)
+      : null;
+  return res.json({
+    found: true,
+    toolName: String(row.tool_name ?? ""),
+    decision: String(row.decision ?? ""),
+    decisionReason: maskPii(String(row.decision_reason ?? "")),
+    requestedUsd: Number.isFinite(requestedUsd) ? requestedUsd : null,
+    receiptHash: String(row.receipt_hash ?? ""),
+    executedAt: row.executed_at ?? null,
+    signed: Boolean(row.sidecar_signature_b64),
+    anchor: row.merkle_batch_id ? "RFC 3161 TSA" : "RFC 3161 pending",
+  });
 });
 
 router.get("/", isAuthenticated, async (req: Request, res: Response) => {

@@ -17,10 +17,11 @@ This narrative describes the current access design so that a Type 1 review uses 
 ## 2. Customer console
 
 1. A visitor opens `/console`.
-2. The client posts to `/api/v1/console/bootstrap`.
-3. If no valid session exists, Halogate creates a workspace and sets `halogate_session`.
-4. The cookie is HMAC-signed, HttpOnly, SameSite=Lax, Secure on HTTPS, Path=/, and Max-Age of 30 days.
-5. The console then loads the workspace, policy, keys, and receipt ledger for that session.
+2. If no valid session exists, the console offers Start workspace or Recover with the sidecar API key. It does not create a workspace on page load.
+3. Start workspace posts to `/api/v1/console/bootstrap`. Recover posts the API key to `/api/v1/console/recover`.
+4. A successful start or recover sets `halogate_session`.
+5. The cookie is HMAC-signed, HttpOnly, SameSite=Lax, Secure on HTTPS, Path=/, and Max-Age of 7 days.
+6. The console then loads the workspace, policy, keys, and receipt ledger for that session.
 
 The current product has no named-user registration, password login, or customer MFA. Possession of the session cookie is possession of the workspace for that session.
 
