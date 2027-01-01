@@ -36,7 +36,7 @@ If the Halogate API is unreachable, the host agent keeps running and receipts fa
 ## Offline verification
 
 ```bash
-npx halogate-verify ./halogate-audit-bundle.json ./halogate-public-key.pem
+npx --yes --package @halogate/guard halogate-verify ./halogate-audit-bundle.json ./halogate-public-key.pem
 ```
 
 The verifier checks receipt signatures and the hash chain. When the file is a Scale audit bundle, it also checks the issuer-signed mandate and Merkle inclusion for anchored receipts. Pending RFC 3161 timestamps are reported and do not fail the check.

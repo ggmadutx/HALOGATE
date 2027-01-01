@@ -22,7 +22,7 @@ Likelihood and impact are rated Low, Medium, or High. Residual risk is the remai
 
 | ID | Risk | Likelihood | Impact | Current treatment | Residual |
 | --- | --- | --- | --- | --- | --- |
-| R1 | Console session cookie is stolen | Medium | High | HttpOnly, Secure on HTTPS, SameSite=Lax, 30-day expiry | High until the Owner decides named-user login or a shorter session |
+| R1 | Console session cookie is stolen | Medium | High | HttpOnly, Secure on HTTPS, SameSite=Lax, 7-day expiry, API-key recover | High until the Owner decides named-user login |
 | R2 | Workspace API key is exposed | Medium | High | Hash at rest. Console rotation. | Medium |
 | R3 | Receipt chain write fails or is not awaited | Low | High | Ingest is awaited. Smoke tests cover persist and verify. | Low |
 | R4 | FreeTSA is unavailable | Medium | Medium | Receipts remain pending. The timestamp job retries every 15 minutes. | Medium |

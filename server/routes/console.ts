@@ -4,7 +4,8 @@ import { pool } from "../db";
 import { createDeveloperWorkspace } from "../bootstrap";
 import { PLANS, resolvePlan } from "../lib/plans";
 import { decryptSecret, encryptSecret, readSession, setSessionCookie } from "../lib/session";
-import { readStoredPrivateKey } from "../lib/sidecarAuth";
+import { paidCheckoutReady, requestOrigin, simulatedBillingAllowed } from "../lib/billing";
+import { readStoredPrivateKey, sha256Hex } from "../lib/sidecarAuth";
 import { HalogateGuard, HalogatePolicyError } from "../../packages/guard-sdk/src/index";
 import { issueAndStoreMandate, loadIssuedMandate } from "../lib/mandateIssuer";
 import { loadPolicyEvidence } from "../lib/policyEvidence";
@@ -14,6 +15,7 @@ import { validateExternalUrl } from "../lib/ssrfProtection";
 import { readOrgGuardState } from "../lib/usage";
 import { answerHold, claimHold, listHolds, lookupHold, publicHold } from "../lib/humanHolds";
 import { anchoringDisclosure } from "../lib/anchoringStatus";
+import { sidecarRateLimit } from "../lib/rateLimit";
 import { logger } from "../logger";
 
 const router = Router();
@@ -57,6 +59,26 @@ router.post("/bootstrap", async (req: Request, res: Response) => {
   const workspace = await createDeveloperWorkspace(email, name);
   setSessionCookie(res, workspace.orgId);
   return res.status(201).json({ orgProfileId: workspace.orgId });
+});
+
+router.post("/recover", sidecarRateLimit, async (req: Request, res: Response) => {
+  const apiKey = typeof req.body?.apiKey === "string" ? req.body.apiKey.trim() : "";
+  if (!apiKey) return res.status(400).json({ error: "Workspace API key required" });
+  const result = await pool.query(
+    `SELECT org_profile_id, status, expires_at FROM api_keys WHERE key_hash = $1 LIMIT 1`,
+    [sha256Hex(apiKey)],
+  );
+  const key = result.rows[0] as
+    | { org_profile_id?: string; status?: string; expires_at?: string | Date | null }
+    | undefined;
+  if (!key?.org_profile_id || key.status !== "active") {
+    return res.status(401).json({ error: "Invalid workspace API key" });
+  }
+  if (key.expires_at && new Date(key.expires_at) < new Date()) {
+    return res.status(401).json({ error: "Workspace API key expired" });
+  }
+  setSessionCookie(res, key.org_profile_id);
+  return res.json({ orgProfileId: key.org_profile_id });
 });
 
 router.get("/", async (req: Request, res: Response) => {
@@ -111,6 +133,15 @@ router.get("/", async (req: Request, res: Response) => {
       auditExport: plan.auditExport,
       bitcoinAnchoring: plan.bitcoinAnchoring,
     },
+    checkout: (() => {
+      const origin = requestOrigin(req.protocol, req.get("host"));
+      const paid = paidCheckoutReady();
+      if (paid.ok) return { available: true, simulated: false };
+      if (simulatedBillingAllowed(origin, req.protocol)) {
+        return { available: true, simulated: true };
+      }
+      return { available: false, simulated: false, reason: "Paid checkout is not enabled on this site." };
+    })(),
     plans: PLANS,
   });
 });

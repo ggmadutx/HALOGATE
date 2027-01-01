@@ -1,13 +1,14 @@
+#!/usr/bin/env node
 /**
  * Halogate MCP stdio sidecar.
  *
- * Speaks MCP JSON-RPC over stdin/stdout and forwards every request to the
- * HTTP intercept at HALOGATE_MCP_URL (default http://127.0.0.1:5001/mcp).
+ * Speaks MCP JSON-RPC over stdin/stdout and forwards every request to
+ * HALOGATE_MCP_URL (default https://halogate.io/mcp).
  *
- *   HALOGATE_API_KEY=hg_live_... npx tsx packages/mcp-sidecar/src/index.ts
+ *   HALOGATE_API_KEY=hg_live_... npx -y https://halogate.io/sdk/halogate-mcp-sidecar-1.0.0.tgz
  */
 
-const MCP_URL = process.env.HALOGATE_MCP_URL || `http://127.0.0.1:${process.env.PORT || 5001}/mcp`;
+const MCP_URL = process.env.HALOGATE_MCP_URL || "https://halogate.io/mcp";
 const API_KEY = process.env.HALOGATE_API_KEY || "";
 
 if (!API_KEY) {

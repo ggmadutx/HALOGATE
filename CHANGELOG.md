@@ -1,19 +1,24 @@
 # Changelog
 
-All notable changes to this project will be documented in this file.
+All notable Halogate V1 changes are documented here.
 
 ## [Unreleased]
 
-### Refactoring & Architecture
-- **Domain-Driven Design (DDD) Modularization** - Migrated three monolithic database schema and storage contexts (`Compliance Engine`, `Jurisdiction Mesh`, and `Privacy Data`) into fully isolated, type-safe modules under `src/modules/`.
-- **Legacy Storage & Schema Facades** - Implemented complete backward compatibility by replacing old storage and schema layers with clean facade exports.
-- **Star-Export Ambiguity Resolution** - Eliminated all duplicate enum and function compiler conflicts (`TS2308`) across central schema aggregates.
+### Public site and console
+- Public pages lead with the refund ALLOW/DENY check, shared header and footer, and buyer-facing trust copy.
+- Console sessions last 7 days. A workspace can be recovered with the sidecar API key.
+- The console gates Scale audit export and shows when paid checkout is unavailable.
+- `/verify` looks up a stored receipt hash.
 
+### Distribution
+- The MCP sidecar can run from the hosted tarball without cloning the repo.
+- Public verify commands use `npx halogate-verify`.
+- `@halogate/guard` remains on npm, with a matching hosted tarball packed at build time.
 
-### Security Enhancements
-- **Tenant Isolation** - Improved security by ensuring that tenants have isolated access and cannot interfere with each other's data.
-- **FILE_ENCRYPTION_KEY Validation** - Added validation for the FILE_ENCRYPTION_KEY to enhance the security of data encryption.
-- **AI Chat Improvements** - Enhanced the AI chat functionality to provide better responses and maintain user privacy.
+### Engineering
+- CI runs on Node 24.
+- Production `npm audit` fails the security job on high findings. The tree reports 0 vulnerabilities after the Zod 4.6.7 upgrade and patched transitive overrides.
+- Pre-V1 GRC, TPRM, Cognito, and marketplace docs are quarantined as archive material.
 
 ## [1.0.0] - 2026-04-23
-- Initial release with security enhancements documented above.
+- Initial Halogate V1 circuit breaker and receipt engine.

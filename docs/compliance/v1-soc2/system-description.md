@@ -32,7 +32,7 @@ Plans are Free, with 10,000 guarded calls a month; Pro at $99 for 250,000 calls 
 - Mandate evaluation
 - Ed25519 receipts, SHA-256 hash chain, and write-time PII masking
 - RFC 3161 timestamping
-- Public notices at `/trust`, `/security`, `/privacy`, `/cookies`, `/terms`, `/dpa`, `/subprocessors`, and `/status`
+- Public notices at `/trust`, `/security`, `/privacy`, `/cookies`, `/terms`, `/dpa`, `/subprocessors`, `/status`, and `/verify`
 
 ## 4. Out-of-scope components
 

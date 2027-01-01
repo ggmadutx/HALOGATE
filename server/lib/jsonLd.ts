@@ -35,13 +35,13 @@ export const MCP_QUICKSTART_HOWTO = {
       "@type": "HowToStep",
       position: 2,
       name: "Install the sidecar",
-      text: "Clone the Halogate repo and run npm install.",
+      text: "Run the hosted sidecar tarball with npx. No repo clone is required.",
     },
     {
       "@type": "HowToStep",
       position: 3,
       name: "Add the client config",
-      text: "Paste the Cursor or Claude Desktop mcpServers snippet with the sidecar path, API key, and https://halogate.io/mcp.",
+      text: "Paste the Cursor or Claude Desktop mcpServers snippet with the hosted sidecar command, API key, and https://halogate.io/mcp.",
     },
     {
       "@type": "HowToStep",

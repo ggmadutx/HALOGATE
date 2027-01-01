@@ -58,6 +58,11 @@ interface ConsoleState {
     auditExport: boolean;
     bitcoinAnchoring: boolean;
   };
+  checkout?: {
+    available: boolean;
+    simulated: boolean;
+    reason?: string;
+  };
 }
 
 const FILTERS: Decision[] = ["ALL", "ALLOW", "DENY", "STEP_UP_REQUIRED", "LOOP_DETECTED_DENY"];
@@ -93,6 +98,8 @@ export default function Console() {
   const [status, setStatus] = useState("Loading console…");
   const [copied, setCopied] = useState("");
   const [busy, setBusy] = useState("");
+  const [signedOut, setSignedOut] = useState(false);
+  const [recoverKey, setRecoverKey] = useState("");
 
   useEffect(() => {
     document.title = "Halogate Console";
@@ -107,6 +114,7 @@ export default function Console() {
       api<{ holds: HumanHold[] }>("/api/v1/console/holds"),
     ]);
     setConsoleState(dash);
+    setSignedOut(false);
     setReceipts(ledger.receipts || []);
     setHolds(holdPayload.holds || []);
     setMetrics(ledger.metrics);
@@ -117,12 +125,16 @@ export default function Console() {
   useEffect(() => {
     (async () => {
       try {
-        await fetch("/api/v1/console/bootstrap", {
-          method: "POST",
-          credentials: "include",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({}),
-        });
+        const session = await fetch("/api/v1/console", { credentials: "include" });
+        if (session.status === 401) {
+          setSignedOut(true);
+          setStatus("");
+          return;
+        }
+        if (!session.ok) {
+          const body = await session.json().catch(() => ({}));
+          throw new Error(body.error || `Request failed (${session.status})`);
+        }
         await refresh();
         const params = new URLSearchParams(window.location.search);
         if (params.get("upgraded") === "1") {
@@ -135,6 +147,35 @@ export default function Console() {
       }
     })();
   }, []);
+
+  async function startWorkspace() {
+    setBusy("start");
+    try {
+      await api("/api/v1/console/bootstrap", { method: "POST", body: JSON.stringify({}) });
+      await refresh();
+    } catch (err) {
+      setStatus(err instanceof Error ? err.message : "Could not start a workspace");
+    } finally {
+      setBusy("");
+    }
+  }
+
+  async function recoverWorkspace(event: { preventDefault: () => void }) {
+    event.preventDefault();
+    setBusy("recover");
+    try {
+      await api("/api/v1/console/recover", {
+        method: "POST",
+        body: JSON.stringify({ apiKey: recoverKey.trim() }),
+      });
+      setRecoverKey("");
+      await refresh();
+    } catch (err) {
+      setStatus(err instanceof Error ? err.message : "Workspace recovery failed");
+    } finally {
+      setBusy("");
+    }
+  }
 
   const visible = useMemo(
     () => receipts.filter((receipt) => filter === "ALL" || receipt.decision === filter),
@@ -295,6 +336,43 @@ await guard.guardToolCall({ toolName: "stripe.refund", params: { invoiceId: "inv
     } finally {
       setBusy("");
     }
+  }
+
+  if (signedOut && !consoleState) {
+    return (
+      <div className="console">
+        <SiteHeader />
+        <main className="console-main">
+          {status && <div className="console-status">{status}</div>}
+          <section className="console-access">
+            <p className="console-kicker">Workspace</p>
+            <h1>Start or recover a workspace</h1>
+            <p className="console-help">
+              A new workspace issues a sidecar API key. Save that key. Sessions last 7 days. The same key recovers this workspace later.
+            </p>
+            <div className="console-actions">
+              <button className="console-ink" type="button" onClick={() => void startWorkspace()} disabled={busy === "start"}>
+                {busy === "start" ? "Starting…" : "Start workspace"}
+              </button>
+            </div>
+            <form className="console-access-form" onSubmit={(event) => void recoverWorkspace(event)}>
+              <label htmlFor="recover-api-key">Workspace API key</label>
+              <input
+                id="recover-api-key"
+                value={recoverKey}
+                onChange={(event) => setRecoverKey(event.target.value)}
+                autoComplete="off"
+                spellCheck={false}
+              />
+              <button className="console-ink" type="submit" disabled={busy === "recover" || !recoverKey.trim()}>
+                {busy === "recover" ? "Recovering…" : "Recover workspace"}
+              </button>
+            </form>
+          </section>
+        </main>
+        <SiteFooter />
+      </div>
+    );
   }
 
   return (
@@ -466,6 +544,9 @@ await guard.guardToolCall({ toolName: "stripe.refund", params: { invoiceId: "inv
               </button>
             </div>
             <p className="console-key">{visibleKey || "Loading workspace…"}</p>
+            <p className="console-help">
+              Save this API key. Console sessions last 7 days. Paste the key on this page to recover the same workspace.
+            </p>
             <div className="console-actions console-actions-gap-sm">
               <button type="button" onClick={() => consoleState && copy("key", consoleState.apiKey)}>
                 {copied === "key" ? "Copied" : "Copy API key"}
@@ -509,7 +590,11 @@ await guard.guardToolCall({ toolName: "stripe.refund", params: { invoiceId: "inv
                   {item}
                 </button>
               ))}
-              <button type="button" onClick={() => void exportBundle()}>Download audit bundle</button>
+              {consoleState?.entitlements.auditExport ? (
+                <button type="button" onClick={() => void exportBundle()}>Download audit bundle</button>
+              ) : (
+                <span className="console-help">Audit bundle export is available on Scale.</span>
+              )}
             </div>
           </div>
           <div className="console-ledger-scroll">
@@ -579,15 +664,21 @@ await guard.guardToolCall({ toolName: "stripe.refund", params: { invoiceId: "inv
               </span>
             </label>
             <div className="console-actions console-actions-stack">
-              <button type="button" onClick={() => void checkout("pro")} disabled={busy === "checkout"}>
-                {busy === "checkout" ? "Opening checkout…" : "Upgrade to Pro $99"}
-              </button>
-              <button type="button" onClick={() => void checkout("scale")} disabled={busy === "checkout"}>
-                {busy === "checkout" ? "Opening checkout…" : "Upgrade to Scale $399"}
-              </button>
-              <button type="button" onClick={() => void openBillingPortal()} disabled={busy === "portal"}>
-                {busy === "portal" ? "Opening billing…" : "Manage billing"}
-              </button>
+              {consoleState.checkout?.available ? (
+                <>
+                  <button type="button" onClick={() => void checkout("pro")} disabled={busy === "checkout"}>
+                    {busy === "checkout" ? "Opening checkout…" : consoleState.checkout.simulated ? "Simulate Pro $99" : "Upgrade to Pro $99"}
+                  </button>
+                  <button type="button" onClick={() => void checkout("scale")} disabled={busy === "checkout"}>
+                    {busy === "checkout" ? "Opening checkout…" : consoleState.checkout.simulated ? "Simulate Scale $399" : "Upgrade to Scale $399"}
+                  </button>
+                  <button type="button" onClick={() => void openBillingPortal()} disabled={busy === "portal"}>
+                    {busy === "portal" ? "Opening billing…" : "Manage billing"}
+                  </button>
+                </>
+              ) : (
+                <p className="console-help">{consoleState.checkout?.reason || "Paid checkout is not enabled on this site."}</p>
+              )}
               <button type="button" onClick={() => void rotateKeys()} disabled={busy === "rotate"}>
                 {busy === "rotate" ? "Rotating keys…" : "Rotate sidecar API key and Ed25519 keypair"}
               </button>

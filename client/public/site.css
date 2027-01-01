@@ -6,6 +6,7 @@
   --rule: #cfc6b6;
   --copper: #9a4a24;
   --raised: #faf7f0;
+  --field: #fff;
   --font: "IBM Plex Sans", sans-serif;
   --mono: "IBM Plex Mono", monospace;
 }
@@ -47,6 +48,11 @@ th:last-child, td:last-child { padding-right: 0; }
 .page-cta { margin: 28px 0 8px; padding-top: 16px; border-top: 1px solid var(--rule); }
 .page-cta a { font-weight: 500; }
 .verify-block { margin: 8px 0 28px; padding: 18px 0 8px; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+.verify-form { display: grid; gap: 10px; max-width: 40rem; margin: 20px 0 28px; }
+.verify-form label { font-size: 14px; color: var(--ink-soft); }
+.verify-form input { width: 100%; padding: 10px 12px; border: 1px solid var(--ink); background: var(--field); font-family: var(--mono); }
+.verify-form button { width: fit-content; border: 1px solid var(--ink); background: var(--ink); color: var(--paper); padding: 8px 12px; }
+.verify-result { margin: 8px 0 28px; }
 .verify-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
 .verify-grid pre { margin: 0; min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .archive-note { padding: 12px 0 4px; border-bottom: 1px solid var(--rule); margin-bottom: 20px; }

@@ -1,7 +1,9 @@
 import { Router, type Request, type Response } from "express";
 import { SEO_POSTS, type SeoPost } from "../content/seoPosts.generated";
 import { PUBLIC_PAGES, publicPageByPath } from "../content/publicPages";
+import { pool } from "../db";
 import { markdownToHtml } from "../lib/markdownHtml";
+import { maskPii } from "../lib/piiMasking";
 import { checkServiceHealth, statusLabel } from "../lib/serviceHealth";
 import { MCP_QUICKSTART_HOWTO } from "../lib/jsonLd";
 import { escapeHtml, MCP_QUICKSTART_CTA, pageLayout } from "../lib/siteLayout";
@@ -146,6 +148,75 @@ for (const page of PUBLIC_PAGES) {
   });
 }
 
+function parseReceiptSnapshot(value: unknown): unknown {
+  if (typeof value !== "string") return value;
+  try {
+    return JSON.parse(value);
+  } catch {
+    return value;
+  }
+}
+
+router.get("/verify", async (req: Request, res: Response) => {
+  const raw = typeof req.query.hash === "string" ? req.query.hash.trim().toLowerCase() : "";
+  let resultHtml = "";
+  if (raw) {
+    if (!/^[a-f0-9]{64}$/.test(raw)) {
+      resultHtml = `<p class="verify-result">Enter a 64-character receipt hash from the console ledger.</p>`;
+    } else {
+      const found = await pool.query(
+        `SELECT tool_name, decision, decision_reason, sequence_snapshot, receipt_hash, executed_at, merkle_batch_id, sidecar_signature_b64
+         FROM execution_receipts WHERE receipt_hash = $1 LIMIT 1`,
+        [raw],
+      );
+      const row = found.rows[0] as Record<string, unknown> | undefined;
+      if (!row) {
+        resultHtml = `<p class="verify-result">No stored receipt matches that hash.</p>`;
+      } else {
+        const snapshot = parseReceiptSnapshot(row.sequence_snapshot);
+        const requestedUsd =
+          snapshot && typeof snapshot === "object" && snapshot !== null && "requestedUsd" in snapshot
+            ? Number((snapshot as { requestedUsd?: unknown }).requestedUsd)
+            : null;
+        const usd = Number.isFinite(requestedUsd) ? `$${Number(requestedUsd).toFixed(2)}` : "Not recorded";
+        const executed = row.executed_at ? new Date(String(row.executed_at)).toISOString() : "Not recorded";
+        resultHtml = `<section class="verify-result" aria-live="polite">
+        <h2>Stored decision</h2>
+        <table>
+          <tbody>
+            <tr><th>Tool</th><td>${escapeHtml(String(row.tool_name ?? ""))}</td></tr>
+            <tr><th>Decision</th><td>${escapeHtml(String(row.decision ?? ""))}</td></tr>
+            <tr><th>Reason</th><td>${escapeHtml(maskPii(String(row.decision_reason ?? "")))}</td></tr>
+            <tr><th>USD</th><td>${escapeHtml(usd)}</td></tr>
+            <tr><th>Receipt hash</th><td><code>${escapeHtml(String(row.receipt_hash ?? ""))}</code></td></tr>
+            <tr><th>Executed</th><td>${escapeHtml(executed)}</td></tr>
+            <tr><th>Signature</th><td>${row.sidecar_signature_b64 ? "Present" : "Missing"}</td></tr>
+            <tr><th>Anchor</th><td>${row.merkle_batch_id ? "RFC 3161 TSA" : "RFC 3161 pending"}</td></tr>
+          </tbody>
+        </table>
+        <p>This lookup confirms the stored decision. A full Ed25519 check still needs the workspace public key and <code>npx --yes --package @halogate/guard halogate-verify</code>.</p>
+      </section>`;
+      }
+    }
+  }
+  const body = `<p class="muted">Receipt lookup</p>
+      <h1>Look up a receipt hash</h1>
+      <p>Paste a receipt hash from a Halogate ledger. This page shows the stored tool, decision, and timestamp. It does not replace offline signature verification.</p>
+      <form class="verify-form" method="get" action="/verify">
+        <label for="receipt-hash">Receipt hash</label>
+        <input id="receipt-hash" name="hash" value="${escapeHtml(raw)}" autocomplete="off" spellcheck="false" maxlength="64" />
+        <button type="submit">Look up</button>
+      </form>
+      ${resultHtml}
+      <p>Offline verification steps are on <a href="/docs/verify">/docs/verify</a>.</p>`;
+  res.type("html").send(layout(
+    "Look up a Halogate receipt hash",
+    "Look up a stored Halogate receipt hash and confirm the recorded ALLOW or DENY decision.",
+    body,
+    "/verify",
+  ));
+});
+
 router.get("/status", async (_req: Request, res: Response) => {
   const health = await checkServiceHealth();
   const checked = escapeHtml(health.checkedAt);
@@ -215,6 +286,7 @@ router.get("/sitemap.xml", (_req: Request, res: Response) => {
     "https://halogate.io/dpa",
     "https://halogate.io/subprocessors",
     "https://halogate.io/status",
+    "https://halogate.io/verify",
     "https://halogate.io/blog",
     "https://halogate.io/insights",
     ...PUBLIC_PAGES.filter((page) => page.path.startsWith("/docs/")).map((page) => `https://halogate.io${page.path}`),
