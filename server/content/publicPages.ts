@@ -13,6 +13,7 @@ const DOCS_NAV: Array<{ href: string; label: string }> = [
   { href: "/docs/partner", label: "Design partner" },
   { href: "/docs/sdk", label: "SDK" },
   { href: "/docs/mcp", label: "MCP intercept" },
+  { href: "/docs/mcp-quickstart", label: "MCP sidecar" },
   { href: "/docs/mandates", label: "Mandates" },
   { href: "/docs/receipts", label: "Receipts" },
   { href: "/docs/verify", label: "Verify" },
@@ -45,6 +46,7 @@ export const PUBLIC_PAGES: PublicPage[] = [
         <li><a href="/docs/partner">Design partner</a>: put one live refund bot behind Halogate on the Free plan.</li>
         <li><a href="/docs/sdk">SDK</a>: wrap a tool call in TypeScript.</li>
         <li><a href="/docs/mcp">MCP intercept</a>: point a client at <code>https://halogate.io/mcp</code>.</li>
+        <li><a href="/docs/mcp-quickstart">MCP sidecar</a>: wire the stdio sidecar, then produce one allow receipt and one deny receipt.</li>
         <li><a href="/docs/mandates">Mandates</a>: set caps for a single action, a spending window, request rate, and repeated identical calls.</li>
         <li><a href="/docs/receipts">Receipts</a>: hash chain, Ed25519 signatures, RFC 3161 timestamps, and PII masking.</li>
         <li><a href="/docs/verify">Verify</a>: check a receipt bundle offline.</li>
@@ -79,7 +81,7 @@ await guard.guardToolCall({
   params: { invoiceId: "inv_1", amountUsd: 25 },
 });</code></pre>
       <p>A $25 refund under the cap returns <code>ALLOW</code>. A $400 refund returns <code>DENY</code>. A money tool with no readable USD amount is denied with <code>AMOUNT_UNDETERMINED</code>.</p>
-      <p>If the agent uses MCP, follow the <a href="/docs/partner">design partner path</a>.</p>`,
+      <p>If the agent uses MCP, follow the <a href="/docs/mcp-quickstart">MCP sidecar quickstart</a> or the <a href="/docs/partner">design partner path</a>.</p>`,
     ),
   },
   {
@@ -164,7 +166,58 @@ await guard.guardToolCall({
   -H "content-type: application/json" \\
   -H "x-api-key: $HALOGATE_API_KEY" \\
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"stripe.refund","arguments":{"invoiceId":"inv_1","amountUsd":25}}}'</code></pre>
-      <p>Design partners can follow <a href="/docs/partner">/docs/partner</a>.</p>`,
+      <p>To run the stdio sidecar from Cursor or Claude Desktop, follow <a href="/docs/mcp-quickstart">/docs/mcp-quickstart</a>. Design partners can follow <a href="/docs/partner">/docs/partner</a>.</p>`,
+    ),
+  },
+  {
+    path: "/docs/mcp-quickstart",
+    title: "MCP sidecar quickstart",
+    description: "Wire the Halogate stdio sidecar, then verify one ALLOW receipt and one DENY receipt.",
+    docs: true,
+    body: docsShell(
+      "/docs/mcp-quickstart",
+      `<p class="muted">Docs</p>
+      <h1>MCP sidecar quickstart</h1>
+      <p>This path wires the in-repo stdio sidecar into Cursor or Claude Desktop, then runs two MCP calls against <code>https://halogate.io/mcp</code>. The first call is under the cap and writes an <code>ALLOW</code> receipt. The second call is over the per-action cap and writes a <code>DENY</code> receipt. Paid checkout stays off. A Free workspace is enough.</p>
+      <ol>
+        <li>Open the <a href="/console">console</a> and copy the workspace API key.</li>
+        <li>Clone this repo if you do not already have it, then install dependencies with <code>npm install</code>.</li>
+        <li>Paste one of the client configs below. Replace the absolute sidecar path and the API key.</li>
+      </ol>
+      <h2>Cursor</h2>
+      <p>Put this in <code>.cursor/mcp.json</code>:</p>
+      <pre><code>{
+  "mcpServers": {
+    "halogate": {
+      "command": "npx",
+      "args": ["tsx", "/absolute/path/to/HALOGATE/packages/mcp-sidecar/src/index.ts"],
+      "env": {
+        "HALOGATE_API_KEY": "hg_live_replace_me",
+        "HALOGATE_MCP_URL": "https://halogate.io/mcp"
+      }
+    }
+  }
+}</code></pre>
+      <h2>Claude Desktop</h2>
+      <p>Put the same <code>mcpServers</code> object in <code>~/Library/Application Support/Claude/claude_desktop_config.json</code>.</p>
+      <h2>Two-call check</h2>
+      <p>The sidecar forwards the same JSON-RPC that these commands send. Use different invoice IDs so the loop killer does not treat the pair as a duplicate streak.</p>
+      <pre><code>export HALOGATE_API_KEY=hg_live_replace_me
+
+curl -sS https://halogate.io/mcp \\
+  -H "content-type: application/json" \\
+  -H "x-api-key: $HALOGATE_API_KEY" \\
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"stripe.refund","arguments":{"invoiceId":"inv_allow_25","amountUsd":25}}}'
+
+curl -sS https://halogate.io/mcp \\
+  -H "content-type: application/json" \\
+  -H "x-api-key: $HALOGATE_API_KEY" \\
+  -d '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"stripe.refund","arguments":{"invoiceId":"inv_deny_400","amountUsd":400}}}'</code></pre>
+      <p>The first response should include <code>_halogate.decision</code> of <code>ALLOW</code>. The second response should be a JSON-RPC error whose data includes <code>DENY</code> for the $400 amount. Refresh the console ledger and confirm one <code>ALLOW</code> receipt and one <code>DENY</code> receipt.</p>
+      <h2>Verify the signatures</h2>
+      <p>Stay signed in to the console, download the <a href="/api/v1/console/public-key.pem">workspace public key</a>, and save <a href="/api/v1/receipts">/api/v1/receipts</a> as <code>receipts.json</code>. Then run:</p>
+      <pre><code>npx tsx packages/guard-sdk/src/verify-cli.ts ./receipts.json ./halogate-public-key.pem</code></pre>
+      <p>A passing check prints <code>OK</code> and the number of receipts verified. Scale audit export is optional. RFC 3161 is the active timestamp. Bitcoin OP_RETURN remains Opt-In Interest / Beta (Queued).</p>`,
     ),
   },
   {

@@ -3,13 +3,12 @@ import { D1WindowStateStore } from "../../packages/guard-sdk/src/stores/d1-store
 import { pool } from "../db";
 import { logger } from "../logger";
 import { isCloudflareRuntime } from "./cloudflareRuntime";
-import { issuedMandateNeedsWindowAlignment, loadIssuedMandate } from "./mandateIssuer";
+import { loadIssuedMandate, parseStoredMandate } from "./mandateIssuer";
 import { readStoredPrivateKey } from "./sidecarAuth";
 import { ingestSignedReceipt } from "../routes/receipts";
 import { safeFetch } from "./ssrfProtection";
 import { orgGuardStateFromRow } from "./usage";
 import { claimHold, lookupHold } from "./humanHolds";
-import type { HumanMandateToken } from "../../packages/guard-sdk/src/mandate";
 
 const DEMO_TOOLS = [
   {
@@ -109,10 +108,8 @@ export async function handleMcpRpc(input: {
     return rpcError(request.id, -32000, "Sidecar keypair is not provisioned");
   }
 
-  const parsedMandate = parseIssuedMandate(row.issued_mandate);
-  const mandate = issuedMandateNeedsWindowAlignment(parsedMandate)
-    ? (await loadIssuedMandate(input.orgProfileId)).mandate
-    : parsedMandate;
+  const parsedMandate = parseStoredMandate(row.issued_mandate ?? null);
+  const mandate = parsedMandate ?? (await loadIssuedMandate(input.orgProfileId)).mandate;
   const latestReceiptHashByMandate = mandate
     ? await loadLatestReceiptHead(input.orgProfileId, mandate.mandateId)
     : undefined;
@@ -212,19 +209,6 @@ export async function handleMcpRpc(input: {
     logger.error("[mcp] tools/call failed", err instanceof Error ? err.message : err);
     return rpcError(request.id, -32000, "MCP intercept failed");
   }
-}
-
-function parseIssuedMandate(value: unknown): HumanMandateToken | null {
-  if (!value) return null;
-  if (typeof value === "string") {
-    try {
-      return JSON.parse(value) as HumanMandateToken;
-    } catch {
-      return null;
-    }
-  }
-  if (typeof value === "object") return value as HumanMandateToken;
-  return null;
 }
 
 async function loadLatestReceiptHead(

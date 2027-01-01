@@ -74,6 +74,7 @@ export function SiteFooter() {
         <a href="/docs/partner">Design partner</a>
         <a href="/docs/sdk">SDK</a>
         <a href="/docs/mcp">MCP intercept</a>
+        <a href="/docs/mcp-quickstart">MCP sidecar</a>
         <a href="/docs/receipts">Receipts</a>
       </div>
       <div>
