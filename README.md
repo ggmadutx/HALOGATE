@@ -25,6 +25,8 @@ A refund-bot partner starts on Free at [`/docs/partner`](https://halogate.io/doc
 
 ## MCP sidecar
 
+Wire the stdio sidecar into Cursor or Claude Desktop, then run the two-call ALLOW/DENY check at [`/docs/mcp-quickstart`](https://halogate.io/docs/mcp-quickstart).
+
 Point an MCP client at `POST /mcp` with `x-api-key`:
 
 ```bash
