@@ -54,6 +54,9 @@ export function siteFooter(): string {
     </footer>`;
 }
 
+const SITE_ORIGIN = "https://halogate.io";
+const OG_IMAGE = `${SITE_ORIGIN}/halogate-logo.jpg`;
+
 export const MCP_QUICKSTART_CTA =
   `<p class="page-cta"><a href="/docs/mcp-quickstart">Run the MCP sidecar quickstart and verify one ALLOW receipt and one DENY receipt</a></p>`;
 
@@ -69,15 +72,27 @@ export function pageLayout(
   options: { docs?: boolean; jsonLd?: unknown } = {},
 ): string {
   const mainClass = options.docs ? "site-main site-main-docs" : "site-main";
+  const pageTitle = documentTitle(title);
+  const canonicalUrl = `${SITE_ORIGIN}${canonicalPath}`;
   const jsonLd = options.jsonLd ? `\n    ${jsonLdScript(options.jsonLd)}` : "";
   return `<!DOCTYPE html>
 <html lang="en" class="paper">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>${escapeHtml(documentTitle(title))}</title>
+    <title>${escapeHtml(pageTitle)}</title>
     <meta name="description" content="${escapeHtml(description)}" />
-    <link rel="canonical" href="https://halogate.io${canonicalPath}" />${jsonLd}
+    <link rel="canonical" href="${escapeHtml(canonicalUrl)}" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Halogate" />
+    <meta property="og:title" content="${escapeHtml(pageTitle)}" />
+    <meta property="og:description" content="${escapeHtml(description)}" />
+    <meta property="og:url" content="${escapeHtml(canonicalUrl)}" />
+    <meta property="og:image" content="${OG_IMAGE}" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="${escapeHtml(pageTitle)}" />
+    <meta name="twitter:description" content="${escapeHtml(description)}" />
+    <meta name="twitter:image" content="${OG_IMAGE}" />${jsonLd}
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/halogate-logo.jpg" />
     <link rel="preload" href="/fonts/ibm-plex-sans-400.woff2" as="font" type="font/woff2" crossorigin />
