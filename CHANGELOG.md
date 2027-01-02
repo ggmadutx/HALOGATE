@@ -10,6 +10,7 @@ All notable Halogate V1 changes are documented here.
 - The console gates Scale audit export and shows when paid checkout is unavailable.
 - `/verify` looks up a stored receipt hash.
 - The design-partner docs include both the $25 ALLOW and $400 DENY SDK and MCP calls.
+- Public first-session CTAs land on the same $25 ALLOW and $400 DENY check. After a workspace starts, the console shows those two commands before key chrome, and Pro/Scale buttons say checkout is not enabled.
 
 ### Distribution
 - The MCP sidecar can run from `@halogate/mcp-sidecar` on npm, with the hosted tarball as a fallback.

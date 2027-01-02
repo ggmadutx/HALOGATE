@@ -122,6 +122,17 @@ export default function Console() {
     setStatus("");
   }
 
+  async function refreshLedger() {
+    setBusy("refresh");
+    try {
+      await refresh();
+    } catch (err) {
+      setStatus(err instanceof Error ? err.message : "Could not refresh the ledger");
+    } finally {
+      setBusy("");
+    }
+  }
+
   useEffect(() => {
     (async () => {
       try {
@@ -193,28 +204,44 @@ export default function Console() {
   const snippet = consoleState
     ? `import { HalogateGuard } from "@halogate/guard";
 const guard = await HalogateGuard.quickStart({ apiKey: "${visibleKey}", ingestEndpointUrl: "${window.location.origin}/api/v1/receipts", limits: { perActionMaxUsd: ${consoleState.limits.perActionMaxUsd}, cumulativeWindowMaxUsd: ${consoleState.limits.cumulativeWindowMaxUsd}, maxCallsPerMinute: ${consoleState.limits.maxCallsPerMinute}, maxIdenticalCallStreak: ${consoleState.limits.maxIdenticalCallStreak} } });
-await guard.guardToolCall({ toolName: "stripe.refund", params: { invoiceId: "inv_1", amountUsd: 25 } });`
+await guard.guardToolCall({ toolName: "stripe.refund", params: { invoiceId: "inv_allow_25", amountUsd: 25 } });
+await guard.guardToolCall({ toolName: "stripe.refund", params: { invoiceId: "inv_deny_400", amountUsd: 400 } });`
     : "";
 
   const copySnippet = consoleState
     ? `import { HalogateGuard } from "@halogate/guard";
 const guard = await HalogateGuard.quickStart({ apiKey: "${consoleState.apiKey}", ingestEndpointUrl: "${window.location.origin}/api/v1/receipts", limits: { perActionMaxUsd: ${consoleState.limits.perActionMaxUsd}, cumulativeWindowMaxUsd: ${consoleState.limits.cumulativeWindowMaxUsd}, maxCallsPerMinute: ${consoleState.limits.maxCallsPerMinute}, maxIdenticalCallStreak: ${consoleState.limits.maxIdenticalCallStreak} } });
-await guard.guardToolCall({ toolName: "stripe.refund", params: { invoiceId: "inv_1", amountUsd: 25 } });`
+await guard.guardToolCall({ toolName: "stripe.refund", params: { invoiceId: "inv_allow_25", amountUsd: 25 } });
+await guard.guardToolCall({ toolName: "stripe.refund", params: { invoiceId: "inv_deny_400", amountUsd: 400 } });`
     : "";
 
   const mcpSnippet = consoleState
     ? `curl -sS ${window.location.origin}/mcp \\
   -H "content-type: application/json" \\
   -H "x-api-key: ${visibleKey}" \\
-  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"stripe.refund","arguments":{"invoiceId":"inv_1","amountUsd":25}}}'`
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"stripe.refund","arguments":{"invoiceId":"inv_allow_25","amountUsd":25}}}'
+
+curl -sS ${window.location.origin}/mcp \\
+  -H "content-type: application/json" \\
+  -H "x-api-key: ${visibleKey}" \\
+  -d '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"stripe.refund","arguments":{"invoiceId":"inv_deny_400","amountUsd":400}}}'`
     : "";
 
   const copyMcpSnippet = consoleState
     ? `curl -sS ${window.location.origin}/mcp \\
   -H "content-type: application/json" \\
   -H "x-api-key: ${consoleState.apiKey}" \\
-  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"stripe.refund","arguments":{"invoiceId":"inv_1","amountUsd":25}}}'`
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"stripe.refund","arguments":{"invoiceId":"inv_allow_25","amountUsd":25}}}'
+
+curl -sS ${window.location.origin}/mcp \\
+  -H "content-type: application/json" \\
+  -H "x-api-key: ${consoleState.apiKey}" \\
+  -d '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"stripe.refund","arguments":{"invoiceId":"inv_deny_400","amountUsd":400}}}'`
     : "";
+
+  const hasAllow = receipts.some((receipt) => receipt.decision === "ALLOW");
+  const hasDeny = receipts.some((receipt) => receipt.decision === "DENY" || receipt.decision === "LOOP_DETECTED_DENY");
+  const liveMcpReady = Boolean(consoleState?.mcpUpstreamUrl?.trim());
 
   async function copy(label: string, value: string) {
     await navigator.clipboard.writeText(value);
@@ -348,7 +375,7 @@ await guard.guardToolCall({ toolName: "stripe.refund", params: { invoiceId: "inv
             <p className="console-kicker">Workspace</p>
             <h1>Start or recover a workspace</h1>
             <p className="console-help">
-              A new workspace issues a sidecar API key. Save that key. Sessions last 7 days. The same key recovers this workspace later.
+              A new workspace issues a sidecar API key. Save that key. Sessions last 7 days. The same key recovers this workspace later. After the workspace starts, run a $25 ALLOW and a $400 DENY, then refresh the ledger.
             </p>
             <div className="console-actions">
               <button className="console-ink" type="button" onClick={() => void startWorkspace()} disabled={busy === "start"}>
@@ -402,17 +429,103 @@ await guard.guardToolCall({ toolName: "stripe.refund", params: { invoiceId: "inv
         </section>
 
         <section className="console-path">
-          <h2>Put one refund bot behind Halogate</h2>
+          <h2>Run the $25 ALLOW and $400 DENY check</h2>
           <ol>
             <li>Issue a money mandate.</li>
-            <li>Copy the SDK snippet or the MCP intercept.</li>
-            <li>For MCP, save the refund-bot upstream URL in Policy.</li>
-            <li>Run a $25 refund and a $400 refund.</li>
-            <li>Keep the receipts in the ledger.</li>
+            <li>Copy the SDK snippet or the MCP intercept below.</li>
+            <li>For a live MCP refund, save the refund-bot upstream URL in Policy first. Without that URL, Halogate decides and receipts the call and does not execute the refund.</li>
+            <li>Run the $25 call and the $400 call. Use different invoice IDs.</li>
+            <li>Refresh the ledger and confirm one ALLOW receipt and one DENY receipt.</li>
           </ol>
+          <div className="console-copyrow">
+            <h3>TypeScript two-call check</h3>
+            <button type="button" onClick={() => copy("path-snippet", copySnippet)}>{copied === "path-snippet" ? "Copied" : "Copy"}</button>
+          </div>
+          <pre>{snippet}</pre>
+          <div className="console-copyrow">
+            <h3>MCP two-call check</h3>
+            <button type="button" onClick={() => copy("path-mcp", copyMcpSnippet)}>{copied === "path-mcp" ? "Copied" : "Copy"}</button>
+          </div>
+          <pre>{mcpSnippet}</pre>
           <p className="console-help">
-            Free is enough for this first intercept. Full path: <a href="/docs/partner">/docs/partner</a>.
+            {liveMcpReady
+              ? "MCP upstream URL is saved. An ALLOW can execute against that refund bot."
+              : "MCP upstream URL is empty. A $25 ALLOW is recorded and is not a live refund."}
           </p>
+          <p className="console-help">
+            {hasAllow && hasDeny
+              ? "The ledger has an ALLOW receipt and a DENY receipt."
+              : "Refresh after the two calls. The ledger still needs both an ALLOW receipt and a DENY receipt."}
+          </p>
+          <div className="console-actions console-actions-gap-sm">
+            <button type="button" onClick={() => void refreshLedger()} disabled={busy === "refresh"}>
+              {busy === "refresh" ? "Refreshing…" : "Refresh ledger"}
+            </button>
+          </div>
+          <p className="console-help">
+            Free is enough for this first intercept. Keys stay masked until you reveal them further down. Full path: <a href="/docs/partner">/docs/partner</a>.
+          </p>
+        </section>
+
+        <section className="console-ledger">
+          <div className="console-copyrow">
+            <h2>Receipt ledger</h2>
+            <div className="console-actions">
+              {FILTERS.map((item) => (
+                <button
+                  key={item}
+                  type="button"
+                  className={filter === item ? "console-filter-on" : undefined}
+                  onClick={() => setFilter(item)}
+                >
+                  {item}
+                </button>
+              ))}
+              {consoleState?.entitlements.auditExport ? (
+                <button type="button" onClick={() => void exportBundle()}>Download audit bundle</button>
+              ) : (
+                <span className="console-help">Audit bundle export is available on Scale.</span>
+              )}
+            </div>
+          </div>
+          <div className="console-ledger-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Timestamp</th>
+                  <th>Tool</th>
+                  <th>USD</th>
+                  <th>Decision</th>
+                  <th>Receipt hash</th>
+                  <th>Anchor</th>
+                </tr>
+              </thead>
+              <tbody>
+                {visible.map((receipt) => {
+                  const hash = receipt.receiptHash || receipt.receipt_hash || "";
+                  const usd = receipt.sequenceSnapshot?.requestedUsd ?? receipt.sequence_snapshot?.requestedUsd ?? 0;
+                  return (
+                    <tr key={receipt.id}>
+                      <td>{new Date(receipt.executedAt || receipt.executed_at || "").toLocaleString()}</td>
+                      <td>{receipt.toolName || receipt.tool_name}</td>
+                      <td className="mono">${Number(usd).toFixed(2)}</td>
+                      <td>{receipt.decision}</td>
+                      <td className="mono">
+                        {hash.slice(0, 12)}…
+                        <button type="button" onClick={() => copy(hash, hash)}>copy</button>
+                      </td>
+                      <td>{(receipt.anchorType || receipt.anchor_type) === "BITCOIN_OP_RETURN" ? "Opt-In Interest / Beta (Queued)" : "RFC 3161 TSA"}</td>
+                    </tr>
+                  );
+                })}
+                {visible.length === 0 && (
+                  <tr>
+                    <td colSpan={6}>No receipts yet. Run the $25 ALLOW and $400 DENY check, then refresh the ledger.</td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
         </section>
 
         <section className="console-kpis">
@@ -576,67 +689,6 @@ await guard.guardToolCall({ toolName: "stripe.refund", params: { invoiceId: "inv
                 Active mandate {consoleState.issuedMandate.mandateId.slice(0, 12)}… expires {new Date(consoleState.issuedMandate.expiresAt).toLocaleString()}
               </p>
             )}
-          </div>
-        </section>
-
-        <section className="console-ledger">
-          <div className="console-copyrow">
-            <h2>Receipt ledger</h2>
-            <div className="console-actions">
-              {FILTERS.map((item) => (
-                <button
-                  key={item}
-                  type="button"
-                  className={filter === item ? "console-filter-on" : undefined}
-                  onClick={() => setFilter(item)}
-                >
-                  {item}
-                </button>
-              ))}
-              {consoleState?.entitlements.auditExport ? (
-                <button type="button" onClick={() => void exportBundle()}>Download audit bundle</button>
-              ) : (
-                <span className="console-help">Audit bundle export is available on Scale.</span>
-              )}
-            </div>
-          </div>
-          <div className="console-ledger-scroll">
-            <table>
-              <thead>
-                <tr>
-                  <th>Timestamp</th>
-                  <th>Tool</th>
-                  <th>USD</th>
-                  <th>Decision</th>
-                  <th>Receipt hash</th>
-                  <th>Anchor</th>
-                </tr>
-              </thead>
-              <tbody>
-                {visible.map((receipt) => {
-                  const hash = receipt.receiptHash || receipt.receipt_hash || "";
-                  const usd = receipt.sequenceSnapshot?.requestedUsd ?? receipt.sequence_snapshot?.requestedUsd ?? 0;
-                  return (
-                    <tr key={receipt.id}>
-                      <td>{new Date(receipt.executedAt || receipt.executed_at || "").toLocaleString()}</td>
-                      <td>{receipt.toolName || receipt.tool_name}</td>
-                      <td className="mono">${Number(usd).toFixed(2)}</td>
-                      <td>{receipt.decision}</td>
-                      <td className="mono">
-                        {hash.slice(0, 12)}…
-                        <button type="button" onClick={() => copy(hash, hash)}>copy</button>
-                      </td>
-                      <td>{(receipt.anchorType || receipt.anchor_type) === "BITCOIN_OP_RETURN" ? "Opt-In Interest / Beta (Queued)" : "RFC 3161 TSA"}</td>
-                    </tr>
-                  );
-                })}
-                {visible.length === 0 && (
-                  <tr>
-                    <td colSpan={6}>No receipts yet. Click Test circuit breaker or guard a tool call to populate the ledger.</td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
           </div>
         </section>
       </main>
