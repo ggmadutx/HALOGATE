@@ -449,9 +449,22 @@ router.get("/", isAuthenticated, async (req: Request, res: Response) => {
         .filter((r) => r.decision !== "ALLOW")
         .reduce((sum, r) => sum + exposureFromSnapshot(r.sequenceSnapshot), 0);
       const latestAnchor = allReceipts.find((r) => r.merkleBatchId);
+      const publicRows = receipts.map(publicReceipt);
 
       return {
-        receipts: receipts.map(publicReceipt),
+        receipts: publicRows,
+        anchors: publicRows.map((receipt) => {
+          const anchored = Boolean(receipt.merkleBatchId && receipt.anchorProof);
+          return {
+            receiptId: receipt.id,
+            merkleBatchId: receipt.merkleBatchId,
+            merkleProof: receipt.merkleProof,
+            bitcoinAnchorProof: receipt.bitcoinAnchorProof,
+            status: anchored ? "active" : "pending",
+            label: receipt.anchorLabel,
+            anchorProof: receipt.anchorProof,
+          };
+        }),
         metrics: {
           totalGuardedCalls,
           exposurePreventedUsd,

@@ -1,6 +1,6 @@
 # Halogate
 
-**Stop your AI agent from issuing duplicate refunds or blowing past $1,000/day.** Halogate is a drop-in MCP sidecar that enforces hard USD spend caps, durable spend-window locks, `Idempotency-Key` replay protection, and Ed25519-signed receipts before money leaves your API.
+**Stop your AI agent from issuing duplicate refunds or blowing past $1,000/day.** Halogate is a drop-in MCP sidecar that enforces hard USD spend caps, durable spend-window locks, MCP `Idempotency-Key` replay protection, and Ed25519-signed receipts before money leaves your API.
 
 ## Install
 
@@ -34,11 +34,13 @@ Point an MCP client at `POST /mcp` with `x-api-key`:
 curl -sS https://halogate.io/mcp \
   -H "content-type: application/json" \
   -H "x-api-key: $HALOGATE_API_KEY" \
+  -H "idempotency-key: allow-25" \
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"stripe.refund","arguments":{"invoiceId":"inv_allow_25","amountUsd":25}}}'
 
 curl -sS https://halogate.io/mcp \
   -H "content-type: application/json" \
   -H "x-api-key: $HALOGATE_API_KEY" \
+  -H "idempotency-key: deny-400" \
   -d '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"stripe.refund","arguments":{"invoiceId":"inv_deny_400","amountUsd":400}}}'
 ```
 
@@ -53,7 +55,7 @@ HALOGATE_API_KEY=hg_live_replace_me npx -y @halogate/mcp-sidecar
 If you cannot reach the npm registry:
 
 ```bash
-HALOGATE_API_KEY=hg_live_replace_me npx -y https://halogate.io/sdk/halogate-mcp-sidecar-1.0.1.tgz
+HALOGATE_API_KEY=hg_live_replace_me npx -y https://halogate.io/sdk/halogate-mcp-sidecar-1.0.2.tgz
 ```
 
 The sidecar defaults to `https://halogate.io/mcp`. Cursor and Claude Desktop config is on [`/docs/mcp-quickstart`](https://halogate.io/docs/mcp-quickstart).
@@ -89,9 +91,9 @@ Agent tool call or MCP tools/call
 
 ## Plans
 
-- **Free** — 10,000 guarded calls / month
-- **Pro $99** — 250,000 calls / month + Step-Up webhook alerts
-- **Scale $399** — unlimited calls, audit bundle export, Bitcoin OP_RETURN Opt-In Interest / Beta (Queued)
+- **Free** — 10,000 guarded calls / month. Refund intercept with the mandate, USD caps, loop stop, and signed receipts.
+- **Pro $99** — Everything in Free, plus 250,000 guarded calls / month and a step-up webhook. A held call waits until a person answers.
+- **Scale $399** — Everything in Pro, plus audit-bundle export. Bitcoin OP_RETURN remains Opt-In Interest / Beta (Queued).
 
 Local development can simulate Pro and Scale upgrades when `STRIPE_SECRET_KEY` is unset. Production on `halogate.io` refuses simulated paid upgrades. Live checkout needs Halogate Stripe secrets on Worker `halogate`: `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PRICE_PRO`, and `STRIPE_PRICE_SCALE`. The webhook URL is `https://halogate.io/api/v1/billing/webhook`.
 

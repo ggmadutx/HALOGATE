@@ -310,13 +310,33 @@ async function main() {
 
   const ledgerRes = await request(jar, "/api/v1/receipts");
   const ledger = (await ledgerRes.json()) as {
-    receipts: Array<{ decision: string; receiptHash?: string; receipt_hash?: string }>;
+    receipts: Array<{ decision: string; receiptHash?: string; receipt_hash?: string; merkleBatchId?: string | null }>;
+    anchors?: Array<{ receiptId?: string; status?: string }>;
     metrics: { totalGuardedCalls: number };
   };
   if (!ledgerRes.ok) throw new Error(`receipt list failed: ${ledgerRes.status}`);
   const persisted = new Set(ledger.receipts.map((receipt) => receipt.decision));
   for (const decision of ["ALLOW", "DENY", "STEP_UP_REQUIRED", "LOOP_DETECTED_DENY"]) {
     if (!persisted.has(decision)) throw new Error(`missing persisted decision ${decision}`);
+  }
+  if (!Array.isArray(ledger.anchors) || ledger.anchors.length !== ledger.receipts.length) {
+    throw new Error("ledger JSON must include one RFC 3161 anchor row per receipt");
+  }
+  if (!ledger.anchors.every((anchor) => anchor.status === "pending" || anchor.status === "active")) {
+    throw new Error(`ledger anchors must be pending or active: ${JSON.stringify(ledger.anchors.slice(0, 3))}`);
+  }
+  const verifiedLedger = verifyExportPayload(ledger, dash.publicKeyPem);
+  if (!verifiedLedger.ok) {
+    throw new Error(`ledger JSON verify failed: ${verifiedLedger.error}`);
+  }
+  if ((verifiedLedger.pendingAnchors ?? 0) + (verifiedLedger.anchorsChecked ?? 0) !== ledger.receipts.length) {
+    throw new Error(
+      `ledger verify must report every RFC 3161 anchor: ${JSON.stringify({
+        pending: verifiedLedger.pendingAnchors,
+        checked: verifiedLedger.anchorsChecked,
+        receipts: ledger.receipts.length,
+      })}`,
+    );
   }
   const lookupHash = String(ledger.receipts[0]?.receiptHash || ledger.receipts[0]?.receipt_hash || "");
   if (!/^[a-f0-9]{64}$/.test(lookupHash)) throw new Error("ledger receipt missing a 64-character hash");

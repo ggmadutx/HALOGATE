@@ -1,6 +1,6 @@
 {
   "name": "@halogate/mcp-sidecar",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Halogate MCP stdio sidecar that intercepts tools/call through the receipt engine",
   "type": "module",
   "license": "MIT",

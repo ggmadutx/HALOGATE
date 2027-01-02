@@ -8,6 +8,8 @@
  *   HALOGATE_API_KEY=hg_live_... npx -y @halogate/mcp-sidecar
  */
 
+import { createHash } from "node:crypto";
+
 const MCP_URL = process.env.HALOGATE_MCP_URL || "https://halogate.io/mcp";
 const API_KEY = process.env.HALOGATE_API_KEY || "";
 
@@ -24,12 +26,17 @@ function writeMessage(payload: unknown) {
   process.stdout.write(body);
 }
 
+function idempotencyKey(message: Record<string, unknown>): string {
+  return createHash("sha256").update(JSON.stringify(message)).digest("hex");
+}
+
 async function forward(message: Record<string, unknown>) {
   const response = await fetch(MCP_URL, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
       "x-api-key": API_KEY,
+      "Idempotency-Key": idempotencyKey(message),
     },
     body: JSON.stringify(message),
   });

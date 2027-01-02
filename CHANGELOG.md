@@ -11,6 +11,11 @@ All notable Halogate V1 changes are documented here.
 - `/verify` looks up a stored receipt hash.
 - The design-partner docs include both the $25 ALLOW and $400 DENY SDK and MCP calls.
 - Public first-session CTAs land on the same $25 ALLOW and $400 DENY check. After a workspace starts, the console shows those two commands before key chrome, and Pro/Scale buttons say checkout is not enabled.
+- The plans table names guarded calls, keeps Free as the intercept proof, names the developer and finance/risk split, and leaves paid checkout off.
+- Public commercial copy follows the peer pattern: one job sentence, one named meter, what each plan adds, and a short browser-simulation label.
+- Homepage, docs, and console copy now say a DENY is receipted before the tool runs, a live refund needs the customer MCP upstream or SDK wrap, and RFC 3161 timestamps the batch on the 15-minute job.
+- MCP curl examples send `Idempotency-Key`. The stdio sidecar derives that header from the JSON-RPC request. The console ledger marks unanchored receipts pending. Saving `/api/v1/receipts` includes the anchors array so offline verify can report pending RFC 3161 batches.
+- Sidecar `1.0.2` publishes the Idempotency-Key header. The hosted tarball and docs stay on that version.
 
 ### Distribution
 - The MCP sidecar can run from `@halogate/mcp-sidecar` on npm, with the hosted tarball as a fallback.
