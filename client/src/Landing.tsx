@@ -66,7 +66,7 @@ export default function Landing() {
               Drop-in MCP sidecar that enforces hard USD spend caps, Idempotency-Key protection, and signed receipts before money leaves your API.
             </p>
             <div className="landing-hero-actions">
-              <a className="landing-ink" href="/docs/mcp-quickstart">Try the 5-min MCP quickstart</a>
+              <a className="landing-ink" href="/docs/partner">Run the ALLOW/DENY check</a>
               <Link className="landing-text-link" href="/console">Open console</Link>
             </div>
           </div>
@@ -112,8 +112,8 @@ export default function Landing() {
             <span className="mono">${play.spentUsd.toFixed(2)} of ${PLAYGROUND_LIMITS.cumulativeWindowMaxUsd.toFixed(0)} window</span>
           </div>
           <p className="landing-sim-link">
-            Want a real Ed25519-signed ALLOW/DENY receipt?{" "}
-            <a href="/docs/mcp-quickstart">Run the stdio sidecar →</a>
+            Want a real Ed25519-signed ALLOW and DENY receipt?{" "}
+            <a href="/docs/partner">Run the live two-call check →</a>
           </p>
           <div className="landing-meter" aria-hidden="true">
             <span ref={meterRef} />
@@ -252,13 +252,13 @@ export default function Landing() {
                 <td>Pro</td>
                 <td>250,000 / month, step-up webhooks</td>
                 <td className="mono">$99</td>
-                <td><Link href="/console">Open console</Link></td>
+                <td className="landing-checkout-off">Checkout not enabled</td>
               </tr>
               <tr>
                 <td>Scale</td>
                 <td>Unlimited, audit export, Bitcoin opt-in queued</td>
                 <td className="mono">$399</td>
-                <td><Link href="/console">Open console</Link></td>
+                <td className="landing-checkout-off">Checkout not enabled</td>
               </tr>
             </tbody>
           </table>
@@ -268,9 +268,9 @@ export default function Landing() {
           <div>
             <p className="landing-kicker">Design partners</p>
             <h2>Bring one live refund bot.</h2>
-            <p>We sit in front of the money path, keep the receipts, and help you get from this breaker to a production intercept.</p>
+            <p>We sit in front of the money path, keep the receipts, and help you get from this breaker to a production intercept. Save the refund-bot MCP upstream URL before a $25 ALLOW is a live refund.</p>
           </div>
-          <a className="landing-ink" href="/docs/mcp-quickstart">Try the 5-min MCP quickstart</a>
+          <a className="landing-ink" href="/docs/partner">Run the ALLOW/DENY check</a>
         </section>
       </main>
 

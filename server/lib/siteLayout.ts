@@ -58,7 +58,7 @@ const SITE_ORIGIN = "https://halogate.io";
 const OG_IMAGE = `${SITE_ORIGIN}/halogate-logo.jpg`;
 
 export const MCP_QUICKSTART_CTA =
-  `<p class="page-cta"><a href="/docs/mcp-quickstart">Run the MCP sidecar quickstart and verify one ALLOW receipt and one DENY receipt</a></p>`;
+  `<p class="page-cta"><a href="/docs/partner">Run the $25 ALLOW and $400 DENY check</a></p>`;
 
 function documentTitle(title: string): string {
   return title.includes("Halogate") ? title : `${title} | Halogate`;

@@ -23,7 +23,12 @@ const guard = await HalogateGuard.quickStart({
 
 await guard.guardToolCall({
   toolName: "stripe.refund",
-  params: { invoiceId: "inv_1", amountUsd: 25 },
+  params: { invoiceId: "inv_allow_25", amountUsd: 25 },
+});
+
+await guard.guardToolCall({
+  toolName: "stripe.refund",
+  params: { invoiceId: "inv_deny_400", amountUsd: 400 },
 });
 ```
 

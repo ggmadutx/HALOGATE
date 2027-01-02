@@ -8,14 +8,15 @@ export const PRIMARY_NAV = [
 export const HEADER_SIGN_IN = { href: "/console", label: "Sign in" } as const;
 
 export const HEADER_CTA = {
-  href: "/docs/mcp-quickstart",
-  label: "Try 5-min quickstart",
+  href: "/docs/partner",
+  label: "Run the ALLOW/DENY check",
 } as const;
 
 export const FOOTER_COLUMNS = [
   {
     heading: "Product",
     links: [
+      { href: "/docs/partner", label: "ALLOW/DENY check" },
       { href: "/docs/mcp-quickstart", label: "MCP quickstart" },
       { href: "/docs", label: "Docs" },
       { href: "/status", label: "Status" },

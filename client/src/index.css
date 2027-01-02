@@ -503,6 +503,11 @@ input:focus-visible {
   border-bottom: 1px solid var(--ink);
 }
 
+.landing-pricing .landing-checkout-off {
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+
 .landing-partner {
   display: flex;
   justify-content: space-between;
@@ -742,6 +747,16 @@ input:focus-visible {
 
 .console-path li + li {
   margin-top: 6px;
+}
+
+.console-path pre {
+  margin: 8px 0 16px;
+  padding: 12px;
+  overflow-x: auto;
+  border: 1px solid var(--rule);
+  background: var(--field);
+  font-size: 12px;
+  white-space: pre-wrap;
 }
 
 .console-kpis {

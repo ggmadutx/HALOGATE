@@ -13,7 +13,8 @@ npm install @halogate/guard
 ```ts
 import { HalogateGuard } from "@halogate/guard";
 const guard = await HalogateGuard.quickStart({ apiKey: process.env.HALOGATE_API_KEY!, ingestEndpointUrl: process.env.HALOGATE_INGEST_URL, limits: { perActionMaxUsd: 250, cumulativeWindowMaxUsd: 1000 } });
-await guard.guardToolCall({ toolName: "stripe.refund", params: { invoiceId: "inv_1", amountUsd: 25 } });
+await guard.guardToolCall({ toolName: "stripe.refund", params: { invoiceId: "inv_allow_25", amountUsd: 25 } });
+await guard.guardToolCall({ toolName: "stripe.refund", params: { invoiceId: "inv_deny_400", amountUsd: 400 } });
 console.log(guard.getSidecarPublicKeyPem());
 ```
 
@@ -33,7 +34,12 @@ Point an MCP client at `POST /mcp` with `x-api-key`:
 curl -sS https://halogate.io/mcp \
   -H "content-type: application/json" \
   -H "x-api-key: $HALOGATE_API_KEY" \
-  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"stripe.refund","arguments":{"invoiceId":"inv_1","amountUsd":25}}}'
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"stripe.refund","arguments":{"invoiceId":"inv_allow_25","amountUsd":25}}}'
+
+curl -sS https://halogate.io/mcp \
+  -H "content-type: application/json" \
+  -H "x-api-key: $HALOGATE_API_KEY" \
+  -d '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"stripe.refund","arguments":{"invoiceId":"inv_deny_400","amountUsd":400}}}'
 ```
 
 `tools/call` is intercepted, guarded, and receipted before a demo tool or SSRF-checked upstream MCP URL executes.
