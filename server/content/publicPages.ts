@@ -54,7 +54,8 @@ export const PUBLIC_PAGES: PublicPage[] = [
         <li><a href="/docs/receipts">Receipts</a>: hash chain, Ed25519 signatures, RFC 3161 timestamps, and PII masking.</li>
         <li><a href="/docs/verify">Verify</a>: check a receipt bundle offline.</li>
       </ul>
-      <p>You pay for guarded calls. One guarded call is one tool action Halogate decides and receipts. Free includes 10,000 guarded calls a month, the money mandate, USD caps, loop stop, and signed receipts. Pro is $99 for 250,000 calls and a step-up webhook. Scale is $399 with audit export. Paid checkout is not enabled on the production site today. RFC 3161 is the active timestamp anchor. Bitcoin OP_RETURN remains Opt-In Interest / Beta (Queued).</p>`,
+      <p>You pay for guarded calls. One guarded call is one tool action Halogate decides and receipts. Free includes 10,000 guarded calls a month, the money mandate, USD caps, loop stop, and signed receipts. Pro is $99 for 250,000 calls and a step-up webhook. Scale is $399 with audit export. Paid checkout is not enabled on the production site today. RFC 3161 is the active timestamp anchor. Bitcoin OP_RETURN remains Opt-In Interest / Beta (Queued).</p>
+      <p>Product questions: <a href="mailto:support@halogate.io">support@halogate.io</a>. Vulnerability reports: <a href="mailto:security@halogate.io">security@halogate.io</a>.</p>`,
     ),
   },
   {
@@ -341,7 +342,7 @@ curl -sS https://halogate.io/mcp \\
         </tbody>
       </table>
       <h2>Service providers</h2>
-      <p>Cloudflare hosts the production site and database. FreeTSA issues RFC 3161 timestamps for receipt batches. Stripe will process billing when paid checkout is enabled. The named list is on the <a href="/subprocessors">subprocessor list</a>.</p>
+      <p>Cloudflare hosts the production site, database, and mail routing. FreeTSA issues RFC 3161 timestamps for receipt batches. Google stores mail sent to the published Halogate addresses. Stripe will process billing when paid checkout is enabled. The named list is on the <a href="/subprocessors">subprocessor list</a>.</p>
       <h2>Notices</h2>
       <ul>
         <li><a href="/security">Security</a> explains how to report a vulnerability and which product controls are in place.</li>
@@ -353,6 +354,7 @@ curl -sS https://halogate.io/mcp \\
         <li><a href="/docs/verify">Receipt verification</a> explains how to check a receipt bundle offline.</li>
         <li><a href="/status">Service status</a> reports whether the production service is responding. The machine-readable check is at <a href="/api/health">/api/health</a>.</li>
       </ul>
+      <p>Product questions: <a href="mailto:support@halogate.io">support@halogate.io</a>.</p>
       <p>Questions about security or privacy: <a href="mailto:security@halogate.io">security@halogate.io</a>.</p>`,
   },
   {
@@ -392,7 +394,7 @@ curl -sS https://halogate.io/mcp \\
     path: "/privacy",
     title: "Privacy notice for site and workspace data",
     description: "How Halogate collects, uses, shares, and keeps information for the public site and a workspace.",
-    body: `<p class="muted">Last updated 31 December 2026</p>
+    body: `<p class="muted">Last updated 2 January 2027</p>
       <h1>Privacy notice</h1>
       <p>This notice explains how Halogate handles information when you visit halogate.io, open the console, or run a workspace. It describes the product as it operates today.</p>
       <h2>Information we collect</h2>
@@ -401,14 +403,15 @@ curl -sS https://halogate.io/mcp \\
         <li><strong>Workspace records.</strong> We store the plan, mandate limits, hashed API keys, and public keys needed to operate the workspace.</li>
         <li><strong>Receipts.</strong> Guarded tool calls write receipts. Personal data in receipt fields is masked at write time.</li>
         <li><strong>Service logs.</strong> We keep logs needed to operate and secure the service. Those logs can include an IP address and the request path.</li>
-        <li><strong>Messages you send us.</strong> If you email us about security, privacy, or the service, we keep that correspondence so we can respond.</li>
+        <li><strong>Messages you send us.</strong> If you email <a href="mailto:support@halogate.io">support@halogate.io</a> or <a href="mailto:security@halogate.io">security@halogate.io</a>, we keep that correspondence so we can respond.</li>
       </ul>
       <h2>How we use information</h2>
       <p>We use this information to provide the console and guard, keep a workspace available, write and verify receipts, prevent abuse, respond to your messages, and meet legal obligations. The landing playground runs in the browser and does not write a production receipt.</p>
       <h2>How we share information</h2>
       <p>Halogate does not sell workspace data. We share information with service providers only as needed to operate the product. The current named list is on the <a href="/subprocessors">subprocessor list</a>.</p>
       <ul>
-        <li>Cloudflare hosts the production site and database.</li>
+        <li>Cloudflare hosts the production site and database, and routes and sends Halogate mail.</li>
+        <li>Google stores mail sent to the published Halogate addresses.</li>
         <li>FreeTSA receives the SHA-256 Merkle root required to timestamp a receipt batch.</li>
         <li>Stripe will process billing information when paid checkout is enabled.</li>
       </ul>
@@ -429,7 +432,7 @@ curl -sS https://halogate.io/mcp \\
     path: "/cookies",
     title: "Console session cookie policy",
     description: "How Halogate uses the console session cookie on halogate.io and why public pages set no cookie.",
-    body: `<p class="muted">Last updated 31 December 2026</p>
+    body: `<p class="muted">Last updated 2 January 2027</p>
       <h1>Cookie policy</h1>
       <p>This policy explains how Halogate uses cookies and similar browser storage on halogate.io. It should be read with the <a href="/privacy">privacy notice</a>.</p>
       <h2>What cookies are</h2>
@@ -461,7 +464,7 @@ curl -sS https://halogate.io/mcp \\
       <h2>Changes</h2>
       <p>If we change the cookies we use, we will update this policy and the date at the top of the page.</p>
       <h2>Contact</h2>
-      <p>Questions about cookies: <a href="mailto:security@halogate.io">security@halogate.io</a>.</p>`,
+      <p>Questions about cookies: <a href="mailto:support@halogate.io">support@halogate.io</a>.</p>`,
   },
   {
     path: "/terms",
@@ -485,13 +488,13 @@ curl -sS https://halogate.io/mcp \\
       <h2>Changes</h2>
       <p>If we change these terms, we will update the date at the top of this page. Continued use of the service after a change means you accept the updated terms.</p>
       <h2>Contact</h2>
-      <p>Questions about these terms: <a href="mailto:security@halogate.io">security@halogate.io</a>.</p>`,
+      <p>Questions about these terms: <a href="mailto:support@halogate.io">support@halogate.io</a>.</p>`,
   },
   {
     path: "/dpa",
     title: "Workspace data processing agreement",
     description: "How Halogate processes workspace data, receipts, and tool-call payloads on a customer's instructions.",
-    body: `<p class="muted">Last updated 31 December 2026</p>
+    body: `<p class="muted">Last updated 2 January 2027</p>
       <h1>Data processing agreement</h1>
       <p>This agreement covers personal data that Halogate processes for a customer through the console, guard, MCP intercept, and receipts. It forms part of the <a href="/terms">terms of use</a>. The <a href="/privacy">privacy notice</a> describes information Halogate handles for its own site and support.</p>
       <h2>Roles</h2>
@@ -509,15 +512,15 @@ curl -sS https://halogate.io/mcp \\
       <h2>Retention and deletion</h2>
       <p>Halogate keeps workspace records and receipts for as long as the workspace is active and as long as needed to operate the service, including later verification of a receipt chain. A customer may ask for deletion of workspace data by writing to <a href="mailto:security@halogate.io">security@halogate.io</a> with <code>[PRIVACY]</code> in the subject. Some records may be kept where the law requires it.</p>
       <h2>International processing</h2>
-      <p>Cloudflare hosts the production service on its global network. FreeTSA receives a SHA-256 Merkle root when Halogate timestamps a receipt batch. Stripe will process billing in the United States when paid checkout is enabled.</p>
+      <p>Cloudflare hosts the production service on its global network and routes Halogate mail. Google stores correspondence sent to the published Halogate addresses. FreeTSA receives a SHA-256 Merkle root when Halogate timestamps a receipt batch. Stripe will process billing in the United States when paid checkout is enabled.</p>
       <h2>Contact</h2>
       <p>Questions about this agreement: <a href="mailto:security@halogate.io">security@halogate.io</a>.</p>`,
   },
   {
     path: "/subprocessors",
-    title: "Named subprocessors for hosting and timestamps",
-    description: "Named providers that host Halogate, timestamp receipt batches, and will process billing.",
-    body: `<p class="muted">Last updated 31 December 2026</p>
+    title: "Named subprocessors for hosting, mail, and timestamps",
+    description: "Named providers that host Halogate, store support mail, timestamp receipt batches, and will process billing.",
+    body: `<p class="muted">Last updated 2 January 2027</p>
       <h1>Subprocessor list</h1>
       <p>This page names the providers that process data for Halogate. It should be read with the <a href="/privacy">privacy notice</a> and the <a href="/dpa">data processing agreement</a>.</p>
       <h2>Current subprocessors</h2>
@@ -526,9 +529,16 @@ curl -sS https://halogate.io/mcp \\
         <tbody>
           <tr>
             <td>Cloudflare, Inc.</td>
-            <td>Hosts halogate.io and the production service</td>
-            <td>Workspace records, receipts, service logs, and request data needed to deliver and protect the site</td>
+            <td>Hosts halogate.io, the production service, and Halogate mail routing and sending</td>
+            <td>Workspace records, receipts, service logs, request data, and mail sent to or from Halogate addresses</td>
             <td>United States, on Cloudflare's global network</td>
+            <td>Active</td>
+          </tr>
+          <tr>
+            <td>Google LLC</td>
+            <td>Stores mail sent to support@ and security@</td>
+            <td>Correspondence and any workspace details a sender includes</td>
+            <td>United States</td>
             <td>Active</td>
           </tr>
           <tr>

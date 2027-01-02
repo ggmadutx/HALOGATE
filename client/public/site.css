@@ -64,7 +64,7 @@ th:last-child, td:last-child { padding-right: 0; }
 .site-footer {
   padding: 28px 0 40px; border-top: 1px solid var(--rule); color: var(--ink-soft); font-size: 13px;
 }
-.site-footer-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+.site-footer-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
 .site-footer h2 { margin: 0 0 10px; font-size: 12px; font-family: var(--mono); color: var(--copper); font-weight: 500; }
 .site-footer a { display: block; color: var(--ink-soft); text-decoration: none; margin: 0 0 8px; }
 .site-footer-bar {

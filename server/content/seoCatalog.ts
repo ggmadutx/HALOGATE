@@ -7,6 +7,11 @@ export interface SeoSource {
 }
 
 export const SEO_SOURCES: SeoSource[] = [
+  { kind: "blog", slug: "the-assistant-clicked-yes", sourcePath: "docs/blog/cursor-and-claude-can-call-the-tool.md" },
+  { kind: "blog", slug: "the-400-refund-your-agent-should-never-send", sourcePath: "docs/blog/the-400-refund-your-agent-should-never-send.md" },
+  { kind: "blog", slug: "your-mcp-server-can-move-money", sourcePath: "docs/blog/your-mcp-server-can-move-money.md" },
+  { kind: "blog", slug: "the-agent-named-25-the-payload-said-400", sourcePath: "docs/blog/the-agent-named-25-the-payload-said-400.md" },
+  { kind: "blog", slug: "after-the-refund-what-can-you-still-prove", sourcePath: "docs/blog/after-the-refund-what-can-you-still-prove.md" },
   { kind: "blog", slug: "dora-ict-risk-management-crypto", sourcePath: "docs/blog/dora-ict-risk-management-crypto.md" },
   { kind: "blog", slug: "mica-authorization-casps-guide", sourcePath: "docs/blog/mica-authorization-casps-guide.md" },
   { kind: "blog", slug: "howey-analysis-multi-stakeholder-compliance", sourcePath: "docs/blog/howey-analysis-multi-stakeholder-compliance.md" },

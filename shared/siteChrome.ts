@@ -33,6 +33,15 @@ export const FOOTER_COLUMNS = [
     ],
   },
   {
+    heading: "Support",
+    links: [
+      { href: "mailto:support@halogate.io", label: "support@halogate.io" },
+      { href: "mailto:security@halogate.io", label: "security@halogate.io" },
+      { href: "/status", label: "Status" },
+      { href: "/docs", label: "Docs" },
+    ],
+  },
+  {
     heading: "Legal",
     links: [
       { href: "/privacy", label: "Privacy" },

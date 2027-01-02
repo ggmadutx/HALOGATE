@@ -25,7 +25,30 @@ function layout(
   return pageLayout(title, description, body, canonicalPath, { docs, jsonLd });
 }
 
+const CURRENT_BLOG_SLUGS = new Set([
+  "the-assistant-clicked-yes",
+  "the-400-refund-your-agent-should-never-send",
+  "your-mcp-server-can-move-money",
+  "the-agent-named-25-the-payload-said-400",
+  "after-the-refund-what-can-you-still-prove",
+]);
+
 const POST_META: Record<string, { title?: string; description?: string }> = {
+  "the-assistant-clicked-yes": {
+    description: "How Cursor, Claude Desktop, and other AI tools call Halogate before a refund can spend, and why the mandate has to sit on the payload.",
+  },
+  "the-400-refund-your-agent-should-never-send": {
+    description: "Why a refund bot needs a spend check in front of the tool, shown with a $25 ALLOW and a $400 DENY.",
+  },
+  "your-mcp-server-can-move-money": {
+    description: "MCP makes tool calls easy. A money tool still needs an intercept, an idempotency key, and a signed receipt.",
+  },
+  "the-agent-named-25-the-payload-said-400": {
+    description: "A spend cap has to read the USD amount from the tool payload, including Stripe minor units, not from the agent's sentence.",
+  },
+  "after-the-refund-what-can-you-still-prove": {
+    description: "After an agent refund, the useful proof is a hash-chained signed receipt that still verifies.",
+  },
   "dora-ict-risk-management-crypto": {
     description: "DORA ICT risk rules for crypto firms: incident reporting, resilience testing, third-party risk, and a 90-day plan.",
   },
@@ -132,7 +155,10 @@ function indexPage(
 function articlePage(kind: SeoPost["kind"], slug: string, basePath: string): string | null {
   const post = SEO_POSTS.find((item) => item.kind === kind && item.slug === slug);
   if (!post) return null;
-  const note = `<p class="archive-note">This is earlier Halogate writing. Current product docs are at <a href="/docs">/docs</a>. The facts stay; some titles and hooks are presented in calmer language.</p>`;
+  const note =
+    kind === "blog" && CURRENT_BLOG_SLUGS.has(slug)
+      ? ""
+      : `<p class="archive-note">This is earlier Halogate writing. Current product docs are at <a href="/docs">/docs</a>. The facts stay; some titles and hooks are presented in calmer language.</p>`;
   return layout(
     postTitle(post),
     postDescription(post),
@@ -233,7 +259,7 @@ router.get("/status", async (_req: Request, res: Response) => {
         </tbody>
       </table>
       <p>The machine-readable check is at <a href="/api/health">/api/health</a>. Reload this page for a new check.</p>
-      <p>To report an outage or a security issue, write to <a href="mailto:security@halogate.io">security@halogate.io</a>.</p>`;
+      <p>To report an outage, write to <a href="mailto:support@halogate.io">support@halogate.io</a>. To report a security issue, write to <a href="mailto:security@halogate.io">security@halogate.io</a>.</p>`;
   res.type("html").send(layout(
     "Live API, database, and timestamp status",
     "Live status of the Halogate public site, API, workspace database, and RFC 3161 timestamp configuration.",
@@ -245,9 +271,9 @@ router.get("/status", async (_req: Request, res: Response) => {
 router.get("/blog", (_req: Request, res: Response) => {
   res.type("html").send(indexPage(
     "blog",
-    "Earlier notes on agent evidence and spend",
-    "Earlier notes on agent evidence and spend",
-    "Published notes, including earlier writing on operational evidence. Current product docs start at the MCP sidecar quickstart.",
+    "Agent spend, MCP intercept, and signed receipts",
+    "Agent spend, MCP intercept, and signed receipts",
+    "Current notes on guarded tool calls, payload-true USD, MCP intercept, and cryptographic receipts. Earlier regulatory writing stays on this page. Product docs start at the MCP sidecar quickstart.",
     "/blog",
   ));
 });
