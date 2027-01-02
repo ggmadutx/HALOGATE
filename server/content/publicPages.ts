@@ -54,7 +54,7 @@ export const PUBLIC_PAGES: PublicPage[] = [
         <li><a href="/docs/receipts">Receipts</a>: hash chain, Ed25519 signatures, RFC 3161 timestamps, and PII masking.</li>
         <li><a href="/docs/verify">Verify</a>: check a receipt bundle offline.</li>
       </ul>
-      <p>Plans are Free for 10,000 guarded calls a month, Pro at $99 for 250,000 calls, and Scale at $399 with audit export. RFC 3161 is the active timestamp anchor. Bitcoin OP_RETURN remains Opt-In Interest / Beta (Queued).</p>`,
+      <p>You pay for guarded calls. One guarded call is one tool action Halogate decides and receipts. Free includes 10,000 guarded calls a month, the money mandate, USD caps, loop stop, and signed receipts. Pro is $99 for 250,000 calls and a step-up webhook. Scale is $399 with audit export. Paid checkout is not enabled on the production site today. RFC 3161 is the active timestamp anchor. Bitcoin OP_RETURN remains Opt-In Interest / Beta (Queued).</p>`,
     ),
   },
   {
@@ -89,7 +89,7 @@ await guard.guardToolCall({
   toolName: "stripe.refund",
   params: { invoiceId: "inv_deny_400", amountUsd: 400 },
 });</code></pre>
-      <p>Use different invoice IDs so the loop killer does not treat the pair as a duplicate streak. A $25 refund under the cap returns <code>ALLOW</code>. A $400 refund returns <code>DENY</code> with <code>PER_ACTION_MAX_USD_EXCEEDED</code>. A money tool with no readable USD amount is denied with <code>AMOUNT_UNDETERMINED</code>.</p>
+      <p>Use different invoice IDs so the loop killer does not treat the pair as a duplicate streak. A $25 refund under the cap returns <code>ALLOW</code>. A $400 refund returns <code>DENY</code> with <code>PER_ACTION_MAX_USD_EXCEEDED</code>. A money tool with no readable USD amount is denied with <code>AMOUNT_UNDETERMINED</code>. These two calls decide and receipt <code>stripe.refund</code>. They do not call Stripe. Wrap the real refund after <code>ALLOW</code> if the bot should execute.</p>
       <p>If the agent uses MCP, follow the <a href="/docs/mcp-quickstart">MCP sidecar quickstart</a> or the <a href="/docs/partner">design partner path</a>.</p>`,
     ),
   },
@@ -102,7 +102,7 @@ await guard.guardToolCall({
       "/docs/partner",
       `<p class="muted">Docs</p>
       <h1>Put one refund bot behind spend limits</h1>
-      <p>This path is for a design partner. Start on the Free plan. Halogate sits in front of the money call, reads the USD amount from the payload, applies the mandate, and writes a signed receipt. You can complete this intercept without paid checkout.</p>
+      <p>This path is for a design partner. Start on the Free plan. A developer connects one refund bot. Finance or risk keeps the mandate and the receipts. Halogate sits in front of the money call, reads the USD amount from the payload, applies the mandate, and writes a signed receipt. You can complete this intercept without paid checkout.</p>
       <ol>
         <li>Open the <a href="/console">console</a>, start a Free workspace, and save the API key. The console masks the key until you reveal it. Sessions last 7 days. Recover the same workspace later with that API key.</li>
         <li>Issue a money mandate. Defaults are $250 per action and a $1,000 window.</li>
@@ -131,17 +131,19 @@ await guard.guardToolCall({
   toolName: "stripe.refund",
   params: { invoiceId: "inv_deny_400", amountUsd: 400 },
 });</code></pre>
-      <p>Use different invoice IDs so the loop killer does not treat the pair as a duplicate streak. The first call should return <code>ALLOW</code>. The second call should return <code>DENY</code> with <code>PER_ACTION_MAX_USD_EXCEEDED</code>.</p>
+      <p>Use different invoice IDs so the loop killer does not treat the pair as a duplicate streak. The first call should return <code>ALLOW</code>. The second call should return <code>DENY</code> with <code>PER_ACTION_MAX_USD_EXCEEDED</code>. The SDK decides and receipts the call. It does not call Stripe. Wrap the real refund after <code>ALLOW</code> if the bot should execute.</p>
       <h2>MCP path</h2>
-      <p>Point the MCP client at <code>POST https://halogate.io/mcp</code> with header <code>x-api-key</code>. Save the refund bot MCP URL in the console Policy field <strong>MCP upstream URL</strong> before you treat the $25 ALLOW as a live refund. Without that upstream, Halogate still decides and receipts the call, and it does not execute the refund.</p>
+      <p>Point the MCP client at <code>POST https://halogate.io/mcp</code> with headers <code>x-api-key</code> and <code>Idempotency-Key</code>. Save the refund bot MCP URL in the console Policy field <strong>MCP upstream URL</strong> before you treat the $25 ALLOW as a live refund. Without that upstream, Halogate still decides and receipts the call, and it does not execute the refund.</p>
       <pre><code>curl -sS https://halogate.io/mcp \\
   -H "content-type: application/json" \\
   -H "x-api-key: $HALOGATE_API_KEY" \\
+  -H "idempotency-key: allow-25" \\
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"stripe.refund","arguments":{"invoiceId":"inv_allow_25","amountUsd":25}}}'
 
 curl -sS https://halogate.io/mcp \\
   -H "content-type: application/json" \\
   -H "x-api-key: $HALOGATE_API_KEY" \\
+  -H "idempotency-key: deny-400" \\
   -d '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"stripe.refund","arguments":{"invoiceId":"inv_deny_400","amountUsd":400}}}'</code></pre>
       <p>Use different invoice IDs so the loop killer does not treat the pair as a duplicate streak. The first call should return <code>ALLOW</code>. The second call should return <code>DENY</code> with <code>PER_ACTION_MAX_USD_EXCEEDED</code>.</p>
       <p>A money tool with no readable USD is denied as <code>AMOUNT_UNDETERMINED</code>. Turn on observe mode in the console for the first live intercept if you want the would-be decision receipted without blocking the tool. The kill switch still enforces.</p>
@@ -168,6 +170,7 @@ curl -sS https://halogate.io/mcp \\
       <p>A <code>STEP_UP_REQUIRED</code> call waits as a human hold. After a person approves it in the console, retry the same call. The receipt is then <code>ALLOW</code> with <code>HUMAN_HOLD_APPROVED</code>. A deny of the hold is recorded as <code>HUMAN_HOLD_DENIED</code>.</p>
       <p>Halogate reads the USD amount from the payload. Supported fields are <code>amountUsd</code>, Stripe integer cents, <code>amount</code>, and a Stripe <code>{ value, currency }</code> minor-unit object. Nested Stripe writes and Treasury tools such as <code>send_money</code> and <code>convert_currency</code> are included.</p>
       <p>If the Halogate API is unreachable, the host agent keeps running and receipts fall back to a local queue. When the API is available, receipt ingest is awaited.</p>
+      <p><code>guardToolCall()</code> decides and receipts the named tool. It does not call Stripe or your API. After <code>ALLOW</code>, the host runs the real tool. MCP <code>Idempotency-Key</code> replay protection is on <code>POST /mcp</code>.</p>
       <p>Package: <a href="https://www.npmjs.com/package/@halogate/guard">@halogate/guard</a>.</p>`,
     ),
   },
@@ -180,18 +183,20 @@ curl -sS https://halogate.io/mcp \\
       "/docs/mcp",
       `<p class="muted">Docs</p>
       <h1>Intercept MCP tool calls before they spend</h1>
-      <p>Hosted intercept is <code>POST https://halogate.io/mcp</code> with the header <code>x-api-key</code>. The same handler is available at <code>/api/v1/mcp</code>.</p>
+      <p>Hosted intercept is <code>POST https://halogate.io/mcp</code> with the header <code>x-api-key</code>. Send <code>Idempotency-Key</code> on <code>tools/call</code>. A reused key with the same body returns the first receipt. A reused key with a different body returns 409. The same handler is available at <code>/api/v1/mcp</code>.</p>
       <p>Supported methods are <code>initialize</code>, <code>tools/list</code>, and <code>tools/call</code>. Halogate evaluates each tool call against the issued mandate and writes a receipt. It forwards the call only when an MCP upstream URL is set. Without an upstream, an allowed call is recorded and is not executed.</p>
       <p>In observe mode, a would-be deny is receipted and the intercept does not return a policy error. A step-up returns an error until a person answers the hold in the console. Retry the same call after approval.</p>
       <p>Save the live MCP server URL in the console Policy field <strong>MCP upstream URL</strong> before a refund bot should execute. Copy the MCP URL and masked key from the console. Reveal the key only when you need to paste it into a client.</p>
       <pre><code>curl -sS https://halogate.io/mcp \\
   -H "content-type: application/json" \\
   -H "x-api-key: $HALOGATE_API_KEY" \\
+  -H "idempotency-key: allow-25" \\
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"stripe.refund","arguments":{"invoiceId":"inv_allow_25","amountUsd":25}}}'
 
 curl -sS https://halogate.io/mcp \\
   -H "content-type: application/json" \\
   -H "x-api-key: $HALOGATE_API_KEY" \\
+  -H "idempotency-key: deny-400" \\
   -d '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"stripe.refund","arguments":{"invoiceId":"inv_deny_400","amountUsd":400}}}'</code></pre>
       <p>Use different invoice IDs so the loop killer does not treat the pair as a duplicate streak. Save the live MCP server URL in Policy before a $25 ALLOW should execute. Refresh the console ledger and confirm one <code>ALLOW</code> receipt and one <code>DENY</code> receipt.</p>
       <p>To run the stdio sidecar from Cursor or Claude Desktop, follow <a href="/docs/mcp-quickstart">/docs/mcp-quickstart</a>. Design partners can follow <a href="/docs/partner">/docs/partner</a>.</p>`,
@@ -207,7 +212,7 @@ curl -sS https://halogate.io/mcp \\
       `<p class="muted">Docs</p>
       <h1>MCP sidecar ALLOW and DENY receipts</h1>
       <h2>Cursor / Claude Desktop config</h2>
-      <p>Paste this into <code>.cursor/mcp.json</code> or <code>~/Library/Application Support/Claude/claude_desktop_config.json</code>. Replace the API key. The sidecar runs from <code>@halogate/mcp-sidecar</code>. You do not need to clone the repo or set an absolute path. If you cannot reach the npm registry, use <code>https://halogate.io/sdk/halogate-mcp-sidecar-1.0.1.tgz</code> as the <code>npx</code> argument instead.</p>
+      <p>Paste this into <code>.cursor/mcp.json</code> or <code>~/Library/Application Support/Claude/claude_desktop_config.json</code>. Replace the API key. The sidecar runs from <code>@halogate/mcp-sidecar</code>. You do not need to clone the repo or set an absolute path. If you cannot reach the npm registry, use <code>https://halogate.io/sdk/halogate-mcp-sidecar-1.0.2.tgz</code> as the <code>npx</code> argument instead.</p>
       <pre><code>{
   "mcpServers": {
     "halogate": {
@@ -226,11 +231,13 @@ curl -sS https://halogate.io/mcp \\
 curl -sS https://halogate.io/mcp \\
   -H "content-type: application/json" \\
   -H "x-api-key: $HALOGATE_API_KEY" \\
+  -H "idempotency-key: allow-25" \\
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"stripe.refund","arguments":{"invoiceId":"inv_allow_25","amountUsd":25}}}'
 
 curl -sS https://halogate.io/mcp \\
   -H "content-type: application/json" \\
   -H "x-api-key: $HALOGATE_API_KEY" \\
+  -H "idempotency-key: deny-400" \\
   -d '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"stripe.refund","arguments":{"invoiceId":"inv_deny_400","amountUsd":400}}}'</code></pre>
       <h2>Verify the signatures</h2>
       <pre><code>npx --yes --package @halogate/guard halogate-verify ./receipts.json ./halogate-public-key.pem</code></pre>
@@ -241,8 +248,8 @@ curl -sS https://halogate.io/mcp \\
         <li>Open the <a href="/console">console</a>, start or recover a workspace, and copy the API key.</li>
         <li>Paste the client config above. Replace the API key.</li>
       </ol>
-      <p>The sidecar forwards the same JSON-RPC that the two-call commands send. Use different invoice IDs so the loop killer does not treat the pair as a duplicate streak. The first response should include <code>_halogate.decision</code> of <code>ALLOW</code>. The second response should be a JSON-RPC error whose data includes <code>DENY</code> and <code>PER_ACTION_MAX_USD_EXCEEDED</code> for the $400 amount. Refresh the console ledger and confirm one <code>ALLOW</code> receipt and one <code>DENY</code> receipt.</p>
-      <p>Stay signed in to the console, download the <a href="/api/v1/console/public-key.pem">workspace public key</a>, and save <a href="/api/v1/receipts">/api/v1/receipts</a> as <code>receipts.json</code>. A passing check prints <code>OK</code> and the number of receipts verified. Scale audit export is optional. RFC 3161 is the active timestamp. Bitcoin OP_RETURN remains Opt-In Interest / Beta (Queued).</p>`,
+      <p>The sidecar forwards the same JSON-RPC that the two-call commands send and adds an <code>Idempotency-Key</code> for that request. Use different invoice IDs so the loop killer does not treat the pair as a duplicate streak. The first response should include <code>_halogate.decision</code> of <code>ALLOW</code>. The second response should be a JSON-RPC error whose data includes <code>DENY</code> and <code>PER_ACTION_MAX_USD_EXCEEDED</code> for the $400 amount. Refresh the console ledger and confirm one <code>ALLOW</code> receipt and one <code>DENY</code> receipt.</p>
+      <p>Stay signed in to the console, download the <a href="/api/v1/console/public-key.pem">workspace public key</a>, and save <a href="/api/v1/receipts">/api/v1/receipts</a> as <code>receipts.json</code>. A passing check prints <code>OK</code> and the number of receipts verified. Pending RFC 3161 anchors are reported and do not fail the check. Scale audit export is optional. RFC 3161 is the active timestamp. Bitcoin OP_RETURN remains Opt-In Interest / Beta (Queued).</p>`,
     ),
   },
   {
@@ -460,7 +467,7 @@ curl -sS https://halogate.io/mcp \\
     path: "/terms",
     title: "Terms for the console, guard, and receipts",
     description: "Terms for using the Halogate site, console, TypeScript guard, MCP intercept, and signed receipts.",
-    body: `<p class="muted">Last updated 31 December 2026</p>
+    body: `<p class="muted">Last updated 2 January 2027</p>
       <h1>Terms of use</h1>
       <p>These terms govern your use of halogate.io, the Halogate console, <code>@halogate/guard</code>, MCP intercept, and receipt verification. By using the service, you agree to these terms and to the <a href="/privacy">privacy notice</a>, <a href="/cookies">cookie policy</a>, and <a href="/dpa">data processing agreement</a>.</p>
       <h2>The service</h2>
@@ -470,7 +477,7 @@ curl -sS https://halogate.io/mcp \\
       <h2>Acceptable use</h2>
       <p>Use Halogate only for lawful purposes and only with systems and data you are authorized to control. Do not attempt to disrupt the service, probe it without authorization, or use it to conceal unlawful activity. Report suspected vulnerabilities through the <a href="/security">security</a> page.</p>
       <h2>Plans and billing</h2>
-      <p>Free includes 10,000 guarded calls a month. Pro is $99 for 250,000 calls and step-up webhooks. Scale is $399 and includes audit export. Paid checkout is not enabled on the production site today. When checkout is enabled, paid upgrades will be processed by Stripe.</p>
+      <p>You pay for guarded calls. One guarded call is one tool action Halogate decides and receipts. Free includes 10,000 guarded calls a month, the money mandate, USD caps, loop stop, and signed receipts. Pro is $99 for 250,000 calls and a step-up webhook. Scale is $399 and includes audit export. Paid checkout is not enabled on the production site today. When checkout is enabled, paid upgrades will be processed by Stripe.</p>
       <h2>Receipts and published writing</h2>
       <p>Receipts record Halogate decisions. They are operational evidence of those decisions. They are not legal advice. Insights and blog posts include earlier writing and should be read with the note on those pages. Current product documentation is at <a href="/docs">/docs</a>.</p>
       <h2>Availability</h2>

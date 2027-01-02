@@ -14,8 +14,19 @@ interface Receipt {
   executed_at?: string;
   sequenceSnapshot?: { requestedUsd?: number; amountSource?: string };
   sequence_snapshot?: { requestedUsd?: number; amountSource?: string };
+  merkleBatchId?: string | null;
+  merkle_batch_id?: string | null;
+  anchorLabel?: string;
   anchorType?: string;
   anchor_type?: string;
+}
+
+function receiptAnchorLabel(receipt: Receipt): string {
+  if (receipt.anchorLabel) return receipt.anchorLabel;
+  if ((receipt.anchorType || receipt.anchor_type) === "BITCOIN_OP_RETURN") {
+    return "Opt-In Interest / Beta (Queued)";
+  }
+  return receipt.merkleBatchId || receipt.merkle_batch_id ? "RFC 3161 TSA" : "RFC 3161 pending";
 }
 
 interface HumanHold {
@@ -219,11 +230,13 @@ await guard.guardToolCall({ toolName: "stripe.refund", params: { invoiceId: "inv
     ? `curl -sS ${window.location.origin}/mcp \\
   -H "content-type: application/json" \\
   -H "x-api-key: ${visibleKey}" \\
+  -H "idempotency-key: allow-25" \\
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"stripe.refund","arguments":{"invoiceId":"inv_allow_25","amountUsd":25}}}'
 
 curl -sS ${window.location.origin}/mcp \\
   -H "content-type: application/json" \\
   -H "x-api-key: ${visibleKey}" \\
+  -H "idempotency-key: deny-400" \\
   -d '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"stripe.refund","arguments":{"invoiceId":"inv_deny_400","amountUsd":400}}}'`
     : "";
 
@@ -231,11 +244,13 @@ curl -sS ${window.location.origin}/mcp \\
     ? `curl -sS ${window.location.origin}/mcp \\
   -H "content-type: application/json" \\
   -H "x-api-key: ${consoleState.apiKey}" \\
+  -H "idempotency-key: allow-25" \\
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"stripe.refund","arguments":{"invoiceId":"inv_allow_25","amountUsd":25}}}'
 
 curl -sS ${window.location.origin}/mcp \\
   -H "content-type: application/json" \\
   -H "x-api-key: ${consoleState.apiKey}" \\
+  -H "idempotency-key: deny-400" \\
   -d '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"stripe.refund","arguments":{"invoiceId":"inv_deny_400","amountUsd":400}}}'`
     : "";
 
@@ -375,7 +390,7 @@ curl -sS ${window.location.origin}/mcp \\
             <p className="console-kicker">Workspace</p>
             <h1>Start or recover a workspace</h1>
             <p className="console-help">
-              A new workspace issues a sidecar API key. Save that key. Sessions last 7 days. The same key recovers this workspace later. After the workspace starts, run a $25 ALLOW and a $400 DENY, then refresh the ledger.
+              Start a Free workspace without a sales call. Save the API key. Sessions last 7 days. Then issue the mandate, run a $25 ALLOW and a $400 DENY, and refresh the ledger.
             </p>
             <div className="console-actions">
               <button className="console-ink" type="button" onClick={() => void startWorkspace()} disabled={busy === "start"}>
@@ -514,7 +529,7 @@ curl -sS ${window.location.origin}/mcp \\
                         {hash.slice(0, 12)}…
                         <button type="button" onClick={() => copy(hash, hash)}>copy</button>
                       </td>
-                      <td>{(receipt.anchorType || receipt.anchor_type) === "BITCOIN_OP_RETURN" ? "Opt-In Interest / Beta (Queued)" : "RFC 3161 TSA"}</td>
+                      <td>{receiptAnchorLabel(receipt)}</td>
                     </tr>
                   );
                 })}

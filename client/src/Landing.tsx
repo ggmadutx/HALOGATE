@@ -63,7 +63,10 @@ export default function Landing() {
           <div className="landing-hero-copy">
             <h1>Stop your AI agent from issuing duplicate refunds or blowing past $1,000/day.</h1>
             <p className="landing-lede">
-              Drop-in MCP sidecar that enforces hard USD spend caps, Idempotency-Key protection, and signed receipts before money leaves your API.
+              Halogate sits in front of the refund call, enforces the USD mandate, and writes a signed receipt before money leaves.
+            </p>
+            <p className="landing-lede landing-roles">
+              A developer connects the bot. Finance or risk keeps the mandate and the receipts.
             </p>
             <div className="landing-hero-actions">
               <a className="landing-ink" href="/docs/partner">Run the ALLOW/DENY check</a>
@@ -82,7 +85,7 @@ export default function Landing() {
               <p className="landing-label">Call 2 · $400 refund, over cap</p>
               <p className="landing-badge landing-badge-deny">DENY</p>
               <p className="mono">PER_ACTION_MAX_USD_EXCEEDED</p>
-              <p>Blocked before the refund hits Stripe or your API.</p>
+              <p>Blocked. Halogate writes the DENY receipt before the tool runs.</p>
             </article>
           </div>
         </section>
@@ -92,7 +95,7 @@ export default function Landing() {
           <ul>
             <li>Hard USD caps on each action and on the $1,000 daily window.</li>
             <li>Durable spend-window locks so two concurrent calls cannot spend the same remaining budget.</li>
-            <li>Idempotency-Key replay protection: a reused key returns the first receipt, a conflicting body returns 409.</li>
+            <li>MCP Idempotency-Key replay protection: a reused key returns the first receipt, a conflicting body returns 409.</li>
             <li>Ed25519-signed receipts for every ALLOW and DENY, written before the tool runs.</li>
           </ul>
         </section>
@@ -123,7 +126,7 @@ export default function Landing() {
             <div className="landing-payload">
               <p className="landing-label">Payload</p>
               <p className="landing-note">
-                This breaker runs in the browser. It does not write a production receipt.
+                Browser simulation. No mandate, no live financial tool, no production receipt.
               </p>
               <div className="landing-presets">
                 {PRESETS.map((preset) => (
@@ -217,25 +220,29 @@ export default function Landing() {
           <ol>
             <li>
               <h3>Issue a money mandate</h3>
-              <p>Cap the action, the 24-hour window, the call rate, and the loop streak. The issuer signs it.</p>
+              <p>Finance or risk sets the action cap, the 24-hour window, the call rate, and the loop streak. The issuer signs it.</p>
             </li>
             <li>
               <h3>Intercept the tool call</h3>
-              <p>Point Cursor or Claude Desktop at the stdio sidecar. Halogate reads the payload, then decides.</p>
+              <p>A developer points Cursor, Claude Desktop, or the SDK at Halogate. Halogate reads the payload, then decides.</p>
             </li>
             <li>
               <h3>Keep a signed receipt</h3>
-              <p>Every decision is hash-chained, Ed25519-signed, and timestamped with RFC 3161.</p>
+              <p>Every decision is hash-chained and Ed25519-signed. RFC 3161 timestamps the batch on the 15-minute job.</p>
             </li>
           </ol>
         </section>
 
         <section className="landing-pricing" id="pricing" aria-labelledby="pricing-title">
           <h2 id="pricing-title">Plans</h2>
+          <p className="landing-pricing-lead">
+            You pay for guarded calls. One guarded call is one tool action Halogate decides and receipts. Paid checkout is not enabled yet.
+          </p>
           <table>
             <thead>
               <tr>
                 <th>Plan</th>
+                <th>What you get</th>
                 <th>Guarded calls</th>
                 <th>Price</th>
                 <th></th>
@@ -244,20 +251,23 @@ export default function Landing() {
             <tbody>
               <tr>
                 <td>Free</td>
-                <td>10,000 / month</td>
-                <td className="mono">$0</td>
+                <td data-label="What you get">Refund intercept with the mandate, USD caps, loop stop, and signed receipts</td>
+                <td data-label="Guarded calls">10,000 / month</td>
+                <td className="mono" data-label="Price">$0</td>
                 <td><Link href="/console">Start</Link></td>
               </tr>
               <tr>
                 <td>Pro</td>
-                <td>250,000 / month, step-up webhooks</td>
-                <td className="mono">$99</td>
+                <td data-label="What you get">Everything in Free, plus a step-up webhook. A held call waits until a person answers.</td>
+                <td data-label="Guarded calls">250,000 / month</td>
+                <td className="mono" data-label="Price">$99</td>
                 <td className="landing-checkout-off">Checkout not enabled</td>
               </tr>
               <tr>
                 <td>Scale</td>
-                <td>Unlimited, audit export, Bitcoin opt-in queued</td>
-                <td className="mono">$399</td>
+                <td data-label="What you get">Everything in Pro, plus audit-bundle export</td>
+                <td data-label="Guarded calls">Above Pro</td>
+                <td className="mono" data-label="Price">$399</td>
                 <td className="landing-checkout-off">Checkout not enabled</td>
               </tr>
             </tbody>
@@ -268,7 +278,7 @@ export default function Landing() {
           <div>
             <p className="landing-kicker">Design partners</p>
             <h2>Bring one live refund bot.</h2>
-            <p>We sit in front of the money path, keep the receipts, and help you get from this breaker to a production intercept. Save the refund-bot MCP upstream URL before a $25 ALLOW is a live refund.</p>
+            <p>Save the refund-bot MCP upstream URL before a $25 ALLOW is a live refund. Then keep the ALLOW and DENY receipts.</p>
           </div>
           <a className="landing-ink" href="/docs/partner">Run the ALLOW/DENY check</a>
         </section>

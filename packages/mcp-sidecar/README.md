@@ -1,6 +1,6 @@
 # @halogate/mcp-sidecar
 
-Stdio MCP sidecar for Halogate. It forwards JSON-RPC to `https://halogate.io/mcp` and receipts every `tools/call`.
+Stdio MCP sidecar for Halogate. It forwards JSON-RPC to `https://halogate.io/mcp`, sends an `Idempotency-Key` derived from the request, and receipts every `tools/call`.
 
 ## Run without cloning the repo
 
@@ -11,7 +11,7 @@ HALOGATE_API_KEY=hg_live_replace_me npx -y @halogate/mcp-sidecar
 If you cannot reach the npm registry:
 
 ```bash
-HALOGATE_API_KEY=hg_live_replace_me npx -y https://halogate.io/sdk/halogate-mcp-sidecar-1.0.1.tgz
+HALOGATE_API_KEY=hg_live_replace_me npx -y https://halogate.io/sdk/halogate-mcp-sidecar-1.0.2.tgz
 ```
 
 Cursor or Claude Desktop:
