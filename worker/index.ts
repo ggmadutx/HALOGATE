@@ -11,9 +11,17 @@ import { logger } from "../server/logger";
 
 let booted = false;
 let booting = false;
+let listening = false;
+let bootGeneration = 0;
+let bootStartedAt = 0;
 
-function sleep(ms: number): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, ms));
+async function waitForBoot(env: CloudflareBindings): Promise<void> {
+  // Timers are a poor wait on Workers. Use D1 I/O owned by this request.
+  if (env.DB) {
+    await env.DB.prepare("SELECT 1").all();
+    return;
+  }
+  await Promise.resolve();
 }
 
 async function boot(env: CloudflareBindings, requestUrl?: string): Promise<void> {
@@ -29,23 +37,29 @@ async function boot(env: CloudflareBindings, requestUrl?: string): Promise<void>
   // Workers cannot await a Promise created by an earlier request. Keep only
   // isolate flags across requests and boot inside the current request.
   while (!booted) {
-    if (!booting) {
+    const stale = booting && Date.now() - bootStartedAt > 20_000;
+    if (!booting || stale) {
+      const generation = ++bootGeneration;
       booting = true;
+      bootStartedAt = Date.now();
       try {
         if (!process.env.SESSION_SECRET) {
           throw new Error("SESSION_SECRET is required on Cloudflare");
         }
-        const app = await createApp({ staticAssets: false, scheduleJobs: false });
-        app.listen(3000);
+        if (!listening) {
+          const app = await createApp({ staticAssets: false, scheduleJobs: false, bootstrap: false });
+          app.listen(3000);
+          listening = true;
+        }
         await ensureV1Schema();
-        await bootstrapV1Runtime();
-        booted = true;
+        await bootstrapV1Runtime({ warmWorkspaces: false });
+        if (generation === bootGeneration) booted = true;
         return;
       } finally {
-        booting = false;
+        if (generation === bootGeneration) booting = false;
       }
     }
-    await sleep(15);
+    await waitForBoot(env);
   }
 }
 
