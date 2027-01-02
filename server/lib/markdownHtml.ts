@@ -18,7 +18,12 @@ function consoleHref(text: string, href: string): string {
 
 function renderInline(value: string): string {
   let html = escapeHtml(value);
-  html = html.replace(/`([^`]+)`/g, "<code>$1</code>");
+  const codes: string[] = [];
+  html = html.replace(/`([^`]+)`/g, (_match, code) => {
+    const index = codes.length;
+    codes.push(`<code>${code}</code>`);
+    return `@@HALOGATECODE${index}@@`;
+  });
   const links: string[] = [];
   html = html.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+|\/[^)\s]*)\)/g, (_match, text, href) => {
     const index = links.length;
@@ -28,6 +33,7 @@ function renderInline(value: string): string {
   html = html.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
   html = html.replace(/_([^_]+)_/g, "<em>$1</em>");
   html = html.replace(/@@HALOGATELINK(\d+)@@/g, (_match, index) => links[Number(index)] ?? "");
+  html = html.replace(/@@HALOGATECODE(\d+)@@/g, (_match, index) => codes[Number(index)] ?? "");
   return html;
 }
 

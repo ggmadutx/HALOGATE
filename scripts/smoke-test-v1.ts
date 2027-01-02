@@ -83,6 +83,14 @@ async function main() {
     if (body.includes("Stop your AI agent from issuing duplicate refunds or blowing past $1,000/day.")) {
       throw new Error(`${path} returned the landing page instead of the public notice`);
     }
+    if (!body.includes("mailto:support@halogate.io") || !body.includes("mailto:security@halogate.io")) {
+      throw new Error(`${path} footer must publish support@ and security@`);
+    }
+  }
+  const subprocessors = await fetch(`${BASE}/subprocessors`);
+  const subprocessorsBody = await subprocessors.text();
+  if (!subprocessorsBody.includes("Google LLC") || !subprocessorsBody.includes("support@")) {
+    throw new Error("subprocessors must name Google as the store for published Halogate mail");
   }
   const sitemap = await fetch(`${BASE}/sitemap.xml`);
   const sitemapBody = await sitemap.text();
@@ -92,9 +100,32 @@ async function main() {
     !sitemapBody.includes("https://halogate.io/dpa") ||
     !sitemapBody.includes("https://halogate.io/subprocessors") ||
     !sitemapBody.includes("https://halogate.io/status") ||
-    !sitemapBody.includes("https://halogate.io/verify")
+    !sitemapBody.includes("https://halogate.io/verify") ||
+    !sitemapBody.includes("https://halogate.io/blog/the-assistant-clicked-yes") ||
+    !sitemapBody.includes("https://halogate.io/blog/the-400-refund-your-agent-should-never-send")
   ) {
-    throw new Error("sitemap must list the cookie policy, DPA, subprocessors, status, and verify page");
+    throw new Error("sitemap must list the cookie policy, DPA, subprocessors, status, verify page, and current blog posts");
+  }
+  const blogIndex = await fetch(`${BASE}/blog`);
+  const blogIndexBody = await blogIndex.text();
+  if (!blogIndex.ok || !blogIndexBody.includes("The Assistant Clicked Yes. The Refund Still Needs a Mandate.")) {
+    throw new Error("blog index must list the current AI tool integration post");
+  }
+  const currentPost = await fetch(`${BASE}/blog/the-assistant-clicked-yes`);
+  const currentPostBody = await currentPost.text();
+  if (
+    !currentPost.ok ||
+    currentPostBody.includes("This is earlier Halogate writing.") ||
+    !currentPostBody.includes("How an AI tool talks to Halogate") ||
+    !currentPostBody.includes("HALOGATE_API_KEY") ||
+    !currentPostBody.includes("claude_desktop_config.json")
+  ) {
+    throw new Error("current blog posts must publish without the earlier-writing banner and must keep code identifiers intact");
+  }
+  const earlierPost = await fetch(`${BASE}/blog/dora-ict-risk-management-crypto`);
+  const earlierPostBody = await earlierPost.text();
+  if (!earlierPost.ok || !earlierPostBody.includes("This is earlier Halogate writing.")) {
+    throw new Error("legacy blog posts must keep the earlier-writing banner");
   }
   const csp = health.headers.get("content-security-policy") || "";
   if (!csp.includes("default-src 'self'") || !csp.includes("frame-ancestors 'none'")) {

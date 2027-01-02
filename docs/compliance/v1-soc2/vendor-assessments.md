@@ -19,8 +19,8 @@ This document records the current subprocessors for Halogate V1. The draft uses 
 
 | Field | Assessment |
 | --- | --- |
-| Purpose | Hosts `halogate.io`, Worker `halogate`, and D1 `halogate-v1` |
-| Data | Workspace records, receipts, logs, and request data |
+| Purpose | Hosts `halogate.io`, Worker `halogate`, D1 `halogate-v1`, and Halogate mail routing and sending |
+| Data | Workspace records, receipts, logs, request data, and mail sent to or from Halogate addresses |
 | Location | United States, on the Cloudflare global network |
 | Public assurance | Cloudflare publishes SOC 2 Type II, ISO 27001, and related reports |
 | Halogate use | Production runtime |
@@ -51,11 +51,23 @@ This document records the current subprocessors for Halogate V1. The draft uses 
 | Residual risk | Production checkout currently reports that checkout is not configured |
 | Status | Named. Not processing production checkout as of 31 December 2026. |
 
-## 5. Review cycle
+## 5. Google LLC
+
+| Field | Assessment |
+| --- | --- |
+| Purpose | Stores mail sent to `support@` and `security@` |
+| Data | Correspondence and any workspace details a sender includes |
+| Location | United States |
+| Public assurance | Google publishes security and compliance documentation for Google accounts |
+| Halogate use | Destination mailbox for published Halogate addresses |
+| Residual risk | Support and security correspondence is stored in a Halogate Google account |
+| Status | Active |
+
+## 6. Review cycle
 
 These vendors shall be reassessed at least annually under SOP-012. `/subprocessors` shall be updated before a new vendor processes customer personal data.
 
-## 6. Approval
+## 7. Approval
 
 This document is a draft prepared for Owner review. Writing is not approval.
 
