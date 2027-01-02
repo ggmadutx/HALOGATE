@@ -17,7 +17,7 @@ This assessment evaluates whether Halogate V1 is ready to begin a SOC 2 Type 1 e
 
 ## 2. Summary
 
-The V1 service has operating product controls and a rewritten draft policy set. Public notices, the DPA, subprocessors, and the status page are live on `halogate.io`. The service is not ready to start a Type 1 examination until the Owner approves the documents and decides the console-access design.
+The V1 service has operating product controls and a rewritten draft policy set. Public notices, the DPA, subprocessors, and the status page are live on `halogate.io`. On 1 January 2027 the Owner decided that the customer console remains cookie-bootstrap for V1. The service is not ready to start a Type 1 examination until the Owner approves the documents and accepts residual risk R1 in writing.
 
 ## 3. Trust Services Criteria mapping
 
@@ -28,7 +28,7 @@ The V1 service has operating product controls and a rewritten draft policy set. 
 | CC3 Risk assessment | Partial | A draft risk register exists. Owner review is open. |
 | CC4 Monitoring | Partial | `/status` and `/api/health` are live on `halogate.io`. Historical uptime is not published. |
 | CC5 Control activities | Partial | Policies and SOPs are rewritten as drafts. |
-| CC6 Logical access | Gap | Internal MFA is a policy requirement. The customer console has no named-user login or MFA. |
+| CC6 Logical access | Gap | Internal MFA is a policy requirement. The customer console remains cookie-bootstrap with no named-user login or MFA. Residual cookie-theft risk R1 still needs written Owner acceptance. |
 | CC7 System operations | Partial | Health, incident, and vulnerability procedures are drafted. |
 | CC8 Change management | Partial | Typecheck, tests, and deploy isolation are defined. Operating evidence still requires collection. |
 | CC9 Risk mitigation | Partial | The subprocessor list and vendor assessments are drafted. |
@@ -47,7 +47,7 @@ The V1 service has operating product controls and a rewritten draft policy set. 
 
 1. Owner approval of this draft set
 2. Confirmation that production public notices, DPA, subprocessors, and the status page remain current
-3. Decision on customer console access design
+3. Written acceptance of residual risk R1 for cookie-bootstrap console access
 4. First recorded access review, vendor review, and health check under the new SOPs
 5. Confirmation that production checkout language remains accurate
 
