@@ -9,7 +9,9 @@ import { isConsolePath, isServerRenderedPath, trailingSlashSsrRedirect } from ".
 import { securityHeaderRecord } from "./lib/securityHeaders";
 import { logger } from "./logger";
 
-export async function createApp(options: { staticAssets?: boolean; scheduleJobs?: boolean } = {}): Promise<Express> {
+export async function createApp(
+  options: { staticAssets?: boolean; scheduleJobs?: boolean; bootstrap?: boolean } = {},
+): Promise<Express> {
   const app = express();
   app.disable("x-powered-by");
   app.set("trust proxy", 1);
@@ -67,12 +69,14 @@ export async function createApp(options: { staticAssets?: boolean; scheduleJobs?
     }
   }
 
-  await ensureV1Schema().catch((err) => {
-    logger.error("[bootstrap] schema setup failed", err instanceof Error ? err.message : err);
-  });
-  await bootstrapV1Runtime().catch((err) => {
-    logger.error("[bootstrap] runtime setup failed", err instanceof Error ? err.message : err);
-  });
+  if (options.bootstrap !== false) {
+    await ensureV1Schema().catch((err) => {
+      logger.error("[bootstrap] schema setup failed", err instanceof Error ? err.message : err);
+    });
+    await bootstrapV1Runtime().catch((err) => {
+      logger.error("[bootstrap] runtime setup failed", err instanceof Error ? err.message : err);
+    });
+  }
 
   if (options.scheduleJobs !== false) {
     registerRfc3161AnchorJobs();

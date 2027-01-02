@@ -18,6 +18,7 @@ All notable Halogate V1 changes are documented here.
 - Hosted SDK and sidecar tarball names follow package versions, and CI checks that lockstep.
 
 ### Engineering
+- Worker boot no longer walks every workspace before the first response. Mandate and webhook secrets stay lazy, so a canceled cold start cannot keep `halogate.io` from answering.
 - CI runs on Node 24.
 - Production `npm audit` fails the security job on high findings. The tree reports 0 vulnerabilities after the Zod 4.6.7 upgrade and patched transitive overrides.
 - Pre-V1 GRC, TPRM, Cognito, and marketplace docs are quarantined as archive material.

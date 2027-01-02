@@ -242,7 +242,7 @@ export async function ensureV1Schema(): Promise<void> {
   await ensureHumanHoldsSchema();
 }
 
-export async function bootstrapV1Runtime(): Promise<void> {
+export async function bootstrapV1Runtime(options: { warmWorkspaces?: boolean } = {}): Promise<void> {
   const plaintextKeys = await pool.query(
     `SELECT id, sidecar_private_key_pem FROM org_profiles WHERE sidecar_private_key_pem LIKE '-----BEGIN%'`,
   );
@@ -253,10 +253,12 @@ export async function bootstrapV1Runtime(): Promise<void> {
     ]);
   }
 
-  const orgs = await pool.query(`SELECT id FROM org_profiles`);
-  for (const row of orgs.rows as Array<{ id: string }>) {
-    await ensureWebhookSecret(row.id);
-    await loadIssuedMandate(row.id);
+  if (options.warmWorkspaces !== false) {
+    const orgs = await pool.query(`SELECT id FROM org_profiles`);
+    for (const row of orgs.rows as Array<{ id: string }>) {
+      await ensureWebhookSecret(row.id);
+      await loadIssuedMandate(row.id);
+    }
   }
 
   logger.info("[bootstrap] V1 runtime is ready");
