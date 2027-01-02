@@ -9,6 +9,7 @@ All notable Halogate V1 changes are documented here.
 - Console sessions last 7 days. A workspace can be recovered with the sidecar API key.
 - The console gates Scale audit export and shows when paid checkout is unavailable.
 - `/verify` looks up a stored receipt hash.
+- The design-partner docs include both the $25 ALLOW and $400 DENY SDK and MCP calls.
 
 ### Distribution
 - The MCP sidecar can run from `@halogate/mcp-sidecar` on npm, with the hosted tarball as a fallback.

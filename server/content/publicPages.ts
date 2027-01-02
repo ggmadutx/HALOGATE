@@ -117,14 +117,26 @@ const guard = await HalogateGuard.quickStart({
 
 await guard.guardToolCall({
   toolName: "stripe.refund",
-  params: { invoiceId: "inv_1", amountUsd: 25 },
+  params: { invoiceId: "inv_allow_25", amountUsd: 25 },
+});
+
+await guard.guardToolCall({
+  toolName: "stripe.refund",
+  params: { invoiceId: "inv_deny_400", amountUsd: 400 },
 });</code></pre>
+      <p>Use different invoice IDs so the loop killer does not treat the pair as a duplicate streak. The first call should return <code>ALLOW</code>. The second call should return <code>DENY</code> with <code>PER_ACTION_MAX_USD_EXCEEDED</code>.</p>
       <h2>MCP path</h2>
       <p>Point the MCP client at <code>POST https://halogate.io/mcp</code> with header <code>x-api-key</code>. Save the refund bot MCP URL in the console Policy field <strong>MCP upstream URL</strong>. Without that upstream, Halogate still decides and receipts the call, and it does not execute the refund.</p>
       <pre><code>curl -sS https://halogate.io/mcp \\
   -H "content-type: application/json" \\
   -H "x-api-key: $HALOGATE_API_KEY" \\
-  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"stripe.refund","arguments":{"invoiceId":"inv_1","amountUsd":25}}}'</code></pre>
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"stripe.refund","arguments":{"invoiceId":"inv_allow_25","amountUsd":25}}}'
+
+curl -sS https://halogate.io/mcp \\
+  -H "content-type: application/json" \\
+  -H "x-api-key: $HALOGATE_API_KEY" \\
+  -d '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"stripe.refund","arguments":{"invoiceId":"inv_deny_400","amountUsd":400}}}'</code></pre>
+      <p>Use different invoice IDs so the loop killer does not treat the pair as a duplicate streak. The first call should return <code>ALLOW</code>. The second call should return <code>DENY</code> with <code>PER_ACTION_MAX_USD_EXCEEDED</code>.</p>
       <p>A money tool with no readable USD is denied as <code>AMOUNT_UNDETERMINED</code>. Turn on observe mode in the console for the first live intercept if you want the would-be decision receipted without blocking the tool. The kill switch still enforces.</p>
       <h2>What to send back</h2>
       <ul>
