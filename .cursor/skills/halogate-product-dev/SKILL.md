@@ -35,6 +35,5 @@ Plans: Free 10k, Pro $99 / 250k, Scale $399.
 
 ## Later-phase queue
 
-- npm publish `@halogate/guard`
 - Design partner onboarding
 - Keep `halogate.io` served by Worker `halogate`
