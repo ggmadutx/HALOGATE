@@ -23,7 +23,7 @@ This narrative describes the current access design so that a Type 1 review uses 
 5. The cookie is HMAC-signed, HttpOnly, SameSite=Lax, Secure on HTTPS, Path=/, and Max-Age of 7 days.
 6. The console then loads the workspace, policy, keys, and receipt ledger for that session.
 
-The current product has no named-user registration, password login, or customer MFA. Possession of the session cookie is possession of the workspace for that session.
+The current product has no named-user registration, password login, or customer MFA. Possession of the session cookie is possession of the workspace for that session. The console has no sign-out control. A holder who loses the cookie recovers the workspace with the sidecar API key.
 
 ## 3. Customer API and MCP
 
@@ -38,7 +38,7 @@ GitHub, Cloudflare, Wrangler, D1, Stripe, and email are internal administrative 
 
 ## 5. Examination implication
 
-A Type 1 Security report may describe this design accurately. If the intended design is named-user login and MFA for console administration, that product change should be completed before an auditor tests control design. This draft records the current design only.
+On 1 January 2027 the Owner decided that Halogate V1 keeps cookie-bootstrap and API-key recovery. Named-user login and customer MFA stay deferred. A Type 1 Security report may describe this design accurately after the Owner accepts residual risk R1 in writing. This draft records the current design and that V1 decision. The packet remains unapproved.
 
 ## 6. Related documents
 

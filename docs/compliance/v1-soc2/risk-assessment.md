@@ -22,7 +22,7 @@ Likelihood and impact are rated Low, Medium, or High. Residual risk is the remai
 
 | ID | Risk | Likelihood | Impact | Current treatment | Residual |
 | --- | --- | --- | --- | --- | --- |
-| R1 | Console session cookie is stolen | Medium | High | HttpOnly, Secure on HTTPS, SameSite=Lax, 7-day expiry, API-key recover | High until the Owner decides named-user login |
+| R1 | Console session cookie is stolen | Medium | High | HttpOnly, Secure on HTTPS, SameSite=Lax, 7-day expiry, API-key recover | High until the Owner accepts R1 in writing |
 | R2 | Workspace API key is exposed | Medium | High | Hash at rest. Console rotation. | Medium |
 | R3 | Receipt chain write fails or is not awaited | Low | High | Ingest is awaited. Smoke tests cover persist and verify. | Low |
 | R4 | FreeTSA is unavailable | Medium | Medium | Receipts remain pending. The timestamp job retries every 15 minutes. | Medium |
@@ -33,12 +33,12 @@ Likelihood and impact are rated Low, Medium, or High. Residual risk is the remai
 | R9 | Halogate is deployed to a VybeCheck Worker | Low | High | Isolation rules. Deploy only Worker `halogate`. | Low |
 | R10 | Local Node is pointed at the default Neon URL | Medium | Medium | Local development uses Postgres on `127.0.0.1:54329`. | Medium |
 
-## 4. Open Owner decisions
+## 4. Owner decisions
 
-1. Whether the customer console remains cookie-bootstrap or moves to named-user login before Type 1.
+1. On 1 January 2027 the Owner decided that the customer console remains cookie-bootstrap for V1. Named-user login is deferred.
 2. Whether Availability is included in the first SOC 2 scope. `/status` is a live check and is not a historical uptime report.
 3. Whether paid checkout is enabled before or after the Type 1 window.
-4. Whether residual High risk R1 is accepted in writing, reduced by a product change, or both.
+4. Residual High risk R1 still needs written acceptance before Type 1. The V1 product change to named-user login is not the chosen treatment.
 
 ## 5. Related documents
 
